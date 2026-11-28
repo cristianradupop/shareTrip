@@ -1,6 +1,6 @@
 import type { ChatMessage } from "server-app/shared";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { formatChatTime } from "@/lib/chat";
+import { ChatTime } from "@/components/chat/chat-time";
 import { initials } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -20,7 +20,7 @@ export function MessageBubble({ message, mine }: { message: ChatMessage; mine: b
       <PersonAvatar name={message.senderName} image={message.senderImage} size="sm" />
       <div className={cn("flex max-w-[80%] flex-col gap-1", mine && "items-end")}>
         <p className="text-xs text-muted-foreground">
-          <span className="font-medium text-foreground">{mine ? "You" : message.senderName}</span> · {formatChatTime(message.createdAt)}
+          <span className="font-medium text-foreground">{mine ? "You" : message.senderName}</span> · <ChatTime iso={message.createdAt} />
         </p>
         <p
           className={cn(
