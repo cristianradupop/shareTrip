@@ -4,11 +4,12 @@ import { ArrowUpRight, Bell, Compass, LayoutDashboard, LogOut, Menu, MessageCirc
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { ArrowBadge } from "@/components/arrow-badge";
+import { ProfileStrengthCard } from "@/components/joiner/profile-strength-card";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { LogoutButton, UserAvatar, useLogout } from "@/components/user-menu";
+import { badgeLabel } from "@/lib/joiner";
 import { cn } from "@/lib/utils";
 
 const items = [
@@ -62,12 +63,18 @@ function NavItems({ onNavigate }: { onNavigate?: () => void }) {
 
 export function JoinerShell({
   user,
+  profile,
+  counts = { messages: 0, notifications: 0 },
   children,
 }: {
   user: { name: string; firstName: string; username: string | null; image: string | null };
+  profile: { percent: number; complete: boolean };
+  counts?: { messages: number; notifications: number };
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  const messagesBadge = badgeLabel(counts.messages);
+  const notificationsBadge = badgeLabel(counts.notifications);
 
   return (
     <div className="mx-auto w-full max-w-[1920px] md:flex md:gap-4 md:p-4">
@@ -81,14 +88,7 @@ export function JoinerShell({
           </div>
         </div>
         <NavItems />
-        <div className="rounded-[1.5rem] bg-primary p-4 text-primary-foreground">
-          <Compass className="mb-3 size-6" />
-          <p className="font-semibold">Your next adventure starts here.</p>
-          <p className="mt-1 text-xs text-primary-foreground/75">Explore trips and find people to travel with.</p>
-          <Link href="/#trips" className="mt-3 inline-flex items-center gap-2 text-sm font-semibold hover:underline">
-            Browse trips <ArrowBadge direction="right" tone="light" className="size-8" />
-          </Link>
-        </div>
+        <ProfileStrengthCard percent={profile.percent} complete={profile.complete} />
       </aside>
 
       <div className="sticky top-0 z-30 m-3 rounded-[1.5rem] bg-white ring-1 ring-border text-foreground md:hidden">
@@ -114,6 +114,9 @@ export function JoinerShell({
         {open && (
           <div id="joiner-mobile-navigation" className="flex flex-col border-t border-sidebar-border p-4">
             <NavItems onNavigate={() => setOpen(false)} />
+            <div className="mt-4">
+              <ProfileStrengthCard percent={profile.percent} complete={profile.complete} onNavigate={() => setOpen(false)} />
+            </div>
           </div>
         )}
       </div>
@@ -134,9 +137,11 @@ export function JoinerShell({
               aria-label="Messages"
             >
               <MessageCircle className="size-5" />
-              <span className="messages-badge absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
-                0
-              </span>
+              {messagesBadge && (
+                <span className="messages-badge absolute -right-0.5 -top-0.5 flex size-5 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground ring-2 ring-card">
+                  {messagesBadge}
+                </span>
+              )}
             </Button>
 
             {/* Notifications Icon Button */}
@@ -148,9 +153,11 @@ export function JoinerShell({
               aria-label="Notifications"
             >
               <Bell className="size-5" />
-              <span className="notifications-badge absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
-                0
-              </span>
+              {notificationsBadge && (
+                <span className="notifications-badge absolute -right-0.5 -top-0.5 flex size-5 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground ring-2 ring-card">
+                  {notificationsBadge}
+                </span>
+              )}
             </Button>
 
             <div aria-hidden className="hidden h-6 w-px bg-border sm:block" />
