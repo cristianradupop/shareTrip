@@ -8,12 +8,12 @@ import { QUICK_GUIDE_STORAGE_KEY, quickGuideState } from "@/lib/joiner";
 const STEP_COPY = {
   profile: { title: "Complete your profile", hint: "Add your photo and details so organizers get to know you.", href: "/joiner/profile", cta: "Open profile" },
   request: { title: "Request to join a crew", hint: "Pick a trip from the feed and send a request.", href: "/#trips", cta: "Browse trips" },
-  chat: { title: "Plan together in Trip Chat", hint: "Trip Chat is coming soon.", href: null, cta: null },
+  chat: { title: "Plan together in Trip Chat", hint: "Send a message to your organizer or crew.", href: "/joiner/messages", cta: "Open messages" },
 } as const;
 
-type Props = { profileComplete: boolean; hasRequested: boolean; hasApprovedTrip: boolean };
+type Props = { profileComplete: boolean; hasRequested: boolean; hasChatted: boolean };
 
-export function QuickGuide({ profileComplete, hasRequested, hasApprovedTrip }: Props) {
+export function QuickGuide({ profileComplete, hasRequested, hasChatted }: Props) {
   const [mounted, setMounted] = useState(false);
   const [dismissed, setDismissed] = useState(false);
 
@@ -38,7 +38,7 @@ export function QuickGuide({ profileComplete, hasRequested, hasApprovedTrip }: P
     setDismissed(true);
   }
 
-  const { steps, visible } = quickGuideState({ profileComplete, hasRequested, hasApprovedTrip, dismissed });
+  const { steps, visible } = quickGuideState({ profileComplete, hasRequested, hasChatted, dismissed });
   if (!mounted || !visible) return null;
 
   return (

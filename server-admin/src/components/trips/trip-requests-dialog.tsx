@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -7,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { UserAvatar } from "@/components/user-menu";
+import { inboxHref } from "@/lib/chat";
 import { clientFetch } from "@/lib/client-api";
 import type { OrganizerTrip } from "server-app/shared";
 
@@ -90,6 +92,7 @@ export function TripRequestsDialog({ trip }: { trip: OrganizerTrip }) {
                 {people.pending.map((p) => (
                   <div key={p.userId} className="flex items-center gap-3">
                     <PersonInfo person={p} />
+                    <MessageLink tripId={trip.id} person={p} />
                     <Button size="sm" disabled={busyId === p.userId} onClick={() => void decide(p.userId, "approve")}>
                       Approve
                     </Button>
@@ -105,6 +108,7 @@ export function TripRequestsDialog({ trip }: { trip: OrganizerTrip }) {
                 {people.members.map((p) => (
                   <div key={p.userId} className="flex items-center gap-3">
                     <PersonInfo person={p} />
+                    <MessageLink tripId={trip.id} person={p} />
                   </div>
                 ))}
               </section>
@@ -113,6 +117,17 @@ export function TripRequestsDialog({ trip }: { trip: OrganizerTrip }) {
         </DialogContent>
       </Dialog>
     </>
+  );
+}
+
+function MessageLink({ tripId, person }: { tripId: string; person: Person }) {
+  return (
+    <Link
+      href={inboxHref("/organizer/messages", { trip: tripId, with: person.userId })}
+      className="inline-flex h-7 items-center justify-center rounded-lg border border-border bg-background px-2.5 text-[0.8rem] font-medium transition-colors hover:bg-muted"
+    >
+      Message
+    </Link>
   );
 }
 

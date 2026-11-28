@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { JoinerRequest } from "server-app/shared";
 import { CancelRequestButton } from "@/components/joiner/cancel-request-button";
 import { TripCover } from "@/components/trips/trip-cover";
-import { Button } from "@/components/ui/button";
+import { inboxHref } from "@/lib/chat";
 import { formatDateRange } from "@/lib/format";
 import { canCancelRequest } from "@/lib/joiner";
 
@@ -48,10 +48,12 @@ export function JoinerRequestCard({ request }: { request: JoinerRequest }) {
         >
           View trip
         </Link>
-        <Button variant="outline" size="sm" className="rounded-full" disabled>
+        <Link
+          href={inboxHref("/joiner/messages", { trip: request.tripId })}
+          className="inline-flex items-center justify-center rounded-full border border-border bg-background px-4 py-1.5 text-sm font-medium transition-colors hover:bg-muted"
+        >
           Ask organizer
-          <span className="text-xs text-muted-foreground">Coming soon</span>
-        </Button>
+        </Link>
         {canCancelRequest(request.status) && <CancelRequestButton tripId={request.tripId} destination={destination} />}
       </div>
     </article>

@@ -16,10 +16,12 @@ const items = [
   { href: "/joiner", label: "Dashboard", icon: LayoutDashboard },
   { href: "/joiner/trips", label: "My Trips", icon: Plane },
   { href: "/joiner/requests", label: "My Requests", icon: Compass },
+  { href: "/joiner/messages", label: "Messages", icon: MessageCircle },
   { href: "/joiner/profile", label: "My Profile", icon: UserRound },
 ];
 
-function NavItems({ onNavigate }: { onNavigate?: () => void }) {
+function NavItems({ onNavigate, messages = 0 }: { onNavigate?: () => void; messages?: number }) {
+  const messagesBadge = badgeLabel(messages);
   const pathname = usePathname();
   const logout = useLogout();
 
@@ -39,6 +41,17 @@ function NavItems({ onNavigate }: { onNavigate?: () => void }) {
             )}
           >
             <Icon className="size-5" /> {label}
+            {href === "/joiner/messages" && messagesBadge && (
+              <span
+                aria-label={`${messages} unread messages`}
+                className={cn(
+                  "ml-auto rounded-full px-2 py-0.5 text-xs font-semibold",
+                  active ? "bg-primary-foreground text-primary" : "bg-primary text-primary-foreground",
+                )}
+              >
+                {messagesBadge}
+              </span>
+            )}
           </Link>
         );
       })}
@@ -87,7 +100,7 @@ export function JoinerShell({
             <p className="truncate text-xs text-sidebar-foreground/55">{user.username ? `@${user.username}` : "Traveler account"}</p>
           </div>
         </div>
-        <NavItems />
+        <NavItems messages={counts.messages} />
         <ProfileStrengthCard percent={profile.percent} complete={profile.complete} />
       </aside>
 
@@ -113,7 +126,7 @@ export function JoinerShell({
         </div>
         {open && (
           <div id="joiner-mobile-navigation" className="flex flex-col border-t border-sidebar-border p-4">
-            <NavItems onNavigate={() => setOpen(false)} />
+            <NavItems onNavigate={() => setOpen(false)} messages={counts.messages} />
             <div className="mt-4">
               <ProfileStrengthCard percent={profile.percent} complete={profile.complete} onNavigate={() => setOpen(false)} />
             </div>
@@ -129,10 +142,9 @@ export function JoinerShell({
           </div>
           <div className="header-right flex items-center gap-2 sm:gap-3">
             {/* Messages Icon Button */}
-            <Button
-              variant="ghost"
-              size="icon"
-              className="relative rounded-full hover:bg-muted"
+            <Link
+              href="/joiner/messages"
+              className="relative inline-flex size-8 items-center justify-center rounded-full hover:bg-muted"
               title="Messages"
               aria-label="Messages"
             >
@@ -142,7 +154,7 @@ export function JoinerShell({
                   {messagesBadge}
                 </span>
               )}
-            </Button>
+            </Link>
 
             {/* Notifications Icon Button */}
             <Button

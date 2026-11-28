@@ -53,6 +53,14 @@ Auth: public = no session needed, user = any signed-in account, admin = role `ad
 | PATCH | `/api/profile` | user | JSON `gender` (`male` or `female`) | `{ ok: true }`; 400 invalid |
 | GET | `/api/organizer/trips` | user | query `limit` (1 to 100) | `{ trips: OrganizerTrip[] }` (own trips only) |
 | GET | `/api/organizer/stats` | user | none | `{ stats: OrganizerStats }` (own trips only) |
+| GET | `/api/conversations` | user | none | `{ conversations, unreadTotal }`: the caller's group chats (organizer or approved member) and direct chats with last message and unread count, `Cache-Control: private, no-store` |
+| GET | `/api/conversations/unread` | user | none | unread total of the caller and whether they ever sent a message, `no-store` |
+| GET | `/api/conversations/direct` | user | query `tripId`, `joinerId` (organizers only, to name the joiner) | the caller's direct chat for the trip, if it exists; 400 an organizer without `joinerId`, 403 an organizer asking about someone else's trip or about a person with no request, membership or chat on theirs, 404 unknown trip |
+| POST | `/api/conversations/direct` | user | JSON `tripId`, `joinerId` (organizer only), `body` (1 to 2000 chars) | starts a direct chat with its first message (the sender is the session user); 400 invalid, 403 not allowed (organizer: person has no request or membership), 404 unknown trip, 409 trip cancelled, 429 with `Retry-After` when posting too fast |
+| GET | `/api/conversations/[id]` | user, participants only | none | `{ conversation }` detail (trip header, crew members for a group chat), `no-store`; 404 unknown or not a participant |
+| GET | `/api/conversations/[id]/messages` | user, participants only | query `after` or `before` (ISO date, not both) | the newest page of messages, or those after or before the cursor, `no-store`; 400 bad cursor |
+| POST | `/api/conversations/[id]/messages` | user, participants only | JSON `body` (text, trimmed, 1 to 2000 chars) | `{ conversationId, message }`; 400 invalid, 404 unknown or not a participant, 409 trip cancelled, 429 with `Retry-After` (rate limited per user id) |
+| POST | `/api/conversations/[id]/read` | user, participants only | JSON (empty object) | marks the conversation read for the caller and answers the new unread counts |
 | GET | `/api/admin/users` | admin | query `q` (max 100 chars), `page` | `{ users: AdminUserRow[], total, pages }` |
 | GET | `/api/admin/stats` | admin | none | `AdminStats` (users, trips, requests, members) |
 | GET | `/api/admin/analytics` | admin | query `range` = `today` \| `7d` \| `30d` | `AnalyticsReport` (visitors, daily, top pages, referrers, devices, browsers, clicks, interactions, API latency p50/p95, Web Vitals p75), `Cache-Control: private, no-store`; 400 unknown range |
