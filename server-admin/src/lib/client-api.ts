@@ -4,9 +4,9 @@ import { recordApiTiming } from "@/lib/analytics";
 /** Browser call to server-app through the /api rewrite. Always resolves to `{ ok, ... }`, never throws. */
 export async function clientFetch<T = object>(
   path: string,
-  options: { method?: string; json?: unknown; form?: FormData } = {},
+  options: { method?: string; json?: unknown; form?: FormData; track?: boolean } = {},
 ): Promise<ApiResult<T>> {
-  const { method = options.json !== undefined || options.form ? "POST" : "GET", json, form } = options;
+  const { method = options.json !== undefined || options.form ? "POST" : "GET", json, form, track = true } = options;
   const started = performance.now();
   let status = 0;
   try {
@@ -22,6 +22,6 @@ export async function clientFetch<T = object>(
   } catch {
     return { ok: false, error: "Something went wrong" };
   } finally {
-    recordApiTiming(method, path, status, Math.round(performance.now() - started));
+    if (track) recordApiTiming(method, path, status, Math.round(performance.now() - started));
   }
 }

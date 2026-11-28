@@ -71,6 +71,13 @@ export default function PrivacyPage() {
         Trips you organize (destination, dates, group size, gender preference, budget, transport, theme), the requests you
         send to join a trip and its decision, and the trips you are a member of.
       </p>
+      <h3 className="mt-4 font-medium">Trip chat messages</h3>
+      <p className="mt-1">
+        The messages you send in trip group chats and direct chats (text, sender, time sent) and the time you last read each
+        conversation. They are visible to the other participants of that conversation, cannot be edited or deleted, and are
+        kept until your account is deleted, when they are deleted too. The audit log records that a direct chat was started,
+        never what was said.
+      </p>
       <h3 className="mt-4 font-medium">Security data</h3>
       <p className="mt-1">
         Each sign-in session stores your IP address and user agent. Rate-limit counters keyed by your IP address (sign-in, sign-up)

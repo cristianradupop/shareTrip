@@ -1,5 +1,7 @@
 ﻿import { CalendarDays, MapPin, MessageCircle, Users } from "lucide-react";
+import Link from "next/link";
 import type { JoinerTrip } from "server-app/shared";
+import { inboxHref } from "@/lib/chat";
 import { formatDateRange } from "@/lib/format";
 
 const statusStyles: Record<JoinerTrip["status"], string> = {
@@ -37,15 +39,13 @@ export function JoinerTripCard({ trip }: { trip: JoinerTrip }) {
       </dl>
       {trip.status !== "cancelled" && (
         <div className="flex items-center gap-3 px-5 pb-5">
-          <button
-            type="button"
-            disabled
-            className="inline-flex h-11 flex-1 cursor-not-allowed items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground opacity-50"
+          <Link
+            href={inboxHref("/joiner/messages", { c: trip.id })}
+            className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
           >
             <MessageCircle className="size-4" />
             Open trip chat
-          </button>
-          <span className="text-xs text-muted-foreground">Coming soon</span>
+          </Link>
         </div>
       )}
     </article>

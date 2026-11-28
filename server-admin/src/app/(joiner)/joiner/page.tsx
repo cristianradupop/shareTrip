@@ -7,23 +7,23 @@ import { QuickGuide } from "@/components/joiner/quick-guide";
 import { FeedTripCard } from "@/components/trips/feed-trip-card";
 import { apiGet } from "@/lib/api";
 import { profileStrength } from "@/lib/joiner";
-import type { JoinerOverviewResponse, JoinerTripsResponse } from "server-app/shared";
+import type { JoinerOverviewResponse, JoinerTripsResponse, UnreadResponse } from "server-app/shared";
 import { requireUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Joiner Dashboard" };
 
 export default async function JoinerPage() {
   const user = await requireUser();
-  const [{ overview }, activity] = await Promise.all([
+  const [{ overview }, activity, chat] = await Promise.all([
     apiGet<JoinerOverviewResponse>("/api/joiner/overview"),
     apiGet<JoinerTripsResponse>("/api/joiner/trips"),
+    apiGet<UnreadResponse>("/api/conversations/unread").catch(() => ({ unreadTotal: 0, hasSent: false })),
   ]);
   const upcoming = activity.trips.filter((trip) => trip.status !== "cancelled" && trip.departureDate >= new Date().toISOString().slice(0, 10));
   const recentRequests = activity.requests.slice(0, 3);
 
   const profileComplete = profileStrength(user).complete;
   const hasRequested = activity.requests.length > 0 || activity.trips.length > 0;
-  const hasApprovedTrip = activity.trips.length > 0 || activity.requests.some((request) => request.status === "approved");
 
   return (
     <div className="space-y-8">
@@ -43,7 +43,7 @@ export default async function JoinerPage() {
         <SummaryCard icon={<Compass className="size-5" />} value={overview.requests.pending} label="Requests awaiting a reply" href="/joiner/requests" tone="card" />
       </section>
 
-      <QuickGuide profileComplete={profileComplete} hasRequested={hasRequested} hasApprovedTrip={hasApprovedTrip} />
+      <QuickGuide profileComplete={profileComplete} hasRequested={hasRequested} hasChatted={chat.hasSent} />
 
       <section className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3">

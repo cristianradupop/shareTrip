@@ -22,17 +22,17 @@ export function profileStrength(u: ProfileInput) {
 export function quickGuideState(input: {
   profileComplete: boolean;
   hasRequested: boolean;
-  hasApprovedTrip: boolean;
+  hasChatted?: boolean;
   dismissed: boolean;
 }): { steps: { id: "profile" | "request" | "chat"; done: boolean }[]; visible: boolean } {
-  const { profileComplete, hasRequested, hasApprovedTrip, dismissed } = input;
+  const { profileComplete, hasRequested, hasChatted = false, dismissed } = input;
   return {
     steps: [
       { id: "profile", done: profileComplete },
       { id: "request", done: hasRequested },
-      { id: "chat", done: false },
+      { id: "chat", done: hasChatted },
     ],
-    visible: !dismissed && !(profileComplete && hasRequested && hasApprovedTrip),
+    visible: !dismissed && !(profileComplete && hasRequested && hasChatted),
   };
 }
 

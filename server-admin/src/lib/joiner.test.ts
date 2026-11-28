@@ -59,19 +59,25 @@ describe("quickGuideState", () => {
   it("dismissed hides it", () => {
     expect(quickGuideState({ ...base, dismissed: true }).visible).toBe(false);
   });
-  it("hides when all three conditions hold", () => {
+  it("hides when profile, request and chat are all done", () => {
     expect(
-      quickGuideState({ profileComplete: true, hasRequested: true, hasApprovedTrip: true, dismissed: false }).visible,
+      quickGuideState({ ...base, profileComplete: true, hasRequested: true, hasChatted: true }).visible,
     ).toBe(false);
   });
-  it("stays visible when one condition is missing", () => {
+  it("stays visible when the chat step is missing", () => {
     expect(
-      quickGuideState({ profileComplete: true, hasRequested: true, hasApprovedTrip: false, dismissed: false }).visible,
+      quickGuideState({ ...base, profileComplete: true, hasRequested: true, hasChatted: false }).visible,
     ).toBe(true);
   });
-  it("step flags follow inputs and chat is always false", () => {
-    const s = quickGuideState({ profileComplete: true, hasRequested: true, hasApprovedTrip: true, dismissed: false });
-    expect(s.steps.map((x) => x.done)).toEqual([true, true, false]);
+  it("stays visible when the request or profile step is missing", () => {
+    expect(quickGuideState({ ...base, profileComplete: true, hasRequested: false, hasChatted: true }).visible).toBe(true);
+    expect(quickGuideState({ ...base, profileComplete: false, hasRequested: true, hasChatted: true }).visible).toBe(true);
+  });
+  it("step flags follow the inputs, and chat follows hasChatted", () => {
+    const s = quickGuideState({ ...base, profileComplete: true, hasRequested: true, hasChatted: true });
+    expect(s.steps.map((x) => x.done)).toEqual([true, true, true]);
+    const t = quickGuideState({ ...base, profileComplete: true, hasRequested: true, hasChatted: false });
+    expect(t.steps.map((x) => x.done)).toEqual([true, true, false]);
   });
 });
 

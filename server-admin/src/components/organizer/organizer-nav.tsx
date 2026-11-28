@@ -8,6 +8,7 @@ import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { LogoutButton, UserAvatar, useLogout } from "@/components/user-menu";
+import { badgeLabel } from "@/lib/joiner";
 import { cn } from "@/lib/utils";
 
 const items = [
@@ -18,7 +19,16 @@ const items = [
   { href: "/organizer/settings", label: "Settings", icon: Settings },
 ];
 
-function NavList({ onNavigate, pendingRequests = 0 }: { onNavigate?: () => void; pendingRequests?: number }) {
+function NavList({
+  onNavigate,
+  pendingRequests = 0,
+  unreadMessages = 0,
+}: {
+  onNavigate?: () => void;
+  pendingRequests?: number;
+  unreadMessages?: number;
+}) {
+  const messagesBadge = badgeLabel(unreadMessages);
   const pathname = usePathname();
   const logout = useLogout();
   return (
@@ -56,6 +66,14 @@ function NavList({ onNavigate, pendingRequests = 0 }: { onNavigate?: () => void;
                 {pendingRequests}
               </span>
             )}
+            {href === "/organizer/messages" && messagesBadge && (
+              <span
+                aria-label={`${unreadMessages} unread messages`}
+                className="ml-auto rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground"
+              >
+                {messagesBadge}
+              </span>
+            )}
           </Link>
         );
       })}
@@ -73,10 +91,12 @@ function NavList({ onNavigate, pendingRequests = 0 }: { onNavigate?: () => void;
 export function OrganizerShell({
   user,
   pendingRequests = 0,
+  unreadMessages = 0,
   children,
 }: {
   user: { name: string; image?: string | null };
   pendingRequests?: number;
+  unreadMessages?: number;
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -85,7 +105,7 @@ export function OrganizerShell({
       {/* desktop sidebar */}
       <aside className="sticky top-4 hidden h-[calc(100vh-2rem)] w-64 shrink-0 flex-col gap-8 rounded-[2rem] bg-sidebar p-5 text-sidebar-foreground md:flex">
         <Logo className="px-2 pt-1 [&_span_span]:text-primary" href="/" />
-        <NavList pendingRequests={pendingRequests} />
+        <NavList pendingRequests={pendingRequests} unreadMessages={unreadMessages} />
       </aside>
 
       {/* mobile top bar */}
@@ -98,7 +118,7 @@ export function OrganizerShell({
         </div>
         {open && (
           <div className="flex flex-col border-t border-sidebar-border p-4">
-            <NavList onNavigate={() => setOpen(false)} pendingRequests={pendingRequests} />
+            <NavList onNavigate={() => setOpen(false)} pendingRequests={pendingRequests} unreadMessages={unreadMessages} />
           </div>
         )}
       </div>
