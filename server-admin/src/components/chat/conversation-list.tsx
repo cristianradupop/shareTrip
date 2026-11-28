@@ -2,7 +2,8 @@ import { MessageSquare } from "lucide-react";
 import Link from "next/link";
 import type { ConversationSummary } from "server-app/shared";
 import { TripCover } from "@/components/trips/trip-cover";
-import { formatChatTime, inboxHref } from "@/lib/chat";
+import { ChatTime } from "@/components/chat/chat-time";
+import { inboxHref } from "@/lib/chat";
 import { cn } from "@/lib/utils";
 
 export function conversationTitle(item: { destinationCity: string; destinationCountry: string }) {
@@ -37,7 +38,7 @@ export function ConversationList({ conversations, selectedId, basePath }: { conv
             <span className="min-w-0 flex-1">
               <span className="flex items-baseline justify-between gap-2">
                 <span className="truncate text-sm font-semibold">{conversationTitle(item)}</span>
-                <span className="shrink-0 text-xs text-muted-foreground">{formatChatTime(item.lastActivityAt)}</span>
+                <ChatTime iso={item.lastActivityAt} className="shrink-0 text-xs text-muted-foreground" />
               </span>
               <span className="block truncate text-xs text-muted-foreground">
                 {item.kind === "direct" && item.counterpart ? `Direct · ${item.counterpart.name}` : "Group chat"}
