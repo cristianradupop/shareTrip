@@ -1,10 +1,12 @@
-﻿import { ArrowRight, CalendarDays, Compass, Plane, UserRound } from "lucide-react";
+﻿import { ArrowRight, CalendarDays, Compass, Plane } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { JoinerRequestCard } from "@/components/joiner/joiner-request-card";
 import { JoinerTripCard } from "@/components/joiner/joiner-trip-card";
+import { QuickGuide } from "@/components/joiner/quick-guide";
 import { FeedTripCard } from "@/components/trips/feed-trip-card";
 import { apiGet } from "@/lib/api";
+import { profileStrength } from "@/lib/joiner";
 import type { JoinerOverviewResponse, JoinerTripsResponse } from "server-app/shared";
 import { requireUser } from "@/lib/session";
 
@@ -19,63 +21,29 @@ export default async function JoinerPage() {
   const upcoming = activity.trips.filter((trip) => trip.status !== "cancelled" && trip.departureDate >= new Date().toISOString().slice(0, 10));
   const recentRequests = activity.requests.slice(0, 3);
 
-  // Calculate profile completion (4 fields: firstName, lastName, username, image)
-  const completionFields = [user.firstName, user.lastName, user.username, user.image];
-  const completedFields = completionFields.filter((field) => field && field.trim() !== "").length;
-  const completionPercent = Math.round((completedFields / 4) * 100);
+  const profileComplete = profileStrength(user).complete;
+  const hasRequested = activity.requests.length > 0 || activity.trips.length > 0;
+  const hasApprovedTrip = activity.trips.length > 0 || activity.requests.some((request) => request.status === "approved");
 
   return (
     <div className="space-y-8">
       <section className="relative overflow-hidden rounded-[2rem] bg-white p-6 ring-1 ring-border sm:p-8 lg:p-10">
-        <p className="text-sm font-medium">Your traveler dashboard</p>
-        <h1 className="mt-2 max-w-2xl text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">Ready for your next adventure, {user.firstName}?</h1>
-        <p className="mt-3 max-w-xl text-sm leading-relaxed sm:text-base">Keep track of your trips, follow your requests, and discover a crew to travel with.</p>
-        <Link href="/#trips" className="group mt-6 inline-flex h-12 items-center gap-3 rounded-full bg-primary py-1 pl-5 pr-1.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90">
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-br from-primary/15 via-primary/5 to-transparent" />
+        <p className="relative text-sm font-medium">Your traveler dashboard</p>
+        <h1 className="relative mt-2 max-w-2xl text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">Ready for your next adventure, {user.firstName}?</h1>
+        <p className="relative mt-3 max-w-xl text-sm leading-relaxed sm:text-base">Keep track of your trips, follow your requests, and discover a crew to travel with.</p>
+        <Link href="/#trips" className="group relative mt-6 inline-flex h-12 items-center gap-3 rounded-full bg-primary py-1 pl-5 pr-1.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90">
           Explore trips <span className="flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground"><ArrowRight className="size-4" /></span>
         </Link>
       </section>
 
       <section aria-label="Joiner activity summary" className="grid gap-4 sm:grid-cols-3">
-        <SummaryCard icon={<Plane className="size-5" />} value={overview.trips} label="Trips you're joining" href="/joiner/trips" tone="primary" />\r\n        <SummaryCard icon={<CalendarDays className="size-5" />} value={upcoming.length} label="Upcoming adventures" href="/joiner/trips" tone="primary" />
+        <SummaryCard icon={<Plane className="size-5" />} value={overview.trips} label="Trips you're joining" href="/joiner/trips" tone="primary" />
+        <SummaryCard icon={<CalendarDays className="size-5" />} value={upcoming.length} label="Upcoming adventures" href="/joiner/trips" tone="primary" />
         <SummaryCard icon={<Compass className="size-5" />} value={overview.requests.pending} label="Requests awaiting a reply" href="/joiner/requests" tone="card" />
       </section>
 
-      {/* Profile Completion Banner */}
-      {completionPercent < 100 && (
-        <section className="rounded-[1.75rem] bg-gradient-to-r from-primary/5 to-primary/10 p-6 ring-1 ring-primary/15 sm:p-8">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div className="flex-1">
-              <div className="flex items-center gap-2">
-                <span className="flex size-10 items-center justify-center rounded-full bg-primary/15 text-primary"><UserRound className="size-5" /></span>
-                <div>
-                  <h3 className="font-semibold text-foreground">Complete your traveler profile</h3>
-                  <p className="text-sm text-muted-foreground">Increase your chances of being accepted by organizers.</p>
-                </div>
-              </div>
-              <div className="mt-4 space-y-2">
-                <div className="flex items-center justify-between gap-2 text-sm">
-                  <span className="text-muted-foreground">Profile completeness</span>
-                  <span className="font-semibold text-primary">{completionPercent}%</span>
-                </div>
-                <div
-                  role="progressbar"
-                  aria-label="Profile completion"
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-valuenow={completionPercent}
-                  className="h-2 overflow-hidden rounded-full bg-muted"
-                >
-                  <div className="h-full rounded-full bg-primary transition-all duration-300" style={{ width: `${completionPercent}%` }} />
-                </div>
-                <p className="text-xs text-muted-foreground">{completedFields} of 4 fields complete</p>
-              </div>
-            </div>
-            <Link href="/joiner/profile" className="group inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 whitespace-nowrap">
-              Complete profile <ArrowRight className="size-4" />
-            </Link>
-          </div>
-        </section>
-      )}
+      <QuickGuide profileComplete={profileComplete} hasRequested={hasRequested} hasApprovedTrip={hasApprovedTrip} />
 
       <section className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3">

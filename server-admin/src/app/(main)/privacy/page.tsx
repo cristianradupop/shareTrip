@@ -34,6 +34,12 @@ const cookies = [
     category: "Necessary",
     duration: "Until you clear your browser data",
   },
+  {
+    name: "tt_joiner_guide_dismissed (localStorage)",
+    purpose: "Remembers that you closed the quick guide on your dashboard",
+    category: "Necessary",
+    duration: "Until you clear your browser data",
+  },
 ];
 
 export default function PrivacyPage() {

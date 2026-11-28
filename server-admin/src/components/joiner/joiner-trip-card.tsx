@@ -1,4 +1,4 @@
-﻿import { CalendarDays, MapPin, Users } from "lucide-react";
+﻿import { CalendarDays, MapPin, MessageCircle, Users } from "lucide-react";
 import type { JoinerTrip } from "server-app/shared";
 import { formatDateRange } from "@/lib/format";
 
@@ -35,8 +35,20 @@ export function JoinerTripCard({ trip }: { trip: JoinerTrip }) {
           <div><dt className="text-xs text-muted-foreground">Trip organizer</dt><dd className="mt-0.5 font-medium">{trip.organizerName}</dd></div>
         </div>
       </dl>
+      {trip.status !== "cancelled" && (
+        <div className="flex items-center gap-3 px-5 pb-5">
+          <button
+            type="button"
+            disabled
+            className="inline-flex h-11 flex-1 cursor-not-allowed items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground opacity-50"
+          >
+            <MessageCircle className="size-4" />
+            Open trip chat
+          </button>
+          <span className="text-xs text-muted-foreground">Coming soon</span>
+        </div>
+      )}
     </article>
   );
 }
-
 
