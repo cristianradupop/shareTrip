@@ -2,8 +2,9 @@ import { Compass } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { JoinerTripCard } from "@/components/joiner/joiner-trip-card";
+import { UrlPagination } from "@/components/list-pagination";
 import { apiGet } from "@/lib/api";
-import type { JoinerTrip, JoinerTripsResponse } from "server-app/shared";
+import type { JoinerTrip, JoinerTripsPage } from "server-app/shared";
 import { requireUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "My Trips" };
@@ -42,10 +43,15 @@ const EXAMPLE_TRIPS: JoinerTrip[] = [
   },
 ];
 
-export default async function JoinerTripsPage() {
+export default async function JoinerTripsPage({ searchParams }: PageProps<"/joiner/trips">) {
   await requireUser();
-  const { trips } = await apiGet<JoinerTripsResponse>("/api/joiner/trips");
-  
+  const sp = await searchParams;
+  // Paging is parsed and clamped by server-app; the page only forwards it.
+  const query = new URLSearchParams({ list: "trips" });
+  if (typeof sp.page === "string") query.set("page", sp.page);
+  if (typeof sp.size === "string") query.set("size", sp.size);
+  const { trips, ...meta } = await apiGet<JoinerTripsPage>(`/api/joiner/trips?${query}`);
+
   // Show example trips if no real trips exist
   const displayTrips = trips.length > 0 ? trips : EXAMPLE_TRIPS;
 
@@ -56,7 +62,10 @@ export default async function JoinerTripsPage() {
         <Link href="/#trips" className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90">Find a trip</Link>
       </header>
       {trips.length ? (
-        <div className="grid gap-4 xl:grid-cols-2">{trips.map((trip) => <JoinerTripCard key={trip.id} trip={trip} />)}</div>
+        <div className="space-y-4">
+          <div id="joiner-trips-list" className="grid gap-4 xl:grid-cols-2">{trips.map((trip) => <JoinerTripCard key={trip.id} trip={trip} />)}</div>
+          <UrlPagination meta={meta} listId="joiner-trips-list" />
+        </div>
       ) : (
         <>
           <div className="grid gap-4 xl:grid-cols-2">{displayTrips.map((trip) => <JoinerTripCard key={trip.id} trip={trip} />)}</div>

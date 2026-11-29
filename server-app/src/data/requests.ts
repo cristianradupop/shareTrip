@@ -13,30 +13,55 @@ import {
   type RequestStatus,
   type RuleResult,
 } from "@/lib/join-rules";
+import { pageMeta, type PageMeta, type Paging } from "@/shared/pagination";
 import type { JoinerRequest } from "@/shared/types";
 
 const asGender = (g: string | null): AccountGender | null => (g === "male" || g === "female" ? g : null);
 
 export type Person = { userId: string; name: string; image: string | null; age: number; gender: AccountGender | null };
 
+const joinerRequestColumns = {
+  tripId: tripRequests.tripId,
+  status: tripRequests.status,
+  destinationCity: trips.destinationCity,
+  destinationCountry: trips.destinationCountry,
+  departureDate: trips.departureDate,
+  returnDate: trips.returnDate,
+  photoUrl: trips.photoUrl,
+  organizerImage: user.image,
+  organizerName: sql<string>`${user.firstName} || ' ' || left(${user.lastName}, 1) || '.'`,
+};
+
 export async function getJoinerRequests(joinerId: string): Promise<JoinerRequest[]> {
   return db
-    .select({
-      tripId: tripRequests.tripId,
-      status: tripRequests.status,
-      destinationCity: trips.destinationCity,
-      destinationCountry: trips.destinationCountry,
-      departureDate: trips.departureDate,
-      returnDate: trips.returnDate,
-      photoUrl: trips.photoUrl,
-      organizerImage: user.image,
-      organizerName: sql<string>`${user.firstName} || ' ' || left(${user.lastName}, 1) || '.'`,
-    })
+    .select(joinerRequestColumns)
     .from(tripRequests)
     .innerJoin(trips, eq(trips.id, tripRequests.tripId))
     .innerJoin(user, eq(user.id, trips.organizerId))
     .where(eq(tripRequests.userId, joinerId))
     .orderBy(desc(tripRequests.createdAt));
+}
+
+/** One page of the joiner's requests, newest first (trip id as tie-break). A page past the end gives the last page. */
+export async function getJoinerRequestsPage(joinerId: string, paging: Paging) {
+  const readPage = (page: number): Promise<JoinerRequest[]> =>
+    db
+      .select(joinerRequestColumns)
+      .from(tripRequests)
+      .innerJoin(trips, eq(trips.id, tripRequests.tripId))
+      .innerJoin(user, eq(user.id, trips.organizerId))
+      .where(eq(tripRequests.userId, joinerId))
+      .orderBy(desc(tripRequests.createdAt), desc(tripRequests.tripId))
+      .limit(paging.size)
+      .offset((page - 1) * paging.size);
+
+  const [[{ total }], firstRows] = await Promise.all([
+    db.select({ total: count() }).from(tripRequests).where(eq(tripRequests.userId, joinerId)),
+    readPage(paging.page),
+  ]);
+  const meta = pageMeta(paging.page, paging.size, total);
+  const items = meta.page === paging.page ? firstRows : await readPage(meta.page);
+  return { items, ...meta };
 }
 
 /** Everything the join rules need about one trip and one user. Null when the trip does not exist. */
@@ -135,22 +160,51 @@ const toPerson = (r: PersonRow, today: string): Person => ({
   gender: asGender(r.gender),
 });
 
-export async function listTripPeople(tripId: string, today: string): Promise<{ pending: Person[]; members: Person[] }> {
-  const [pending, members] = await Promise.all([
+/** Pending requests and members of a trip, each section paged on its own (oldest first, user id as tie-break). */
+export async function listTripPeople(
+  tripId: string,
+  today: string,
+  paging: { pending: Paging; members: Paging },
+): Promise<{ pending: Person[]; members: Person[]; pendingMeta: PageMeta; membersMeta: PageMeta }> {
+  const pendingWhere = and(eq(tripRequests.tripId, tripId), eq(tripRequests.status, "pending"));
+  const membersWhere = eq(tripMembers.tripId, tripId);
+  const readPending = (page: number) =>
     db
       .select(personColumns)
       .from(tripRequests)
       .innerJoin(user, eq(user.id, tripRequests.userId))
-      .where(and(eq(tripRequests.tripId, tripId), eq(tripRequests.status, "pending")))
-      .orderBy(tripRequests.createdAt),
+      .where(pendingWhere)
+      .orderBy(tripRequests.createdAt, tripRequests.userId)
+      .limit(paging.pending.size)
+      .offset((page - 1) * paging.pending.size);
+  const readMembers = (page: number) =>
     db
       .select(personColumns)
       .from(tripMembers)
       .innerJoin(user, eq(user.id, tripMembers.userId))
-      .where(eq(tripMembers.tripId, tripId))
-      .orderBy(tripMembers.joinedAt),
+      .where(membersWhere)
+      .orderBy(tripMembers.joinedAt, tripMembers.userId)
+      .limit(paging.members.size)
+      .offset((page - 1) * paging.members.size);
+
+  const [[{ total: pendingTotal }], [{ total: membersTotal }], firstPending, firstMembers] = await Promise.all([
+    db.select({ total: count() }).from(tripRequests).where(pendingWhere),
+    db.select({ total: count() }).from(tripMembers).where(membersWhere),
+    readPending(paging.pending.page),
+    readMembers(paging.members.page),
   ]);
-  return { pending: pending.map((r) => toPerson(r, today)), members: members.map((r) => toPerson(r, today)) };
+  const pendingMeta = pageMeta(paging.pending.page, paging.pending.size, pendingTotal);
+  const membersMeta = pageMeta(paging.members.page, paging.members.size, membersTotal);
+  const [pending, members] = await Promise.all([
+    pendingMeta.page === paging.pending.page ? firstPending : readPending(pendingMeta.page),
+    membersMeta.page === paging.members.page ? firstMembers : readMembers(membersMeta.page),
+  ]);
+  return {
+    pending: pending.map((r) => toPerson(r, today)),
+    members: members.map((r) => toPerson(r, today)),
+    pendingMeta,
+    membersMeta,
+  };
 }
 
 /**

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import type { AdminTripRow } from "server-app/shared";
+import type { AdminTripsResponse } from "server-app/shared";
 import { TripsTable } from "@/components/admin/trips-table";
 import { apiGet } from "@/lib/api";
 import { requireAdmin } from "@/lib/session";
@@ -13,14 +13,14 @@ export default async function AdminTripsPage({ searchParams }: PageProps<"/admin
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q : "";
   const status = typeof sp.status === "string" && STATUSES.includes(sp.status) ? sp.status : "";
-  const page = Math.max(1, Number.parseInt(typeof sp.page === "string" ? sp.page : "1", 10) || 1);
 
-  const query = new URLSearchParams({ page: String(page) });
+  // Paging is parsed and clamped by server-app; the page only forwards it.
+  const query = new URLSearchParams();
   if (q) query.set("q", q);
   if (status) query.set("status", status);
-  const data = await apiGet<{ trips: AdminTripRow[]; total: number; page: number; pageSize: number }>(
-    `/api/admin/trips?${query}`,
-  );
+  if (typeof sp.page === "string") query.set("page", sp.page);
+  if (typeof sp.size === "string") query.set("size", sp.size);
+  const { trips, ...meta } = await apiGet<AdminTripsResponse>(`/api/admin/trips?${query}`);
 
   return (
     <div className="space-y-6">
@@ -28,14 +28,7 @@ export default async function AdminTripsPage({ searchParams }: PageProps<"/admin
         <h1 className="text-3xl font-bold tracking-tight">Trips</h1>
         <p className="mt-1 text-muted-foreground">Every trip on the platform. Read only.</p>
       </div>
-      <TripsTable
-        trips={data.trips}
-        total={data.total}
-        page={data.page}
-        pages={Math.max(1, Math.ceil(data.total / data.pageSize))}
-        q={q}
-        status={status}
-      />
+      <TripsTable trips={trips} meta={meta} q={q} status={status} />
     </div>
   );
 }

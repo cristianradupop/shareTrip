@@ -1,6 +1,7 @@
 import { getFeed } from "@/data/trips";
 import { getApiSession, jsonError } from "@/lib/api-auth";
 import { feedViewer, parseFeedCity, parseFeedCursor } from "@/lib/feed-params";
+import { parsePaging } from "@/shared/pagination";
 
 const NO_STORE = { "Cache-Control": "private, no-store" };
 
@@ -18,6 +19,7 @@ export async function GET(req: Request) {
   const page = await getFeed({
     city: city.city,
     cursor: cursor ?? undefined,
+    size: parsePaging(null, sp.get("size")).size,
     excludeOrganizerId: session?.user.id,
     viewer: session ? feedViewer(session.user) : undefined,
   });

@@ -2,8 +2,12 @@ import type { FeedTrip } from "server-app/shared";
 
 export type FeedState = {
   trips: FeedTrip[];
-  cursor: string | null;
-  done: boolean;
+  /** Cursor that loaded the shown page (null = page 1). */
+  pageCursor: string | null;
+  /** Start cursor of every earlier page, oldest first (page 1 = null). */
+  prevCursors: (string | null)[];
+  nextCursor: string | null;
+  size: number;
   gen: number;
   city: string | undefined;
   since: string;
@@ -14,14 +18,17 @@ export type FeedPage = { trips: FeedTrip[]; nextCursor: string | null; now?: str
 
 export type FeedAction =
   | { type: "reset"; city: string | undefined }
+  | { type: "sizeChanged"; size: number }
+  | { type: "next" }
+  | { type: "prev" }
+  | { type: "toFirstPage" }
   | { type: "pageLoaded"; gen: number; page: FeedPage }
-  | { type: "refreshed"; gen: number; trips: FeedTrip[]; now: string }
   | { type: "failed"; gen: number }
   | { type: "tripPatched"; id: string; patch: Partial<FeedTrip> };
 
-export function feedQuery(params: { city?: string; cursor?: string; since?: string }) {
+export function feedQuery(params: { city?: string; cursor?: string; since?: string; size?: number }) {
   const q = new URLSearchParams();
-  for (const [k, v] of Object.entries(params)) if (v) q.set(k, v);
+  for (const [k, v] of Object.entries(params)) if (v) q.set(k, String(v));
   return q.toString();
 }
 
@@ -31,24 +38,52 @@ export function mergeTrips(existing: FeedTrip[], incoming: FeedTrip[], mode: "ap
   return mode === "append" ? [...existing, ...fresh] : [...fresh, ...existing];
 }
 
+const firstPage = (state: FeedState): FeedState => ({
+  ...state,
+  trips: [],
+  pageCursor: null,
+  prevCursors: [],
+  nextCursor: null,
+  gen: state.gen + 1,
+  error: false,
+});
+
 export function feedReducer(state: FeedState, action: FeedAction): FeedState {
   switch (action.type) {
     case "reset":
-      return { ...state, city: action.city, trips: [], cursor: null, gen: state.gen + 1, done: false, error: false };
+      return { ...firstPage(state), city: action.city };
+    case "sizeChanged":
+      return { ...firstPage(state), size: action.size };
+    case "toFirstPage":
+      return { ...state, pageCursor: null, prevCursors: [], gen: state.gen + 1, error: false };
+    case "next":
+      if (!state.nextCursor) return state;
+      return {
+        ...state,
+        pageCursor: state.nextCursor,
+        prevCursors: [...state.prevCursors, state.pageCursor],
+        gen: state.gen + 1,
+        error: false,
+      };
+    case "prev":
+      if (state.prevCursors.length === 0) return state;
+      return {
+        ...state,
+        pageCursor: state.prevCursors[state.prevCursors.length - 1],
+        prevCursors: state.prevCursors.slice(0, -1),
+        gen: state.gen + 1,
+        error: false,
+      };
     case "pageLoaded":
       if (action.gen !== state.gen) return state;
       return {
         ...state,
-        trips: mergeTrips(state.trips, action.page.trips, "append"),
-        cursor: action.page.nextCursor,
-        done: action.page.nextCursor === null,
-        // An empty list means this is the generation's first page, so its `now` becomes the new baseline.
-        since: state.trips.length === 0 ? (action.page.now ?? state.since) : state.since,
+        trips: action.page.trips,
+        nextCursor: action.page.nextCursor,
+        // Only a page-1 response moves the baseline; later pages were read at a different time.
+        since: state.pageCursor === null ? (action.page.now ?? state.since) : state.since,
         error: false,
       };
-    case "refreshed":
-      if (action.gen !== state.gen) return state;
-      return { ...state, trips: mergeTrips(state.trips, action.trips, "prepend"), since: action.now };
     case "tripPatched":
       if (!state.trips.some((t) => t.id === action.id)) return state;
       return { ...state, trips: state.trips.map((t) => (t.id === action.id ? { ...t, ...action.patch } : t)) };

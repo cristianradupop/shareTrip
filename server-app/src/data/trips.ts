@@ -6,6 +6,7 @@ import { buildEvent, changedFields, recordEvent, tripSubject, type Actor } from 
 import { encodeFeedCursor } from "@/lib/feed-params";
 import { isTripFull, viewerJoinState, type AccountGender, type RequestStatus } from "@/lib/join-rules";
 import type { TripInput } from "@/lib/validators";
+import { DEFAULT_PAGE_SIZE, pageMeta, type Paging } from "@/shared/pagination";
 import type { FeedTrip, JoinerOverview, JoinerTrip, OrganizerStats, OrganizerTrip } from "@/shared/types";
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
@@ -27,9 +28,30 @@ export async function getOrganizerTrips(organizerId: string, limit?: number): Pr
     .select({ ...getTableColumns(trips), joined: joinedExpr, pending: pendingOpen().mapWith(Number) })
     .from(trips)
     .where(eq(trips.organizerId, organizerId))
-    .orderBy(desc(trips.createdAt));
+    .orderBy(desc(trips.createdAt), desc(trips.id));
   const rows = await (limit ? query.limit(limit) : query);
   return rows.map((r) => ({ ...r, createdAt: r.createdAt.toISOString() }));
+}
+
+/** One page of the organizer's trips, newest first. A page past the end gives the last page. */
+export async function getOrganizerTripsPage(organizerId: string, paging: Paging) {
+  const readPage = (page: number) =>
+    db
+      .select({ ...getTableColumns(trips), joined: joinedExpr, pending: pendingOpen().mapWith(Number) })
+      .from(trips)
+      .where(eq(trips.organizerId, organizerId))
+      .orderBy(desc(trips.createdAt), desc(trips.id))
+      .limit(paging.size)
+      .offset((page - 1) * paging.size);
+
+  const [[{ total }], firstRows] = await Promise.all([
+    db.select({ total: count() }).from(trips).where(eq(trips.organizerId, organizerId)),
+    readPage(paging.page),
+  ]);
+  const meta = pageMeta(paging.page, paging.size, total);
+  const rows = meta.page === paging.page ? firstRows : await readPage(meta.page);
+  const items: OrganizerTrip[] = rows.map((r) => ({ ...r, createdAt: r.createdAt.toISOString() }));
+  return { items, ...meta };
 }
 
 /** The trip as needed for an edit check, only if it belongs to `organizerId`. */
@@ -123,22 +145,46 @@ export async function getJoinerOverview(joinerId: string): Promise<JoinerOvervie
   };
 }
 
+const joinerTripColumns = {
+  id: trips.id,
+  destinationCity: trips.destinationCity,
+  destinationCountry: trips.destinationCountry,
+  departureDate: trips.departureDate,
+  returnDate: trips.returnDate,
+  organizerName: sql<string>`${user.firstName} || ' ' || left(${user.lastName}, 1) || '.'`,
+  status: trips.status,
+};
+
 export async function getJoinerTrips(joinerId: string): Promise<JoinerTrip[]> {
   return db
-    .select({
-      id: trips.id,
-      destinationCity: trips.destinationCity,
-      destinationCountry: trips.destinationCountry,
-      departureDate: trips.departureDate,
-      returnDate: trips.returnDate,
-      organizerName: sql<string>`${user.firstName} || ' ' || left(${user.lastName}, 1) || '.'`,
-      status: trips.status,
-    })
+    .select(joinerTripColumns)
     .from(tripMembers)
     .innerJoin(trips, eq(trips.id, tripMembers.tripId))
     .innerJoin(user, eq(user.id, trips.organizerId))
     .where(eq(tripMembers.userId, joinerId))
     .orderBy(asc(trips.departureDate), asc(trips.id));
+}
+
+/** One page of the joiner's trips, soonest departure first. A page past the end gives the last page. */
+export async function getJoinerTripsPage(joinerId: string, paging: Paging) {
+  const readPage = (page: number): Promise<JoinerTrip[]> =>
+    db
+      .select(joinerTripColumns)
+      .from(tripMembers)
+      .innerJoin(trips, eq(trips.id, tripMembers.tripId))
+      .innerJoin(user, eq(user.id, trips.organizerId))
+      .where(eq(tripMembers.userId, joinerId))
+      .orderBy(asc(trips.departureDate), asc(trips.id))
+      .limit(paging.size)
+      .offset((page - 1) * paging.size);
+
+  const [[{ total }], firstRows] = await Promise.all([
+    db.select({ total: count() }).from(tripMembers).where(eq(tripMembers.userId, joinerId)),
+    readPage(paging.page),
+  ]);
+  const meta = pageMeta(paging.page, paging.size, total);
+  const items = meta.page === paging.page ? firstRows : await readPage(meta.page);
+  return { items, ...meta };
 }
 
 // ---------------- Community feed ----------------
@@ -230,8 +276,6 @@ export const toFeedTrip = (r: FeedRow, viewer?: FeedViewer): FeedTrip => ({
   }),
 });
 
-export const FEED_PAGE_SIZE = 20;
-
 type FeedScope = { excludeOrganizerId?: string; viewer?: FeedViewer };
 
 // Trips a visitor can still see: open or full, not yet departed, and not the caller's own.
@@ -241,7 +285,8 @@ const visibleConditions = ({ excludeOrganizerId }: FeedScope) => {
   return conditions;
 };
 
-export async function getFeed(opts: FeedScope & { city?: string; cursor?: { ts: string; id: string } }) {
+export async function getFeed(opts: FeedScope & { city?: string; cursor?: { ts: string; id: string }; size?: number }) {
+  const size = opts.size ?? DEFAULT_PAGE_SIZE;
   const conditions = visibleConditions(opts);
   if (opts.city) conditions.push(sql`lower(${trips.destinationCity}) = ${opts.city.toLowerCase()}`);
 
@@ -256,10 +301,10 @@ export async function getFeed(opts: FeedScope & { city?: string; cursor?: { ts: 
     .innerJoin(user, eq(user.id, trips.organizerId))
     .where(and(...conditions))
     .orderBy(desc(trips.createdAt), desc(trips.id))
-    .limit(FEED_PAGE_SIZE + 1);
+    .limit(size + 1);
 
-  const hasMore = rows.length > FEED_PAGE_SIZE;
-  const page = rows.slice(0, FEED_PAGE_SIZE);
+  const hasMore = rows.length > size;
+  const page = rows.slice(0, size);
   const last = page.at(-1);
   return {
     trips: page.map((r) => toFeedTrip(r, opts.viewer)),

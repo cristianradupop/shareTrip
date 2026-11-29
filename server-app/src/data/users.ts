@@ -2,14 +2,13 @@ import "server-only";
 import { asc, count, desc, ilike, or, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { user } from "@/db/schema";
+import { pageMeta } from "@/shared/pagination";
 import type { AdminUserRow } from "@/shared/types";
-
-export const USERS_PAGE_SIZE = 10;
 
 // Postgres LIKE treats % and _ as wildcards and backslash as the escape character.
 const escapeLike = (s: string) => s.replace(/[\\%_]/g, "\\$&");
 
-export async function listUsers(opts: { q?: string; page: number; sort?: "newest" | "name" }) {
+export async function listUsers(opts: { q?: string; page: number; size: number; sort?: "newest" | "name" }) {
   const q = opts.q?.trim();
   const pattern = `%${escapeLike(q ?? "")}%`;
   const where = q
@@ -21,14 +20,22 @@ export async function listUsers(opts: { q?: string; page: number; sort?: "newest
       )
     : undefined;
 
-  const [{ total }] = await db.select({ total: count() }).from(user).where(where);
-  const rows = await db
-    .select()
-    .from(user)
-    .where(where)
-    .orderBy(opts.sort === "name" ? asc(sql`lower(${user.lastName})`) : desc(user.createdAt))
-    .limit(USERS_PAGE_SIZE)
-    .offset((opts.page - 1) * USERS_PAGE_SIZE);
+  const order = opts.sort === "name" ? [asc(sql`lower(${user.lastName})`), asc(user.id)] : [desc(user.createdAt), desc(user.id)];
+  const readPage = (page: number) =>
+    db
+      .select()
+      .from(user)
+      .where(where)
+      .orderBy(...order)
+      .limit(opts.size)
+      .offset((page - 1) * opts.size);
+
+  const [[{ total }], firstRows] = await Promise.all([
+    db.select({ total: count() }).from(user).where(where),
+    readPage(opts.page),
+  ]);
+  const meta = pageMeta(opts.page, opts.size, total);
+  const rows = meta.page === opts.page ? firstRows : await readPage(meta.page);
 
   const users: AdminUserRow[] = rows.map((u) => ({
     id: u.id,
@@ -45,5 +52,5 @@ export async function listUsers(opts: { q?: string; page: number; sort?: "newest
     image: u.image,
     createdAt: u.createdAt.toISOString(),
   }));
-  return { users, total, pages: Math.max(1, Math.ceil(total / USERS_PAGE_SIZE)) };
+  return { users, ...meta };
 }

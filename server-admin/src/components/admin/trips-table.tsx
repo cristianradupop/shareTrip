@@ -1,10 +1,10 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import type { AdminTripRow } from "server-app/shared";
+import type { AdminTripRow, PageMeta } from "server-app/shared";
+import { UrlPagination } from "@/components/list-pagination";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatDateRange, formatMoney } from "@/lib/format";
@@ -13,19 +13,16 @@ const STATUS_BADGE = { active: "outline", full: "secondary", cancelled: "destruc
 
 export function TripsTable({
   trips,
-  total,
-  page,
-  pages,
+  meta,
   q,
   status,
 }: {
   trips: AdminTripRow[];
-  total: number;
-  page: number;
-  pages: number;
+  meta: PageMeta;
   q: string;
   status: string;
 }) {
+  const { total } = meta;
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -67,7 +64,7 @@ export function TripsTable({
         <span className="text-sm text-muted-foreground">{total} {total === 1 ? "trip" : "trips"}</span>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border bg-card">
+      <div id="trips-list" className="overflow-x-auto rounded-xl border bg-card">
         <Table>
           <TableHeader>
             <TableRow>
@@ -120,19 +117,7 @@ export function TripsTable({
         </Table>
       </div>
 
-      {pages > 1 && (
-        <div className="flex items-center justify-end gap-3 text-sm">
-          <span className="text-muted-foreground">
-            Page {page} of {pages}
-          </span>
-          <Button variant="outline" size="icon" disabled={page <= 1} aria-label="Previous page" onClick={() => go({ page: String(page - 1) })}>
-            <ChevronLeft />
-          </Button>
-          <Button variant="outline" size="icon" disabled={page >= pages} aria-label="Next page" onClick={() => go({ page: String(page + 1) })}>
-            <ChevronRight />
-          </Button>
-        </div>
-      )}
+      {meta.total > 0 && <UrlPagination meta={meta} summary listId="trips-list" />}
     </div>
   );
 }

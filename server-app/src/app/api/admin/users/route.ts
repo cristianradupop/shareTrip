@@ -2,15 +2,16 @@ import { listUsers } from "@/data/users";
 import { checkSameOrigin, isUniqueViolation, jsonError, readJson, requireApiAdmin, requireJson } from "@/lib/api-auth";
 import { createCredentialUser } from "@/lib/user-service";
 import { adminCreateUserSchema } from "@/lib/validators";
+import { parsePaging } from "@/shared/pagination";
 
 export async function GET(req: Request) {
   const guard = await requireApiAdmin(req);
   if (!guard.ok) return guard.response;
 
   const sp = new URL(req.url).searchParams;
-  const page = Math.min(10_000, Math.max(1, Number.parseInt(sp.get("page") ?? "1", 10) || 1));
+  const { page, size } = parsePaging(sp.get("page"), sp.get("size"));
   const q = sp.get("q")?.slice(0, 100) || undefined;
-  return Response.json(await listUsers({ q, page }));
+  return Response.json(await listUsers({ q, page, size }));
 }
 
 export async function POST(req: Request) {

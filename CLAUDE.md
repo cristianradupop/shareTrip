@@ -44,7 +44,7 @@ All secrets live only in `server-app/.env.local`; `server-app/.env.example` list
 
 **Photos:** `server-app/src/lib/storage.ts` uploads to a public Supabase Storage bucket using the server-only secret key. Type is detected from file signature (JPG/PNG), max 2 MB, generated file names. Trip covers live in the same bucket under `trips/` (`trips.photo_url`, required on create, replace-only on edit); only `deleteTripPhoto` removes them and it refuses any path outside `trips/`. `server-admin/next.config.ts` allows exactly that path in `images.remotePatterns`.
 
-**UI:** shadcn/ui on Base UI (not Radix) in `server-admin/src/components/ui`, Tailwind 4 via `@tailwindcss/turbopack` rules in `server-admin/next.config.ts`. `server-app/src/data/{trips,users}.ts` (server-only) is the Drizzle query layer the handlers call. Cache Components is intentionally off.
+**UI:** shadcn/ui on Base UI (not Radix) in `server-admin/src/components/ui`, Tailwind 4 via `@tailwindcss/turbopack` rules in `server-admin/next.config.ts`. `server-app/src/data/{trips,users}.ts` (server-only) is the Drizzle query layer the handlers call. Cache Components is intentionally off. Every new list pages with `parsePaging`/`pageMeta` (`server-app/src/shared/pagination.ts`) and `ListPagination`/`UrlPagination` (`server-admin/src/components/list-pagination.tsx`), see ADR 0007.
 
 ## Rules for shared files
 

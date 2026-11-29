@@ -1,13 +1,14 @@
 "use client";
 
 import { Filter, Loader2, MapPinned, RefreshCw } from "lucide-react";
-import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
+import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ListPagination } from "@/components/list-pagination";
 import { FeedTripCard } from "@/components/trips/feed-trip-card";
 import { JoinAction } from "@/components/trips/join-action";
-import type { FeedTrip } from "server-app/shared";
+import { DEFAULT_PAGE_SIZE, type FeedTrip } from "server-app/shared";
 import { clientFetch } from "@/lib/client-api";
 import { feedQuery, feedReducer, type FeedState } from "@/lib/feed-state";
 
@@ -34,8 +35,10 @@ export function FeedClient({
     undefined,
     (): FeedState => ({
       trips: initialTrips,
-      cursor: initialCursor,
-      done: !initialError && initialCursor === null,
+      pageCursor: null,
+      prevCursors: [],
+      nextCursor: initialCursor,
+      size: DEFAULT_PAGE_SIZE,
       gen: 0,
       city: undefined,
       since: serverNow,
@@ -45,16 +48,15 @@ export function FeedClient({
   const [newIds, setNewIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [settledGen, setSettledGen] = useState(initialError ? -1 : 0); // generation whose page has arrived
 
-  const sentinelRef = useRef<HTMLDivElement>(null);
-  const listRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   const inFlight = useRef<number | null>(null); // generation of the request in flight
-  const heightBefore = useRef<number | null>(null);
   const currentGen = useRef(0);
   const citiesPending = useRef(initialError || citiesError); // the city list is empty when its first load failed
   const [cityList, setCityList] = useState(cities);
 
-  const { gen, city, cursor, done, error } = state;
+  const { gen, city, pageCursor, size, error } = state;
 
   const loadCities = useCallback(async () => {
     if (!citiesPending.current) return;
@@ -69,7 +71,7 @@ export function FeedClient({
     inFlight.current = gen;
     setLoading(true);
     const res = await clientFetch<{ trips: FeedTrip[]; nextCursor: string | null; now: string }>(
-      `/api/feed?${feedQuery({ city, cursor: cursor ?? undefined })}`,
+      `/api/feed?${feedQuery({ city, cursor: pageCursor ?? undefined, size })}`,
     );
     if (inFlight.current === gen) {
       inFlight.current = null;
@@ -79,19 +81,24 @@ export function FeedClient({
       dispatch({ type: "failed", gen });
       return;
     }
-    // A reply for a replaced generation is ignored by the reducer, so it must not leave a height behind.
-    if (currentGen.current === gen) {
-      // If the end of the list is above the viewport (the visitor jumped to About or Contact), remember its height.
-      const list = listRef.current;
-      heightBefore.current = list && list.getBoundingClientRect().bottom < 0 ? list.offsetHeight : null;
-    }
     dispatch({ type: "pageLoaded", gen, page: { trips: res.trips, nextCursor: res.nextCursor, now: res.now } });
+    if (currentGen.current === gen) setSettledGen(gen);
     await loadCities();
-  }, [gen, city, cursor, loadCities]);
+  }, [gen, city, pageCursor, size, loadCities]);
 
   useEffect(() => {
     currentGen.current = gen;
   }, [gen]);
+
+  // The first page comes from the server render; every later generation (and a failed first load) is fetched here.
+  const skipFirstLoad = useRef(!initialError);
+  useEffect(() => {
+    if (skipFirstLoad.current) {
+      skipFirstLoad.current = false;
+      return;
+    }
+    void loadPage();
+  }, [loadPage]);
 
   useEffect(() => {
     if (!citiesError || initialError) return;
@@ -102,30 +109,6 @@ export function FeedClient({
     });
   }, [citiesError, initialError]);
 
-  useLayoutEffect(() => {
-    const list = listRef.current;
-    // Browsers with native scroll anchoring (not Safari) already keep the page in place.
-    const nativeAnchoring = typeof CSS !== "undefined" && CSS.supports("overflow-anchor", "auto");
-    if (heightBefore.current !== null && list && !nativeAnchoring) {
-      const delta = list.offsetHeight - heightBefore.current;
-      if (delta !== 0) window.scrollBy(0, delta);
-    }
-    heightBefore.current = null;
-  }, [state.trips]);
-
-  useEffect(() => {
-    const sentinel = sentinelRef.current;
-    if (!sentinel || done || error) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) void loadPage();
-      },
-      { rootMargin: "0px 0px 400px 0px" },
-    );
-    observer.observe(sentinel);
-    return () => observer.disconnect();
-  }, [done, error, loadPage]);
-
   async function refresh() {
     const startGen = state.gen;
     setRefreshing(true);
@@ -135,14 +118,13 @@ export function FeedClient({
       );
       if (!res.ok) throw new Error(res.error);
       if (startGen !== currentGen.current) return; // the filter changed while refreshing
-      const known = new Set(state.trips.map((t) => t.id));
-      const added = res.trips.filter((t) => !known.has(t.id));
-      dispatch({ type: "refreshed", gen: startGen, trips: res.trips, now: res.now });
+      const added = res.trips;
+      dispatch({ type: "toFirstPage" });
       if (added.length === 0) {
         toast.info("You are up to date");
         return;
       }
-      setNewIds((prev) => new Set([...prev, ...added.map((t) => t.id)]));
+      setNewIds(new Set(added.map((t) => t.id)));
       toast.success(`${added.length} new ${added.length === 1 ? "trip" : "trips"}`);
     } catch {
       toast.error(ERROR_MESSAGE);
@@ -156,11 +138,18 @@ export function FeedClient({
     dispatch({ type: "reset", city: value && value !== ALL ? value : undefined });
   }
 
+  function turn(action: "next" | "prev") {
+    dispatch({ type: action });
+    rootRef.current?.scrollIntoView({ block: "start" });
+  }
+
   const cityItems = [{ value: ALL, label: "All cities" }, ...cityList.map((c) => ({ value: c, label: c }))];
-  const empty = state.trips.length === 0 && done && !error;
+  const empty = settledGen === gen && state.trips.length === 0 && !error;
+  const hasPrev = state.prevCursors.length > 0;
+  const hasNext = state.nextCursor !== null;
 
   return (
-    <div className="space-y-6">
+    <div ref={rootRef} className="scroll-mt-4 space-y-6">
       <div className="flex flex-wrap items-center gap-3">
         <Select items={cityItems} value={city ?? ALL} onValueChange={changeCity}>
           <SelectTrigger
@@ -192,7 +181,7 @@ export function FeedClient({
       )}
 
       {state.trips.length > 0 && (
-        <div ref={listRef} className="space-y-4">
+        <div className="space-y-4">
           {state.trips.map((t) => (
             <FeedTripCard
               key={t.id}
@@ -204,14 +193,12 @@ export function FeedClient({
         </div>
       )}
 
-      {/* Never let the browser anchor on the loader or the sentinel: it would push new cards above the viewport. */}
-      <div aria-live="polite" className="min-h-6 text-center text-sm text-muted-foreground [overflow-anchor:none]">
+      <div aria-live="polite" className="min-h-6 text-center text-sm text-muted-foreground">
         {loading && (
           <span className="inline-flex items-center gap-2">
-            <Loader2 className="size-4 animate-spin text-primary" /> Loading more trips…
+            <Loader2 className="size-4 animate-spin text-primary" /> Loading trips…
           </span>
         )}
-        {done && state.trips.length > 0 && !loading && "You have seen all the trips. Check back soon for new ones!"}
       </div>
 
       {error && (
@@ -223,7 +210,17 @@ export function FeedClient({
         </div>
       )}
 
-      <div ref={done ? undefined : sentinelRef} aria-hidden className="h-px [overflow-anchor:none]" />
+      {(state.trips.length > 0 || hasPrev || loading) && (
+        <ListPagination
+          size={size}
+          hasPrev={hasPrev}
+          hasNext={hasNext}
+          onPrev={() => turn("prev")}
+          onNext={() => turn("next")}
+          onSizeChange={(s) => dispatch({ type: "sizeChanged", size: s })}
+          busy={loading || refreshing}
+        />
+      )}
     </div>
   );
 }
