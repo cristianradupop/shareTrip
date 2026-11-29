@@ -14,6 +14,10 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [{ source: "/api/:path*", destination: `${serverAppUrl}/api/:path*` }];
   },
+  // The reset token is in the URL: never leak it through the Referer header.
+  async headers() {
+    return [{ source: "/reset-password", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] }];
+  },
   images: {
     remotePatterns: [
       // next/image throws for URLs outside these patterns: a custom SUPABASE_URL domain needs this updated.

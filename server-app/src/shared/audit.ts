@@ -8,6 +8,7 @@ export const AUDIT_ACTIONS = [
   "account.role_changed",
   "account.deleted",
   "account.password_changed",
+  "account.password_reset",
   "trip.created",
   "trip.edited",
   "trip.requested",

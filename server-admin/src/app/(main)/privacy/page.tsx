@@ -90,6 +90,12 @@ export default function PrivacyPage() {
         Each sign-in session stores your IP address and user agent. Rate-limit counters keyed by your IP address (sign-in, sign-up)
         are deleted at the next cleanup once they have been idle for 24 hours (the cleanup runs while analytics data arrives, so on a quiet day it can take longer); the rate-limit keys of analytics are hashed. An audit log records account and trip changes.
       </p>
+      <h3 className="mt-4 font-medium">Password reset</h3>
+      <p className="mt-1">
+        When you ask for a reset, we send a link to your email address. The link token is stored only as a hash and is valid for
+        up to 1 hour. Reset requests are counted per IP address and per hashed email address in the same rate-limit table, and
+        those counters are deleted once they have been idle for 24 hours.
+      </p>
       <h3 className="mt-4 font-medium">Analytics (only if you accept)</h3>
       <p className="mt-1">
         An anonymous visitor id and session id, a hash of your IP address made with a salt that changes every day (the IP itself
@@ -111,6 +117,7 @@ export default function PrivacyPage() {
       <ul className="mt-2 list-disc space-y-1 pl-5">
         <li>Supabase: database and photo storage (region: Frankfurt, EU).</li>
         <li>Vercel: hosting (region fra1, Frankfurt).</li>
+        <li>Google (Gmail): sends the password reset emails, so it receives your email address and the reset link. A copy of each email stays in the sender&apos;s Sent folder (your address and a link valid for up to 1 hour).</li>
       </ul>
 
       <h2 className="mt-8 text-xl font-semibold">Your rights</h2>

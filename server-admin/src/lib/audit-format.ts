@@ -8,6 +8,7 @@ const LABELS: Record<AuditAction, string> = {
   "account.role_changed": "Role changed",
   "account.deleted": "Account deleted",
   "account.password_changed": "Password changed",
+  "account.password_reset": "Password reset",
   "trip.created": "Trip created",
   "trip.edited": "Trip edited",
   "trip.requested": "Requested to join",
