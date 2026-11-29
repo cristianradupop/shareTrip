@@ -32,14 +32,16 @@ const joinerRequestColumns = {
   organizerName: sql<string>`${user.firstName} || ' ' || left(${user.lastName}, 1) || '.'`,
 };
 
-export async function getJoinerRequests(joinerId: string): Promise<JoinerRequest[]> {
+/** The joiner's latest requests, newest first (trip id as tie-break). For previews: `limit` is the caller's bound. */
+export async function getRecentJoinerRequests(joinerId: string, limit: number): Promise<JoinerRequest[]> {
   return db
     .select(joinerRequestColumns)
     .from(tripRequests)
     .innerJoin(trips, eq(trips.id, tripRequests.tripId))
     .innerJoin(user, eq(user.id, trips.organizerId))
     .where(eq(tripRequests.userId, joinerId))
-    .orderBy(desc(tripRequests.createdAt));
+    .orderBy(desc(tripRequests.createdAt), desc(tripRequests.tripId))
+    .limit(limit);
 }
 
 /** One page of the joiner's requests, newest first (trip id as tie-break). A page past the end gives the last page. */

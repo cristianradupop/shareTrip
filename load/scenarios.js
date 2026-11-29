@@ -5,6 +5,7 @@
 //   k6 run -e PROFILE=base  load/scenarios.js        # 0 -> 300 users in 5 min, hold 15 min
 //   k6 run -e PROFILE=spike load/scenarios.js        # 300 users in 30 s, hold 3 min
 //   k6 run -e PROFILE=base -e SCALE=0.2 load/scenarios.js   # same shape with 60 users
+//   k6 run -e SCENARIOS=joiner,chat load/scenarios.js        # only these scenarios (default: all)
 //
 // Needs load/sessions.json (server-app/scripts/seed-load.ts) and load/fixtures/photo-*.jpg.
 // Results: load/results/<profile>-<timestamp>.json (summary) plus the console summary.
@@ -38,7 +39,7 @@ function scenario(fn) {
 // Every request name gets its own sub-metric (k6 only splits tags that appear in thresholds).
 const NAMES = [
   "page /", "GET /api/feed", "GET /api/feed/cities", "GET /api/feed?cursor", "GET /api/feed?city",
-  "page /joiner", "page /joiner/trips", "page /joiner/requests", "GET /api/joiner/trips", "page /joiner/trips/[id]",
+  "page /joiner", "page /joiner/trips", "page /joiner/requests", "GET /api/joiner/trips?list=requests&limit", "GET /api/joiner/trips?list=trips", "page /joiner/trips/[id]",
   "GET /api/feed (signed in)", "POST /api/trips/[id]/request",
   "page /organizer", "GET /api/organizer/trips", "GET /api/organizer/trips/[id]/requests", "PATCH /api/organizer/trips/[id]/requests/[userId]",
   "POST /api/trips (photo)", "PATCH /api/trips/[id] (photo)",
@@ -47,14 +48,20 @@ const NAMES = [
 ];
 const perName = Object.fromEntries(NAMES.map((n) => [`http_req_duration{name:${n}}`, ["max>=0"]]));
 
+// SCENARIOS=joiner,chat runs only those scenarios; unset runs all.
+const wanted = (__ENV.SCENARIOS || "").split(",").map((s) => s.trim()).filter(Boolean);
+const allScenarios = {
+  anonymous: scenario("anonymous"),
+  joiner: scenario("joiner"),
+  organizer: scenario("organizer"),
+  upload: scenario("upload"),
+  chat: scenario("chat"),
+};
+const unknown = wanted.filter((s) => !(s in allScenarios));
+if (unknown.length) throw new Error(`Unknown SCENARIOS: ${unknown.join(", ")}`);
+
 export const options = {
-  scenarios: {
-    anonymous: scenario("anonymous"),
-    joiner: scenario("joiner"),
-    organizer: scenario("organizer"),
-    upload: scenario("upload"),
-    chat: scenario("chat"),
-  },
+  scenarios: wanted.length ? Object.fromEntries(Object.entries(allScenarios).filter(([n]) => wanted.includes(n))) : allScenarios,
   thresholds: {
     http_req_failed: ["rate<0.01"],
     "http_req_duration{kind:api}": ["p(95)<300"],
@@ -126,8 +133,11 @@ export function joiner() {
     think(3, 8);
     get("/joiner/trips", "page /joiner/trips", "page", auth());
     get("/joiner/requests", "page /joiner/requests", "page", auth());
-    const data = json(get("/api/joiner/trips", "GET /api/joiner/trips", "api", auth()));
-    const ids = data ? [...(data.requests || []).map((r) => r.tripId), ...(data.trips || []).map((t) => t.id)] : [];
+    const reqs = json(get("/api/joiner/trips?list=requests&limit=50", "GET /api/joiner/trips?list=requests&limit", "api", auth()));
+    const trips = json(get("/api/joiner/trips?list=trips&size=50", "GET /api/joiner/trips?list=trips", "api", auth()));
+    check(reqs || {}, { "joiner requests rows <= 50": (d) => Array.isArray(d.requests) && d.requests.length <= 50 });
+    check(trips || {}, { "joiner trips rows <= 50": (d) => Array.isArray(d.trips) && d.trips.length <= 50 });
+    const ids = [...((reqs && reqs.requests) || []).map((r) => r.tripId), ...((trips && trips.trips) || []).map((t) => t.id)];
     if (ids.length) get(`/joiner/trips/${pick(ids)}`, "page /joiner/trips/[id]", "page", auth());
     think(3, 8);
     const feed = json(get("/api/feed", "GET /api/feed (signed in)", "api", auth()));

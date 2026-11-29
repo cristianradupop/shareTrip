@@ -36,6 +36,11 @@ async function main() {
   const [ownTrip] = await explainer`select id from trips where organizer_id = ${me.id} limit 1`;
   if (!ownTrip) console.log("load0 owns no trip: skipping getOrganizerTripForEdit");
 
+  const [requestedTrip] = await explainer`select trip_id as id from trip_requests where user_id = ${me.id} limit 1`;
+  const [memberOnlyTrip] = await explainer`select m.trip_id as id from trip_members m where m.user_id = ${me.id} and not exists (select 1 from trip_requests r where r.trip_id = m.trip_id and r.user_id = m.user_id) limit 1`;
+  if (!requestedTrip) console.log("load0 has no request: skipping getJoinerTripDetail (requested trip)");
+  if (!memberOnlyTrip) console.log("load0 has no member-only trip: skipping getJoinerTripDetail (member-only trip)");
+
   const firstPage = await trips.getFeed({});
   const secondPage = await trips.getFeed({ cursor: parseFeedCursor(firstPage.nextCursor) ?? undefined });
   const since = new Date([...firstPage.trips, ...secondPage.trips][29]?.createdAt ?? Date.now() - 86_400_000);
@@ -49,10 +54,18 @@ async function main() {
       ? [["getOrganizerTripForEdit (own trip)", () => trips.getOrganizerTripForEdit(ownTrip.id, me.id)] as [string, () => Promise<unknown>]]
       : []),
     ["getActiveCities", () => trips.getActiveCities({})],
-    ["getJoinerTrips (/joiner/trips)", () => trips.getJoinerTrips(me.id)],
+    ["getJoinerTripsPage (/joiner/trips)", () => trips.getJoinerTripsPage(me.id, { page: 1, size: 10 })],
+    ["getUpcomingJoinerTrips (/joiner preview, 2)", () => trips.getUpcomingJoinerTrips(me.id, 2)],
     ["getJoinerOverview (/joiner)", () => trips.getJoinerOverview(me.id)],
     ["getSuggestedTrips (/joiner)", () => trips.getSuggestedTrips(me.id, 3)],
-    ["getJoinerRequests (/joiner/requests)", () => requests.getJoinerRequests(me.id)],
+    ["getRecentJoinerRequests (/joiner preview, 3)", () => requests.getRecentJoinerRequests(me.id, 3)],
+    ["getJoinerRequestsPage (/joiner/requests)", () => requests.getJoinerRequestsPage(me.id, { page: 1, size: 10 })],
+    ...(requestedTrip
+      ? [["getJoinerTripDetail (requested trip)", () => trips.getJoinerTripDetail(requestedTrip.id, me.id)] as [string, () => Promise<unknown>]]
+      : []),
+    ...(memberOnlyTrip
+      ? [["getJoinerTripDetail (member-only trip)", () => trips.getJoinerTripDetail(memberOnlyTrip.id, me.id)] as [string, () => Promise<unknown>]]
+      : []),
     ["getOrganizerTrips (/organizer)", () => trips.getOrganizerTrips(me.id)],
     ["getOrganizerStats (/organizer layout)", () => trips.getOrganizerStats(me.id)],
     ["listTripPeople (requests dialog)", () => requests.listTripPeople(trip.id, today, { pending: { page: 1, size: 10 }, members: { page: 1, size: 10 }})],

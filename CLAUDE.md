@@ -58,6 +58,7 @@ Edit your own zone; changes to shared files (`server-app/src/db/schema`, `server
   - lint: `pnpm lint` · types: `pnpm typecheck`
   - full check, same as pre-commit and CI: `pnpm check`
   - end-to-end / run the app: `pnpm build && pnpm e2e` · `pnpm dev`
+  - load test (local `tripshare_load`, `server-app/.env.load`; guide in `specs/load-test-72k/test-plan.md`): `k6 run -e SCENARIOS=joiner load/scenarios.js` runs one area only (names: anonymous, joiner, organizer, upload, chat); `PAGES=/joiner,... node load/page-metrics.cjs` measures selected pages
   - in-app checks log in as the demo user `alex` (README) and use trips alex owns: the admin password lives only in `server-app/.env.local`, which agents can't read. `pnpm dev` writes to the real Supabase DB, so record and restore any trip an agent edits.
 - Specs and plans: `specs/<slug>/`. Decisions: `docs/adr/`. Mistakes not to repeat: `docs/learnings.md`, read before planning.
 - Roles: `.claude/agents/harness-*.md`. LEARN may refine them, with approval; it never loosens them or touches hooks, settings or CI.

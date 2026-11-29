@@ -58,6 +58,7 @@ export type OrganizerStats = {
 
 export type JoinerOverview = {
   trips: number;
+  upcoming: number;
   requests: { pending: number; approved: number; declined: number };
 };
 
@@ -88,7 +89,26 @@ export type JoinerRequest = {
 
 export type PublicTripResponse = { trip: FeedTrip; isOwner: boolean };
 
-export type JoinerTripsResponse = { trips: JoinerTrip[]; requests: JoinerRequest[]; suggestedTrips: FeedTrip[] };
+export type JoinerTripsPreview ={ trips: JoinerTrip[] };
+
+export type JoinerRequestsPreview = { requests: JoinerRequest[] };
+
+export type SuggestedTripsResponse = { suggestedTrips: FeedTrip[] };
+
+export type JoinerTripDetail = {
+  id: string;
+  destinationCity: string;
+  destinationCountry: string;
+  departureDate: string;
+  returnDate: string | null;
+  organizerName: string;
+  organizerImage: string | null;
+  photoUrl: string | null;
+  tripStatus: JoinerTrip["status"] | null;
+  myStatus: JoinerRequest["status"];
+};
+
+export type JoinerTripDetailResponse = { trip: JoinerTripDetail };
 
 export type AdminUserRow = {
   id: string;

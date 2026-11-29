@@ -157,3 +157,43 @@ Schimbarea: `specs/feed-scoped-counts/`. Numărătorile de membri și de cereri 
 - **Determinism:** `getOrganizerTrips` sortează doar după `created_at`. Excursiile create în aceeași tranzacție ies în ordine arbitrară, la fel înainte și după. Propunere separată: a doua cheie de sortare, `id`.
 
 Fișiere brute (ne-commitate): `load/results/explain-before.txt`, `explain-after.txt`, `base-after-console.txt`, `db-sample-after.txt`, `pages-idle-after-*.json`, `pages-during-base-after-console.txt` (măsurarea în browser sub încărcare a trecut de limita de 120 s la `/organizer`).
+
+## 9. După issue #44: fără apelul nepaginat al Joiner-ului (2026-11-29)
+
+Schimbarea: `specs/joiner-paged-calls/`, construită peste paginarea din PR #45 (ADR 0007). Dashboard-ul `/joiner` citește numărătorile din `/api/joiner/overview` (plus numărul exact `upcoming`) și previzualizări limitate: `?list=trips&when=upcoming&limit=2`, `?list=requests&limit=3`, `?list=suggested&limit=3`. `/joiner/trips/[id]` citește o singură excursie prin `GET /api/joiner/trips/[id]`. Apelul vechi `GET /api/joiner/trips` fără `list` răspunde acum 400; înainte întorcea toate cele ~640 de excursii și ~330 de cereri ale userului.
+
+**Echivalență pe date reale:** 674 de comparații vechi/nou (`tripshare_load` + `tripshare`), 0 diferențe: previzualizări = primele N din lista veche filtrată, `overview.upcoming` = numărătoarea veche din JS, detaliile identice cu `findJoinerTrip`. Singura diferență, intenționată: excursiile la care userul e doar membru (13 pe baza demo) au acum coperta și avatarul reale.
+
+### SQL (`load-explain.ts`, un apel)
+
+| Interogare nouă | Timp |
+|---|---|
+| `getUpcomingJoinerTrips` (preview 2) | 1,6 ms |
+| `getRecentJoinerRequests` (preview 3) | 2,1 ms |
+| `getJoinerTripDetail` (cerere / doar membru) | 0,3 / 0,2 ms |
+| `getJoinerOverview` (2 interogări, cu `upcoming`) | 8,9 ms |
+
+Niciun Seq Scan pe `trip_members` / `trip_requests`.
+
+### Paginile, server liber (4G lent, CPU 4×, mediane din 5 rulări)
+
+| Pagină | TTFB | LCP | Total |
+|---|---|---|---|
+| `/joiner` | 184 ms | 1,3 s | 391 KB |
+| `/joiner/trips/[id]` | 152 ms | 2,5 s | 535 KB |
+
+### k6, doar scenariul Joiner (`SCENARIOS=joiner`, 90 de useri, 21 de minute, aceleași date)
+
+| | Rezultat |
+|---|---|
+| Cereri totale / eșuate | 24.611 / **0,00%** |
+| Răspunsuri Joiner cu mai mult de 50 de rânduri | **0** (toate verificările „≤ 50 rows” trec) |
+| `page /joiner` p50 / p95 | 1,43 s / **2,18 s** |
+| `page /joiner/trips/[id]` p50 / p95 | 1,44 s / **2,19 s** |
+| `GET /api/joiner/trips?list=requests&limit` p50 / p95 | 0,73 / 1,32 s |
+| `GET /api/joiner/trips?list=trips` (paginat, size 50) p50 / p95 | 0,87 / 1,46 s |
+| Apelul vechi nepaginat (§3: p50 17,7 s) | eliminat (400) |
+
+**Ținta din spec, p95 < 1 s pentru `/joiner` și pentru detalii, NU e atinsă** (2,2 s). Un eșantion `pg_stat_activity` de 90 s, cu aceeași încărcare, arată cauza: pool-ul de 3 conexiuni e plin (în medie 3,0 active), iar interogarea dominantă e **`countUnread`**, prinsă de 92 de ori, cu maxim 209 ms. Ea rulează în layout-ul fiecărei pagini autentificate, iar dashboard-ul o mai cheamă o dată. Pe locul doi e lista paginată `getJoinerTripsPage` (24×, maxim 149 ms; Seq Scan pe `trips`, vezi §5). Interogările acestei schimbări apar doar marginal, la 1–15 ms. Următorul pas e deci **optimizarea 3 (mesaje necitite)**, nu altceva în această schimbare.
+
+Fișiere brute (ne-commitate): `load/results/explain-44.txt`, `pages-idle-44-*.json`, `base-joiner-44-console.txt`, `spike-joiner-44-console.txt`.
