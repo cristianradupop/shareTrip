@@ -24,13 +24,17 @@ type ProfileFormProps = {
   lastName: string;
   phone: string;
   address: string;
+  birthDate: string;
   gender: "male" | "female" | null;
   image: string | null;
+  onCancel: () => void;
+  onSaved: () => void;
 };
 
-export function ProfileForm({ firstName, lastName, phone, address, gender, image }: ProfileFormProps) {
+export function ProfileForm({ firstName, lastName, phone, address, birthDate, gender, image, onCancel, onSaved }: ProfileFormProps) {
   const fileRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
+  const [maxBirthDate] = useState(() => new Date(Date.now() - 86_400_000).toISOString().slice(0, 10));
   const [photo, setPhoto] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [photoError, setPhotoError] = useState<string | null>(null);
@@ -44,12 +48,12 @@ export function ProfileForm({ firstName, lastName, phone, address, gender, image
   } = useForm<ProfileInput>({
     resolver: zodResolver(profileSchema),
     mode: "onChange",
-    defaultValues: { firstName, lastName, phone, address, gender: gender ?? undefined },
+    defaultValues: { firstName, lastName, phone, address, birthDate, gender: gender ?? undefined },
   });
 
   useEffect(() => {
-    reset({ firstName, lastName, phone, address, gender: gender ?? undefined });
-  }, [address, firstName, gender, lastName, phone, reset]);
+    reset({ firstName, lastName, phone, address, birthDate, gender: gender ?? undefined });
+  }, [address, birthDate, firstName, gender, lastName, phone, reset]);
 
   useEffect(() => () => {
     if (preview) URL.revokeObjectURL(preview);
@@ -93,6 +97,7 @@ export function ProfileForm({ firstName, lastName, phone, address, gender, image
     reset(values);
     toast.success("Profile saved");
     router.refresh();
+    onSaved();
   }
 
   const canSave = isValid && (isDirty || photo !== null) && !photoError && !isSubmitting;
@@ -117,6 +122,16 @@ export function ProfileForm({ firstName, lastName, phone, address, gender, image
           </FormField>
           <FormField label="Home address" htmlFor="address" error={errors.address?.message} invalid={Boolean(errors.address)}>
             <Input id="address" autoComplete="street-address" aria-invalid={Boolean(errors.address)} {...register("address")} />
+          </FormField>
+          <FormField label="Birth date" htmlFor="birthDate" error={errors.birthDate?.message} invalid={Boolean(errors.birthDate)}>
+            <Input
+              id="birthDate"
+              type="date"
+              max={maxBirthDate}
+              autoComplete="bday"
+              aria-invalid={Boolean(errors.birthDate)}
+              {...register("birthDate")}
+            />
           </FormField>
           <FormField label="Gender" htmlFor="gender">
             <Controller
@@ -168,9 +183,14 @@ export function ProfileForm({ firstName, lastName, phone, address, gender, image
 
       {serverError && <p className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive" role="alert">{serverError}</p>}
 
-      <Button type="submit" size="lg" disabled={!canSave}>
-        {isSubmitting ? "Saving profile…" : "Save changes"}
-      </Button>
+      <div className="flex flex-wrap gap-3">
+        <Button type="submit" size="lg" disabled={!canSave}>
+          {isSubmitting ? "Saving profile…" : "Save changes"}
+        </Button>
+        <Button type="button" size="lg" variant="outline" onClick={onCancel} disabled={isSubmitting}>
+          Cancel
+        </Button>
+      </div>
     </form>
   );
 }

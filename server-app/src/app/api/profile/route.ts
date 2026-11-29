@@ -39,7 +39,7 @@ export async function PATCH(req: Request) {
   if (multipart) {
     try {
       const form = await req.formData();
-      for (const key of ["firstName", "lastName", "phone", "address", "gender"] as const) {
+      for (const key of ["firstName", "lastName", "phone", "address", "birthDate", "gender"] as const) {
         const value = form.get(key);
         if (typeof value === "string") formFields[key] = value;
       }

@@ -4,19 +4,21 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckCircle2, ImagePlus } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { FormField } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/password-input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { trackInteraction } from "@/lib/analytics";
 import { safeNext } from "@/lib/safe-next";
-import { PHOTO_MAX_BYTES, signUpSchema, type SignUpInput } from "server-app/shared";
+import { PHOTO_MAX_BYTES, signUpFormSchema, type SignUpFormInput } from "server-app/shared";
 import { clientFetch } from "@/lib/client-api";
 
-const FIELDS: { name: keyof SignUpInput; label: string; type?: string; autoComplete?: string }[] = [
+const FIELDS: { name: keyof SignUpFormInput; label: string; type?: string; autoComplete?: string }[] = [
   { name: "username", label: "Username", autoComplete: "username" },
   { name: "password", label: "Password", type: "password", autoComplete: "new-password" },
+  { name: "confirmPassword", label: "Confirm password", type: "password", autoComplete: "new-password" },
   { name: "firstName", label: "First name", autoComplete: "given-name" },
   { name: "lastName", label: "Last name", autoComplete: "family-name" },
   { name: "email", label: "Email address", type: "email", autoComplete: "email" },
@@ -44,16 +46,22 @@ export function SignUpForm({ next }: { next?: string }) {
     control,
     handleSubmit,
     formState: { errors, isValid, touchedFields, isSubmitting },
-  } = useForm<SignUpInput>({
-    resolver: zodResolver(signUpSchema),
+  } = useForm<SignUpFormInput>({
+    resolver: zodResolver(signUpFormSchema),
     mode: "onChange",
-    defaultValues: { username: "", password: "", firstName: "", lastName: "", email: "", phone: "", address: "", birthDate: "" },
+    defaultValues: { username: "", password: "", confirmPassword: "", firstName: "", lastName: "", email: "", phone: "", address: "", birthDate: "" },
   });
 
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
 
-  const canSubmit = isValid && photo !== null && !photoError;
-  const showInvalid = (name: keyof SignUpInput) => Boolean(errors[name]) && (showAll || Boolean(touchedFields[name]));
+  // The schema-level refine only runs once every other field is valid, so the mismatch is checked here too.
+  const [password, confirmPassword] = useWatch({ control, name: ["password", "confirmPassword"] });
+  const mismatch = password !== "" && confirmPassword !== "" && password !== confirmPassword;
+  const fieldError = (name: keyof SignUpFormInput) =>
+    errors[name]?.message ?? (name === "confirmPassword" && mismatch ? "Passwords do not match" : undefined);
+
+  const canSubmit = isValid && !mismatch && photo !== null && !photoError;
+  const showInvalid = (name: keyof SignUpFormInput) => Boolean(fieldError(name)) && (showAll || Boolean(touchedFields[name]));
 
   function onPhotoChange(file: File | undefined) {
     if (!file) return;
@@ -70,11 +78,11 @@ export function SignUpForm({ next }: { next?: string }) {
     setPreview(URL.createObjectURL(file));
   }
 
-  async function onSubmit(values: SignUpInput) {
+  async function onSubmit(values: SignUpFormInput) {
     if (!photo) return;
     setServerError(null);
     const data = new FormData();
-    Object.entries(values).forEach(([k, v]) => data.append(k, v));
+    Object.entries(values).forEach(([k, v]) => k !== "confirmPassword" && data.append(k, v));
     data.append("photo", photo);
     const result = await clientFetch("/api/signup", { form: data });
     if (!result.ok) {
@@ -115,17 +123,26 @@ export function SignUpForm({ next }: { next?: string }) {
               key={f.name}
               label={f.label}
               htmlFor={f.name}
-              error={errors[f.name]?.message}
+              error={fieldError(f.name)}
               invalid={invalid}
               className={wide ? "sm:col-span-2" : undefined}
             >
-              <Input
-                id={f.name}
-                type={f.type ?? "text"}
-                autoComplete={f.autoComplete}
-                aria-invalid={invalid}
-                {...register(f.name)}
-              />
+              {f.type === "password" ? (
+                <PasswordInput
+                  id={f.name}
+                  autoComplete={f.autoComplete}
+                  aria-invalid={invalid}
+                  {...register(f.name, f.name === "password" ? { deps: ["confirmPassword"] } : undefined)}
+                />
+              ) : (
+                <Input
+                  id={f.name}
+                  type={f.type ?? "text"}
+                  autoComplete={f.autoComplete}
+                  aria-invalid={invalid}
+                  {...register(f.name)}
+                />
+              )}
             </FormField>
           );
         })}

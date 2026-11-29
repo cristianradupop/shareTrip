@@ -7,6 +7,7 @@ const LABELS: Record<AuditAction, string> = {
   "account.unbanned": "Account unbanned",
   "account.role_changed": "Role changed",
   "account.deleted": "Account deleted",
+  "account.password_changed": "Password changed",
   "trip.created": "Trip created",
   "trip.edited": "Trip edited",
   "trip.requested": "Requested to join",

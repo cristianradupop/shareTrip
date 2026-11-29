@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/db/client";
-import { auditEvents } from "@/db/schema";
+import { auditEvents, tripMembers, tripRequests } from "@/db/schema";
 import { jpgFile, reset, send, sendForm, state } from "../helpers";
 
 const storage = vi.hoisted(() => ({
@@ -109,6 +109,34 @@ describe("PATCH /api/profile", () => {
     expect(JSON.stringify(events())).not.toContain("Alex");
     expect(state.sets[0]).not.toHaveProperty("username");
     expect(state.sets[0]).not.toHaveProperty("email");
+  });
+
+  it("saves birthDate from multipart and lists it in changedFields", async () => {
+    const res = await patch(sendForm("PATCH", "/api/profile", { birthDate: "1990-01-31" }));
+    expect(res.status).toBe(200);
+    expect(state.sets).toContainEqual({ birthDate: "1990-01-31" });
+    expect(events()[0]).toMatchObject({ action: "account.edited", changedFields: ["birthDate"] });
+  });
+
+  it.each(["2999-01-01", "not-a-date"])("rejects birthDate %j with 400 and no writes", async (birthDate) => {
+    const res = await patch(sendForm("PATCH", "/api/profile", { birthDate }));
+    expect(res.status).toBe(400);
+    expect(state.updates).toHaveLength(0);
+    expect(events()).toHaveLength(0);
+  });
+
+  it("ignores username and email together with a birthDate change", async () => {
+    await patch(sendForm("PATCH", "/api/profile", { birthDate: "1990-01-31", username: "x", email: "x@test.dev" }));
+    expect(state.sets[0]).toMatchObject({ birthDate: "1990-01-31" });
+    expect(state.sets[0]).not.toHaveProperty("username");
+    expect(state.sets[0]).not.toHaveProperty("email");
+  });
+
+  it("does not write to tripMembers or tripRequests on a gender change", async () => {
+    await patch(send("PATCH", "/api/profile", { gender: "male" }));
+    const tables = [...state.updates, ...state.deletes, ...state.inserts.map((i) => i.table)];
+    expect(tables).not.toContain(tripMembers);
+    expect(tables).not.toContain(tripRequests);
   });
 
   it("rejects invalid profile fields without uploading or writing", async () => {

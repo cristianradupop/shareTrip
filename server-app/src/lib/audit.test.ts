@@ -24,6 +24,7 @@ describe("buildEvent category", () => {
     ["account.unbanned", "account"],
     ["account.role_changed", "account"],
     ["account.deleted", "account"],
+    ["account.password_changed", "account"],
     ["trip.created", "trip"],
     ["trip.edited", "trip"],
     ["trip.requested", "trip"],

@@ -11,21 +11,26 @@ export const state = {
   session: null as TestSession,
   inserts: [] as { table: unknown; values: unknown }[],
   deletes: [] as unknown[],
+  deleteWheres: [] as { table: unknown; cond: unknown }[],
   updates: [] as unknown[],
   sets: [] as unknown[],
   result: [{ id: "trip-1" }] as unknown[],
 };
 
 export const signUpEmail = vi.fn(async () => ({ ok: true }));
+// Mirrors `$context.password.verify`: the fake hash of `x` is `hashed:x`.
+export const passwordVerify = vi.fn(async ({ password, hash }: { password: string; hash: string }) => hash === `hashed:${password}`);
 
 export function reset() {
   state.session = null;
   state.inserts.length = 0;
   state.deletes.length = 0;
+  state.deleteWheres.length = 0;
   state.updates.length = 0;
   state.sets.length = 0;
   state.result = [{ id: "trip-1" }];
   signUpEmail.mockClear();
+  passwordVerify.mockClear();
 }
 
 export const userSession = (id = "user-1"): TestSession => ({
@@ -38,7 +43,12 @@ export const adminSession = (id = "admin-1"): TestSession => ({
 });
 
 // A chainable, awaitable query builder that records writes.
-function chain(onValues?: (v: unknown) => void, onWrite?: () => void, onSet?: (v: unknown) => void): unknown {
+function chain(
+  onValues?: (v: unknown) => void,
+  onWrite?: () => void,
+  onSet?: (v: unknown) => void,
+  onWhere?: (cond: unknown) => void,
+): unknown {
   const p: unknown = new Proxy(function () {}, {
     get(_t, prop) {
       if (prop === "then") {
@@ -58,6 +68,13 @@ function chain(onValues?: (v: unknown) => void, onWrite?: () => void, onSet?: (v
           return p;
         };
       }
+      if (prop === "where" && onWhere) {
+        return (cond: unknown) => {
+          onWhere(cond);
+          onWrite?.();
+          return p;
+        };
+      }
       return () => {
         onWrite?.();
         return p;
@@ -73,7 +90,10 @@ function makeDb() {
     select: () => chain(),
     insert: (table: unknown) => chain((values) => state.inserts.push({ table, values })),
     update: (table: unknown) => chain(undefined, () => state.updates.push(table), (v) => state.sets.push(v)),
-    delete: (table: unknown) => chain(undefined, () => state.deletes.push(table)),
+    delete: (table: unknown) => {
+      state.deletes.push(table);
+      return chain(undefined, undefined, undefined, (cond) => state.deleteWheres.push({ table, cond }));
+    },
   };
   return { ...tx, transaction: async (fn: (t: typeof tx) => Promise<unknown>) => fn(tx) };
 }
@@ -86,7 +106,7 @@ export function authModule() {
   return {
     auth: {
       api: { getSession: vi.fn(async () => state.session), signUpEmail },
-      $context: Promise.resolve({ password: { hash: async (p: string) => `hashed:${p}` } }),
+      $context: Promise.resolve({ password: { hash: async (p: string) => `hashed:${p}`, verify: passwordVerify } }),
     },
   };
 }

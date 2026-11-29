@@ -2,7 +2,7 @@ import "server-only";
 import { auth } from "@/lib/auth";
 
 type Session = NonNullable<Awaited<ReturnType<typeof auth.api.getSession>>>;
-type Guard = { ok: true; user: Session["user"] } | { ok: false; response: Response };
+type Guard = { ok: true; user: Session["user"]; sessionId: string } | { ok: false; response: Response };
 
 export function jsonError(error: string, status: number) {
   return Response.json({ ok: false, error }, { status });
@@ -17,7 +17,7 @@ export async function getApiSession(req: Request) {
 export async function requireApiUser(req: Request): Promise<Guard> {
   const session = await getApiSession(req);
   if (!session) return { ok: false, response: jsonError("Not signed in", 401) };
-  return { ok: true, user: session.user };
+  return { ok: true, user: session.user, sessionId: session.session.id };
 }
 
 /** Administrators only: 401 without a session, 403 for any other role. Call it before reading the body. */
