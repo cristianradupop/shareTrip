@@ -40,6 +40,13 @@ const cookies = [
     category: "Necessary",
     duration: "Until you clear your browser data",
   },
+  {
+    name: "tt_feed_return (sessionStorage)",
+    purpose:
+      "Remembers your place in the trips list (page, page size, city filter) when you open a trip, so Back returns you there",
+    category: "Necessary",
+    duration: "Until you return to the trips list or close the tab, at most 30 minutes",
+  },
 ];
 
 export default function PrivacyPage() {

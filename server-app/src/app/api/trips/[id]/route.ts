@@ -1,11 +1,27 @@
 import { z } from "zod";
-import { checkSameOrigin, jsonError, requireApiUser, requireMultipart } from "@/lib/api-auth";
+import { checkSameOrigin, getApiSession, jsonError, requireApiUser, requireMultipart } from "@/lib/api-auth";
+import { feedViewer } from "@/lib/feed-params";
 import { deleteTripPhoto, uploadTripPhoto } from "@/lib/storage";
 import { readTripForm } from "@/lib/trip-upload";
 import { canEditTrip } from "@/lib/validators";
-import { getOrganizerTripForEdit, updateOrganizerTrip } from "@/data/trips";
+import { getOrganizerTripForEdit, getPublicTrip, updateOrganizerTrip } from "@/data/trips";
+import type { PublicTripResponse } from "@/shared/types";
 
 type Ctx = { params: Promise<{ id: string }> };
+
+// Public read: the session is optional and only used for the viewer's join state and the owner flag.
+export async function GET(req: Request, ctx: Ctx) {
+  // A malformed id is treated like an unknown one, before any session or DB work.
+  const { id } = await ctx.params;
+  if (!z.guid().safeParse(id).success) return jsonError("Trip not found", 404);
+
+  const session = await getApiSession(req);
+  const found = await getPublicTrip(id, session ? feedViewer(session.user) : undefined);
+  if (!found) return jsonError("Trip not found", 404);
+
+  const body: PublicTripResponse = { trip: found.trip, isOwner: session?.user.id === found.organizerId };
+  return Response.json(body, { headers: { "Cache-Control": "private, no-store" } });
+}
 
 export async function PATCH(req: Request, ctx: Ctx) {
   const crossOrigin = checkSameOrigin(req);

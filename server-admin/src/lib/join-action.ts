@@ -20,11 +20,11 @@ const view = (label: string, o: Partial<JoinActionView> = {}): JoinActionView =>
 });
 
 /** What the join button of a feed card shows, from the trip and the viewer's state (absent when logged out). */
-export function joinActionView(trip: FeedTrip): JoinActionView {
+export function joinActionView(trip: FeedTrip, loginNext?: string): JoinActionView {
   switch (trip.viewerState) {
     case undefined:
       if (trip.status === "full" || trip.joined + 1 >= trip.maxTravelers) return view("Full", { disabled: true });
-      return view("Join", { href: `/login?next=${encodeURIComponent("/#trips")}` });
+      return view(loginNext ? "Log in to join" : "Join", { href: `/login?next=${encodeURIComponent(loginNext ?? "/#trips")}` });
     case "join":
       return view("Join");
     case "requested":

@@ -10,6 +10,7 @@ import { FeedTripCard } from "@/components/trips/feed-trip-card";
 import { JoinAction } from "@/components/trips/join-action";
 import { DEFAULT_PAGE_SIZE, type FeedTrip } from "server-app/shared";
 import { clientFetch } from "@/lib/client-api";
+import { FEED_RESTORE_KEY, parseSnapshot, snapshotOf } from "@/lib/feed-restore";
 import { feedQuery, feedReducer, type FeedState } from "@/lib/feed-state";
 
 const ALL = "__all__";
@@ -100,6 +101,29 @@ export function FeedClient({
     void loadPage();
   }, [loadPage]);
 
+  // Coming back from a trip page: reopen the page, filter and size the visitor left.
+  useEffect(() => {
+    let raw: string | null = null;
+    try {
+      raw = sessionStorage.getItem(FEED_RESTORE_KEY);
+      sessionStorage.removeItem(FEED_RESTORE_KEY);
+    } catch {
+      return;
+    }
+    const snapshot = parseSnapshot(raw, Date.now());
+    if (!snapshot) return;
+    if (snapshot.pageCursor === null && snapshot.city === undefined && snapshot.size === DEFAULT_PAGE_SIZE) return;
+    dispatch({ type: "restore", snapshot });
+  }, []);
+
+  function rememberFeed() {
+    try {
+      sessionStorage.setItem(FEED_RESTORE_KEY, JSON.stringify(snapshotOf(state, Date.now())));
+    } catch {
+      // storage unavailable: the feed simply starts on page 1 next time
+    }
+  }
+
   useEffect(() => {
     if (!citiesError || initialError) return;
     citiesPending.current = false;
@@ -187,6 +211,8 @@ export function FeedClient({
               key={t.id}
               trip={t}
               isNew={newIds.has(t.id)}
+              href={`/trips/${t.id}`}
+              onOpen={rememberFeed}
               action={<JoinAction trip={t} onPatched={(patch) => dispatch({ type: "tripPatched", id: t.id, patch })} />}
             />
           ))}

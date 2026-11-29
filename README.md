@@ -42,7 +42,7 @@ Demo login: `alex.popescu@demo.test` (or username `alex`) / `Demo-Pass-123!`. Ad
 
 ```
 server-admin/src/app/
-  (main)/        landing page + public trip feed  <- Organizer dev; Joiner dev adds "Join" in the feed card
+  (main)/        landing page + public trip feed + trip page /trips/[id]  <- Organizer dev; Joiner dev adds "Join" in the feed card
   (auth)/        login, signup                    <- Organizer dev
   (organizer)/   dashboard, trips, profile        <- Organizer dev
   (joiner)/      Joiner area (placeholder)        <- Joiner dev
@@ -56,7 +56,7 @@ Rules: edit your own zone; changes to shared files (schema, `server-app/src/lib/
 ## For the Joiner developer
 
 - `trip_members` already exists (`tripId`, `userId`, `joinedAt`). The organizer is `trips.organizerId`, not a row in `trip_members`.
-- `FeedTripCard` has an `action` slot: pass your "Join" button there. The feed lives on the landing page (`/`). Spots left = `maxTravelers - joined`.
+- `FeedTripCard` has an `action` slot: pass your "Join" button there. The feed lives on the landing page (`/`); `FeedTripCard` takes an optional `href` that links the card to the public trip page `/trips/[id]`. Spots left = `maxTravelers - joined`.
 - Add `chats` / `messages` tables in new files under `server-app/src/db/schema/`, then `pnpm db:generate`.
 - New endpoints go in `server-app/src/app/api/...` and must call `requireApiUser(req)` and check ownership themselves: the database connection bypasses RLS.
 
