@@ -55,6 +55,10 @@ export const trips = pgTable(
     // Case-insensitive city filter + sort by departure.
     index("trips_city_departure_idx").on(sql`lower(${t.destinationCity})`, t.departureDate, t.id),
     index("trips_created_at_idx").on(t.createdAt),
+    // Partial index for the public feed: newest first, only joinable trips.
+    index("trips_feed_idx")
+      .on(t.createdAt.desc().nullsFirst(), t.id.desc().nullsFirst())
+      .where(sql`${t.status} in ('active','full')`),
     index("trips_organizer_idx").on(t.organizerId),
   ],
 );

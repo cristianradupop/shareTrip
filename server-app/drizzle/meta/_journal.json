@@ -43,6 +43,13 @@
       "when": 1795899434234,
       "tag": "0005_special_katie_power",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795941554318,
+      "tag": "0006_steady_electro",
+      "breakpoints": true
     }
   ]
 }
