@@ -13,7 +13,37 @@ test("login page renders the form", async ({ page }) => {
   await page.goto("/login");
   await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
   await expect(page.getByLabel("Username or email")).toBeVisible();
-  await expect(page.getByLabel("Password")).toBeVisible();
+  await expect(page.getByLabel("Password", { exact: true })).toBeVisible();
+});
+
+test("the eye button on the login form shows and hides the password", async ({ page }) => {
+  await page.goto("/login");
+  const input = page.getByLabel("Password", { exact: true });
+  await expect(input).toHaveAttribute("type", "password");
+  await page.getByRole("button", { name: "Show password" }).click();
+  await expect(input).toHaveAttribute("type", "text");
+  await page.getByRole("button", { name: "Hide password" }).click();
+  await expect(input).toHaveAttribute("type", "password");
+});
+
+test("signup has a Confirm password field", async ({ page }) => {
+  await page.goto("/signup");
+  await expect(page.getByLabel("Confirm password", { exact: true })).toBeVisible();
+});
+
+test("POST /api/profile/password with a foreign Origin is refused with 403", async ({ request }) => {
+  const res = await request.post("/api/profile/password", {
+    headers: { origin: "https://evil.example" },
+    data: { currentPassword: "x", newPassword: "New-Pass-456", confirmPassword: "New-Pass-456" },
+  });
+  expect(res.status()).toBe(403);
+});
+
+test("POST /api/auth/change-password stays disabled (404)", async ({ request }) => {
+  const res = await request.post("/api/auth/change-password", {
+    data: { currentPassword: "x", newPassword: "New-Pass-456" },
+  });
+  expect(res.status()).toBe(404);
 });
 
 test("signup page renders", async ({ page }) => {
@@ -24,6 +54,7 @@ test("signup page renders", async ({ page }) => {
 for (const path of [
   "/admin",
   "/organizer",
+  "/joiner/settings",
   "/admin/statistics",
   "/admin/analytics",
   "/admin/trips",

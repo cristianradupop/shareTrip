@@ -4,8 +4,10 @@ import {
   adminCreateUserSchema,
   adminUserSchema,
   canEditTrip,
+  changePasswordSchema,
   loginSchema,
   profileSchema,
+  signUpFormSchema,
   signUpSchema,
   tripSchema,
 } from "./validators";
@@ -209,5 +211,66 @@ describe("canEditTrip", () => {
 
   it("is false when the departure has passed", () => {
     expect(canEditTrip({ status: "active", departureDate: iso(-1) })).toBe(false);
+  });
+});
+
+describe("profileSchema birthDate", () => {
+  it("accepts a past birth date", () => {
+    const result = profileSchema.safeParse({ birthDate: "1990-01-31" });
+    expect(result.success && result.data).toEqual({ birthDate: "1990-01-31" });
+  });
+
+  it.each([iso(1), "2999-01-01", "not-a-date", "1990-13-45", ""])("rejects birth date %j", (birthDate) => {
+    expect(profileSchema.safeParse({ birthDate }).success).toBe(false);
+  });
+});
+
+describe("changePasswordSchema", () => {
+  const valid = { currentPassword: "Old-Pass-123", newPassword: "New-Pass-456", confirmPassword: "New-Pass-456" };
+
+  it("accepts a valid change", () => {
+    expect(changePasswordSchema.safeParse(valid).success).toBe(true);
+  });
+
+  it("requires the current password", () => {
+    const r = changePasswordSchema.safeParse({ ...valid, currentPassword: "" });
+    expect(issues(r)).toContain("currentPassword: Enter your current password");
+  });
+
+  it.each([
+    ["too short", "Aa1"],
+    ["no uppercase", "lowercase-only-1"],
+    ["no lowercase", "UPPERCASE-ONLY-1"],
+    ["no digit", "No-Digits-Here-Ever"],
+  ])("rejects a new password that is %s", (_label, newPassword) => {
+    const r = changePasswordSchema.safeParse({ ...valid, newPassword, confirmPassword: newPassword });
+    expect(r.success).toBe(false);
+    expect(issues(r).some((m) => m.startsWith("newPassword"))).toBe(true);
+  });
+
+  it("rejects a confirmation that differs", () => {
+    const r = changePasswordSchema.safeParse({ ...valid, confirmPassword: "Other-Pass-789" });
+    expect(issues(r)).toContain("confirmPassword: Passwords do not match");
+  });
+
+  it("rejects a new password equal to the current one", () => {
+    const same = "Same-Pass-123";
+    const r = changePasswordSchema.safeParse({ currentPassword: same, newPassword: same, confirmPassword: same });
+    expect(issues(r)).toContain("newPassword: Choose a password different from the current one");
+  });
+});
+
+describe("signUpFormSchema", () => {
+  it("accepts a matching confirmation", () => {
+    expect(signUpFormSchema.safeParse({ ...validSignUp, confirmPassword: validSignUp.password }).success).toBe(true);
+  });
+
+  it("rejects a mismatched confirmation on confirmPassword", () => {
+    const r = signUpFormSchema.safeParse({ ...validSignUp, confirmPassword: "Different-Pass-1" });
+    expect(issues(r)).toContain("confirmPassword: Passwords do not match");
+  });
+
+  it("leaves signUpSchema accepting a body without confirmPassword", () => {
+    expect(signUpSchema.safeParse(validSignUp).success).toBe(true);
   });
 });

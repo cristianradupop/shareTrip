@@ -126,7 +126,9 @@ export function OrganizerShell({
       <div className="min-w-0 flex-1 md:rounded-[2rem] md:bg-card">
         <div className="flex items-center justify-end gap-3 px-5 pt-4 md:px-8 md:pt-6">
           <ThemeToggle className="rounded-full" />
-          <UserAvatar name={user.name} image={user.image} className="size-9" />
+          <Link href="/organizer/profile" aria-label="My Profile">
+            <UserAvatar name={user.name} image={user.image} className="size-9" />
+          </Link>
           <LogoutButton className="h-9 rounded-full px-4 max-md:hidden" />
         </div>
         <main className="px-4 pb-12 pt-2 md:px-8">{children}</main>

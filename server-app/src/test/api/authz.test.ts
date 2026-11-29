@@ -23,6 +23,7 @@ const adminStats = await import("../../app/api/admin/stats/route");
 const adminTrips = await import("../../app/api/admin/trips/route");
 const adminEvents = await import("../../app/api/admin/events/route");
 const profile = await import("../../app/api/profile/route");
+const profilePassword = await import("../../app/api/profile/password/route");
 const adminAnalytics = await import("../../app/api/admin/analytics/route");
 const tripRequest = await import("../../app/api/trips/[id]/request/route");
 const tripMembership = await import("../../app/api/trips/[id]/membership/route");
@@ -65,6 +66,17 @@ const userEndpoints: Endpoint[] = [
   { name: "GET /api/organizer/trips", call: () => (orgTrips.GET as Handler)(get("/api/organizer/trips?limit=5")) },
   { name: "GET /api/organizer/stats", call: () => (orgStats.GET as Handler)(get("/api/organizer/stats")) },
   { name: "PATCH /api/profile", call: () => (profile.PATCH as Handler)(send("PATCH", "/api/profile", { gender: "male" })) },
+  {
+    name: "POST /api/profile/password",
+    call: () =>
+      (profilePassword.POST as Handler)(
+        send("POST", "/api/profile/password", {
+          currentPassword: "Old-Pass-123",
+          newPassword: "New-Pass-456",
+          confirmPassword: "New-Pass-456",
+        }),
+      ),
+  },
   {
     name: "POST /api/trips/[id]/request",
     call: () => (tripRequest.POST as Handler)(send("POST", `/api/trips/${TRIP_ID}/request`), tripCtx()),

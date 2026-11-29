@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 import { FormField } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/password-input";
 import { authClient } from "@/lib/auth-client";
 import { trackInteraction } from "@/lib/analytics";
 import { safeNext } from "@/lib/safe-next";
@@ -49,7 +50,7 @@ export function LoginForm({ next }: { next?: string }) {
         <Input id="identifier" autoComplete="username" aria-invalid={Boolean(errors.identifier)} {...register("identifier")} />
       </FormField>
       <FormField label="Password" htmlFor="password" error={errors.password?.message} invalid={Boolean(errors.password)}>
-        <Input id="password" type="password" autoComplete="current-password" aria-invalid={Boolean(errors.password)} {...register("password")} />
+        <PasswordInput id="password" autoComplete="current-password" aria-invalid={Boolean(errors.password)} {...register("password")} />
       </FormField>
 
       {error && (

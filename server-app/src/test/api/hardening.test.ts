@@ -15,6 +15,11 @@ vi.mock("@/lib/signup-limit", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/signup-limit")>()),
   consumeSignupAttempt: consumeLimit,
 }));
+vi.mock("@/lib/password-limit", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/password-limit")>()),
+  consumePasswordAttempt: vi.fn(async () => ({ allowed: true as const })),
+  clearPasswordAttempts: vi.fn(async () => undefined),
+}));
 vi.mock("@/lib/storage", () => ({
   uploadProfilePhoto: upload,
   deleteProfilePhoto: vi.fn(async () => undefined),
@@ -45,6 +50,7 @@ const adminUsers = await import("../../app/api/admin/users/route");
 const adminUser = await import("../../app/api/admin/users/[id]/route");
 const adminBan = await import("../../app/api/admin/users/[id]/ban/route");
 const profile = await import("../../app/api/profile/route");
+const profilePassword = await import("../../app/api/profile/password/route");
 const tripRequest = await import("../../app/api/trips/[id]/request/route");
 const tripMembership = await import("../../app/api/trips/[id]/membership/route");
 const orgDecide = await import("../../app/api/organizer/trips/[id]/requests/[userId]/route");
@@ -171,6 +177,23 @@ const cases: Case[] = [
   {
     name: "PATCH /api/profile",
     call: (h = {}) => (profile.PATCH as Handler)(withHeaders(send("PATCH", "/api/profile", { gender: "male" }), h)),
+    ok: true,
+  },
+  {
+    name: "POST /api/profile/password",
+    call: (h = {}) => {
+      state.result = [{ id: "admin-1", userId: "admin-1", providerId: "credential", password: "hashed:Old-Pass-123" }];
+      return (profilePassword.POST as Handler)(
+        withHeaders(
+          send("POST", "/api/profile/password", {
+            currentPassword: "Old-Pass-123",
+            newPassword: "New-Pass-456",
+            confirmPassword: "New-Pass-456",
+          }),
+          h,
+        ),
+      );
+    },
     ok: true,
   },
   {

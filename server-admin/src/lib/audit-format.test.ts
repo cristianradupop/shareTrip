@@ -16,6 +16,7 @@ describe("actionLabel", () => {
     ["account.unbanned", "Account unbanned"],
     ["account.role_changed", "Role changed"],
     ["account.deleted", "Account deleted"],
+    ["account.password_changed", "Password changed"],
     ["trip.created", "Trip created"],
     ["trip.edited", "Trip edited"],
     ["trip.requested", "Requested to join"],
@@ -57,6 +58,10 @@ describe("describeChange", () => {
   it("returns an empty string when nothing changed and there is nothing to say", () => {
     expect(describeChange({ ...base, action: act("account.created") })).toBe("");
     expect(describeChange({ ...base, action: act("account.edited") })).toBe("");
+  });
+
+  it("returns an empty string for a password change", () => {
+    expect(describeChange({ ...base, action: act("account.password_changed") })).toBe("");
   });
 
   it("handles an unban without a reason", () => {

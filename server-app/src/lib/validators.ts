@@ -39,12 +39,40 @@ export const signUpSchema = z.object({
 });
 export type SignUpInput = z.infer<typeof signUpSchema>;
 
+const PASSWORDS_DIFFER = "Passwords do not match";
+
+// Browser-only: the confirmation never reaches /api/signup, which keeps signUpSchema.
+export const signUpFormSchema = signUpSchema
+  .extend({ confirmPassword: z.string() })
+  .refine((v) => v.confirmPassword === v.password, {
+    message: PASSWORDS_DIFFER,
+    path: ["confirmPassword"],
+  });
+export type SignUpFormInput = z.infer<typeof signUpFormSchema>;
+
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, "Enter your current password").max(128),
+    newPassword: signUpSchema.shape.password,
+    confirmPassword: z.string(),
+  })
+  .refine((v) => v.confirmPassword === v.newPassword, {
+    message: PASSWORDS_DIFFER,
+    path: ["confirmPassword"],
+  })
+  .refine((v) => v.newPassword !== v.currentPassword, {
+    message: "Choose a password different from the current one",
+    path: ["newPassword"],
+  });
+export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
+
 export const profileSchema = z
   .object({
     firstName: signUpSchema.shape.firstName.optional(),
     lastName: signUpSchema.shape.lastName.optional(),
     phone: signUpSchema.shape.phone.optional(),
     address: signUpSchema.shape.address.optional(),
+    birthDate: signUpSchema.shape.birthDate.optional(),
     gender: accountGender.optional(),
   })
   .refine((profile) => Object.keys(profile).length > 0, "Provide at least one profile field");

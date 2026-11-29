@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { ArrowUpRight, Bell, Compass, LayoutDashboard, LogOut, Menu, MessageCircle, Plane, UserRound, X } from "lucide-react";
+import { ArrowUpRight, Bell, Compass, LayoutDashboard, LogOut, Menu, MessageCircle, Plane, Settings, UserRound, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -18,6 +18,7 @@ const items = [
   { href: "/joiner/requests", label: "My Requests", icon: Compass },
   { href: "/joiner/messages", label: "Messages", icon: MessageCircle },
   { href: "/joiner/profile", label: "My Profile", icon: UserRound },
+  { href: "/joiner/settings", label: "Settings", icon: Settings },
 ];
 
 function NavItems({ onNavigate, messages = 0 }: { onNavigate?: () => void; messages?: number }) {
@@ -93,13 +94,13 @@ export function JoinerShell({
     <div className="mx-auto w-full max-w-[1920px] md:flex md:gap-4 md:p-4">
       <aside className="sticky top-4 hidden h-[calc(100vh-2rem)] w-72 shrink-0 flex-col gap-7 rounded-[2rem] bg-white ring-1 ring-border p-5 text-foreground md:flex">
         <Logo className="px-2 pt-1 [&_span_span]:text-primary" href="/" />
-        <div className="flex items-center gap-3 rounded-[1.25rem] bg-primary/8 p-3">
+        <Link href="/joiner/profile" aria-label="Open My Profile" className="flex items-center gap-3 rounded-[1.25rem] bg-primary/8 p-3">
           <UserAvatar name={user.name} image={user.image} className="size-11 ring-2 ring-white/10" />
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold">{user.name}</p>
             <p className="truncate text-xs text-sidebar-foreground/55">{user.username ? `@${user.username}` : "Traveler account"}</p>
           </div>
-        </div>
+        </Link>
         <NavItems messages={counts.messages} />
         <ProfileStrengthCard percent={profile.percent} complete={profile.complete} />
       </aside>
