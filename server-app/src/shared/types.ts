@@ -1,6 +1,9 @@
 ﻿// JSON-safe types shared by server-app (producer) and server-admin (consumer).
 // Keep this file free of `@/` imports: server-admin type-checks it with its own alias.
 
+import type { AuditEventRow } from "./audit";
+import type { PageMeta } from "./pagination";
+
 /** What the signed-in viewer can do with a feed trip. */
 export type JoinState = "join" | "requested" | "declined" | "joined" | "full" | "wrong_gender";
 
@@ -125,6 +128,23 @@ export type AdminTripRow = {
   organizerName: string;
   organizerEmail: string;
   createdAt: string;
+};
+
+export type AdminUsersResponse = { users: AdminUserRow[] } & PageMeta;
+export type AdminTripsResponse = { trips: AdminTripRow[] } & PageMeta;
+export type AdminEventsResponse = { events: AuditEventRow[] } & PageMeta;
+
+export type OrganizerTripsPage = { trips: OrganizerTrip[] } & PageMeta;
+export type JoinerTripsPage = { trips: JoinerTrip[] } & PageMeta;
+export type JoinerRequestsPage = { requests: JoinerRequest[] } & PageMeta;
+
+export type TripPerson = { userId: string; name: string; image: string | null; age: number; gender: string | null };
+
+export type TripPeopleResponse = {
+  pending: TripPerson[];
+  members: TripPerson[];
+  pendingMeta: PageMeta;
+  membersMeta: PageMeta;
 };
 
 export type SessionUser = {

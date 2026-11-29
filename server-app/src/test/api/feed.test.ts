@@ -12,7 +12,6 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/db/client", async () => (await import("../helpers")).dbModule());
 vi.mock("@/lib/auth", async () => (await import("../helpers")).authModule());
 vi.mock("@/data/trips", () => ({
-  FEED_PAGE_SIZE: 20,
   getFeed: (...a: unknown[]) => getFeed(...a),
   getTripsSince: (...a: unknown[]) => getTripsSince(...a),
   getActiveCities: (...a: unknown[]) => getActiveCities(...a),
@@ -165,6 +164,27 @@ describe("cache headers", () => {
     const res = await GET_CITIES(new Request("http://app.test/api/feed/cities"));
     expect(res.status).toBe(200);
     expect(res.headers.get("cache-control")).toBe("private, no-store");
+  });
+});
+
+describe("size", () => {
+  const sizeOf = async (qs: string) => {
+    getFeed.mockClear();
+    const res = await GET_FEED(new Request(`http://app.test/api/feed${qs}`));
+    expect(res.status).toBe(200);
+    return getFeed.mock.calls[0][0].size;
+  };
+
+  it("defaults to 10", async () => {
+    expect(await sizeOf("")).toBe(10);
+  });
+
+  it.each([10, 15, 20, 50])("passes size=%i to getFeed", async (size) => {
+    expect(await sizeOf(`?size=${size}`)).toBe(size);
+  });
+
+  it.each(["7", "abc", "51", "500", "0", "-10", ""])("size=%j falls back to 10, so a page never has more than 50 rows", async (size) => {
+    expect(await sizeOf(`?size=${size}`)).toBe(10);
   });
 });
 

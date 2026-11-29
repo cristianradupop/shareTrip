@@ -55,7 +55,7 @@ async function main() {
     ["getJoinerRequests (/joiner/requests)", () => requests.getJoinerRequests(me.id)],
     ["getOrganizerTrips (/organizer)", () => trips.getOrganizerTrips(me.id)],
     ["getOrganizerStats (/organizer layout)", () => trips.getOrganizerStats(me.id)],
-    ["listTripPeople (requests dialog)", () => requests.listTripPeople(trip.id, today)],
+    ["listTripPeople (requests dialog)", () => requests.listTripPeople(trip.id, today, { pending: { page: 1, size: 10 }, members: { page: 1, size: 10 }})],
     ["countUnread (every signed-in layout)", () => chat.countUnread(me.id)],
     ["listInbox (/joiner/messages)", () => chat.listInbox(me.id)],
     ["listMessages after (chat poll)", () => chat.listMessages(conv.id, { after: new Date(Date.now() - 86_400_000) })],

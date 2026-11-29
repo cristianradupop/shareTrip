@@ -3,21 +3,34 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // listEvents against a db fake that records the arguments of .where(), .orderBy() and .limit(), which are
 // rendered to SQL with PgDialect. The rows it returns are canned, so the mapping is checked as well.
-const seen = vi.hoisted(() => ({ where: undefined as unknown, orderBy: [] as unknown[], limit: undefined as number | undefined, rows: [] as unknown[] }));
+const seen = vi.hoisted(() => ({
+  where: undefined as unknown,
+  orderBy: [] as unknown[],
+  limit: undefined as number | undefined,
+  offset: undefined as number | undefined,
+  rows: [] as unknown[],
+  total: 0,
+}));
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/db/client", () => {
-  const p: unknown = new Proxy(function () {}, {
-    get(_t, prop) {
-      if (prop === "then") return (res: (v: unknown) => unknown) => Promise.resolve(seen.rows).then(res);
-      if (prop === "where") return (w: unknown) => ((seen.where = w), p);
-      if (prop === "orderBy") return (...o: unknown[]) => ((seen.orderBy = o), p);
-      if (prop === "limit") return (n: number) => ((seen.limit = n), p);
-      return () => p;
-    },
-    apply: () => p,
-  });
-  return { db: { select: () => p } };
+  // Each select() is its own chain: the one that never calls .limit() is the count query.
+  const select = () => {
+    let limited = false;
+    const p: unknown = new Proxy(function () {}, {
+      get(_t, prop) {
+        if (prop === "then") return (res: (v: unknown) => unknown) => Promise.resolve(limited ? seen.rows : [{ total: seen.total }]).then(res);
+        if (prop === "where") return (w: unknown) => ((seen.where = w), p);
+        if (prop === "orderBy") return (...o: unknown[]) => ((seen.orderBy = o), p);
+        if (prop === "limit") return (n: number) => ((limited = true), (seen.limit = n), p);
+        if (prop === "offset") return (n: number) => ((seen.offset = n), p);
+        return () => p;
+      },
+      apply: () => p,
+    });
+    return p;
+  };
+  return { db: { select } };
 });
 
 const { listEvents } = await import("./audit");
@@ -29,7 +42,11 @@ beforeEach(() => {
   seen.orderBy = [];
   seen.limit = undefined;
   seen.rows = [];
+  seen.offset = undefined;
+  seen.total = 0;
 });
+
+const P = { page: 1, size: 10 } as const;
 
 describe("listEvents", () => {
   it.each([
@@ -37,19 +54,40 @@ describe("listEvents", () => {
     ["activity", "category", "trip"],
     ["audit", "actor_role", "admin"],
   ] as const)("view %s filters on %s = %s", async (view, column, value) => {
-    await listEvents(view);
+    await listEvents(view, P);
     const { sql, params } = sqlOf(seen.where);
     expect(sql).toContain(`"${column}"`);
     expect(params).toEqual([value]);
   });
 
-  it("returns at most 300 rows, newest first with id as the tie-breaker", async () => {
-    await listEvents("account");
-    expect(seen.limit).toBe(300);
+  it("asks for `size` rows, newest first with id as the tie-breaker", async () => {
+    seen.total = 1000;
+    await listEvents("account", { page: 1, size: 15 });
+    expect(seen.limit).toBe(15);
+    expect(seen.offset).toBe(0);
     const order = seen.orderBy.map((o) => sqlOf(o).sql);
     expect(order).toHaveLength(2);
     expect(order[0]).toMatch(/"created_at" desc/);
     expect(order[1]).toMatch(/"id" desc/);
+  });
+
+  it("is not capped at 300: page 31 of size 10 reads offset 300", async () => {
+    seen.total = 5000;
+    await listEvents("audit", { page: 31, size: 10 });
+    expect(seen.offset).toBe(300);
+  });
+
+  it("returns the page meta next to the events", async () => {
+    seen.total = 25;
+    const res = await listEvents("activity", { page: 2, size: 10 });
+    expect(res).toMatchObject({ events: [], page: 2, size: 10, total: 25, pages: 3 });
+  });
+
+  it("clamps a page past the end to the last page", async () => {
+    seen.total = 25;
+    const res = await listEvents("activity", { page: 99, size: 10 });
+    expect(res.page).toBe(3);
+    expect(seen.offset).toBe(20);
   });
 
   it("maps a row to the shared AuditEventRow shape", async () => {
@@ -77,7 +115,10 @@ describe("listEvents", () => {
         },
       },
     ];
-    const [row] = await listEvents("audit");
+    seen.total = 1;
+    const {
+      events: [row],
+    } = await listEvents("audit", P);
     expect(row).toMatchObject({
       id: "e1",
       createdAt: "2026-11-19T10:00:00.000Z",

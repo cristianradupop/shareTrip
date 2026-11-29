@@ -1,6 +1,6 @@
 "use client";
 
-import { Ban, ChevronLeft, ChevronRight, Pencil, Plus, Search, ShieldCheck, Trash2, Undo2 } from "lucide-react";
+import { Ban, Pencil, Plus, Search, ShieldCheck, Trash2, Undo2 } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -19,25 +19,23 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { UrlPagination } from "@/components/list-pagination";
 import { UserAvatar } from "@/components/user-menu";
-import type { AdminUserRow } from "server-app/shared";
+import type { AdminUserRow, PageMeta } from "server-app/shared";
 import { clientFetch } from "@/lib/client-api";
 
 export function UsersTable({
   users,
-  total,
-  page,
-  pages,
+  meta,
   q,
   currentUserId,
 }: {
   users: AdminUserRow[];
-  total: number;
-  page: number;
-  pages: number;
+  meta: PageMeta;
   q: string;
   currentUserId: string;
 }) {
+  const { total } = meta;
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -93,7 +91,7 @@ export function UsersTable({
         </Button>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border bg-card">
+      <div id="users-list" className="overflow-x-auto rounded-xl border bg-card">
         <Table>
           <TableHeader>
             <TableRow>
@@ -184,19 +182,7 @@ export function UsersTable({
         </Table>
       </div>
 
-      {pages > 1 && (
-        <div className="flex items-center justify-end gap-3 text-sm">
-          <span className="text-muted-foreground">
-            Page {page} of {pages}
-          </span>
-          <Button variant="outline" size="icon" disabled={page <= 1} aria-label="Previous page" onClick={() => go({ page: String(page - 1) })}>
-            <ChevronLeft />
-          </Button>
-          <Button variant="outline" size="icon" disabled={page >= pages} aria-label="Next page" onClick={() => go({ page: String(page + 1) })}>
-            <ChevronRight />
-          </Button>
-        </div>
-      )}
+      {meta.total > 0 && <UrlPagination meta={meta} summary listId="users-list" />}
 
       <UserFormDialog open={formOpen} onOpenChange={setFormOpen} user={editing} />
 

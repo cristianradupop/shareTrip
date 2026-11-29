@@ -6,6 +6,8 @@ const queries = vi.hoisted(() => ({
   getJoinerTrips: vi.fn(),
   getJoinerRequests: vi.fn(),
   getSuggestedTrips: vi.fn(),
+  getJoinerTripsPage: vi.fn(),
+  getJoinerRequestsPage: vi.fn(),
 }));
 
 vi.mock("server-only", () => ({}));
@@ -16,10 +18,12 @@ vi.mock("@/data/trips", async (importOriginal) => ({
   getJoinerOverview: queries.getJoinerOverview,
   getJoinerTrips: queries.getJoinerTrips,
   getSuggestedTrips: queries.getSuggestedTrips,
+  getJoinerTripsPage: queries.getJoinerTripsPage,
 }));
 vi.mock("@/data/requests", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/data/requests")>()),
   getJoinerRequests: queries.getJoinerRequests,
+  getJoinerRequestsPage: queries.getJoinerRequestsPage,
 }));
 
 const joinerRoutes = import.meta.glob("../../app/api/joiner/**/route.ts");
@@ -66,6 +70,57 @@ beforeEach(() => {
   queries.getJoinerTrips.mockReset().mockResolvedValue([]);
   queries.getJoinerRequests.mockReset().mockResolvedValue([]);
   queries.getSuggestedTrips.mockReset().mockResolvedValue([]);
+  queries.getJoinerTripsPage.mockReset().mockResolvedValue({ items: [TRIP], page: 1, size: 10, total: 1, pages: 1 });
+  queries.getJoinerRequestsPage.mockReset().mockResolvedValue({ items: requestRows, page: 1, size: 10, total: 3, pages: 1 });
+});
+
+// ?list=trips|requests: one paged section, { trips|requests, ...PageMeta }. No `list`: the legacy shape above.
+describe("GET /api/joiner/trips?list=", () => {
+  it("list=trips returns { trips, ...PageMeta } and only reads that section", async () => {
+    const res = await call("trips", "?list=trips&page=2&size=15");
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ trips: [TRIP], page: 1, size: 10, total: 1, pages: 1 });
+    expect(queries.getJoinerTripsPage).toHaveBeenCalledWith("session-user", { page: 2, size: 15 });
+    expect(queries.getJoinerRequestsPage).not.toHaveBeenCalled();
+    expect(queries.getJoinerTrips).not.toHaveBeenCalled();
+    expect(queries.getJoinerRequests).not.toHaveBeenCalled();
+  });
+
+  it("list=requests returns { requests, ...PageMeta }", async () => {
+    const res = await call("trips", "?list=requests");
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ requests: requestRows, page: 1, size: 10, total: 3, pages: 1 });
+    expect(queries.getJoinerRequestsPage).toHaveBeenCalledWith("session-user", { page: 1, size: 10 });
+    expect(queries.getJoinerTripsPage).not.toHaveBeenCalled();
+  });
+
+  it("clamps size=7 and page=0 to 10 and 1", async () => {
+    await call("trips", "?list=trips&page=0&size=7");
+    expect(queries.getJoinerTripsPage).toHaveBeenCalledWith("session-user", { page: 1, size: 10 });
+  });
+
+  it.each(["bogus", "", "TRIPS", "trips,requests"])("list=%j is a 400 and nothing is read", async (list) => {
+    const res = await call("trips", `?list=${list}`);
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({ ok: false });
+    expect(queries.getJoinerTrips).not.toHaveBeenCalled();
+    expect(queries.getJoinerTripsPage).not.toHaveBeenCalled();
+    expect(queries.getJoinerRequestsPage).not.toHaveBeenCalled();
+  });
+
+  it("no list keeps the legacy full shape and ignores page and size", async () => {
+    const res = await call("trips", "?page=2&size=15");
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ trips: [], requests: [], suggestedTrips: [] });
+    expect(queries.getJoinerTrips).toHaveBeenCalledWith("session-user");
+    expect(queries.getJoinerTripsPage).not.toHaveBeenCalled();
+  });
+
+  it("401 without a session, nothing is read", async () => {
+    state.session = null;
+    expect((await call("trips", "?list=trips")).status).toBe(401);
+    expect(queries.getJoinerTripsPage).not.toHaveBeenCalled();
+  });
 });
 
 describe("GET /api/joiner/overview", () => {

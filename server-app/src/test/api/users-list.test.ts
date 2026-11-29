@@ -3,7 +3,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { adminSession, reset, state } from "../helpers";
 
 // Real listUsers, with a db that records the WHERE clause and the OFFSET.
-const seen = vi.hoisted(() => ({ where: undefined as unknown, offset: undefined as number | undefined }));
+const seen = vi.hoisted(() => ({
+  where: undefined as unknown,
+  offset: undefined as number | undefined,
+  limit: undefined as number | undefined,
+  total: 0,
+}));
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth", async () => (await import("../helpers")).authModule());
@@ -11,9 +16,10 @@ vi.mock("@/db/client", () => {
   const rows = (): unknown => {
     const p: unknown = new Proxy(function () {}, {
       get(_t, prop) {
-        if (prop === "then") return (res: (v: unknown) => unknown) => Promise.resolve([{ total: 0, createdAt: new Date(0) }]).then(res);
+        if (prop === "then") return (res: (v: unknown) => unknown) => Promise.resolve([{ total: seen.total, createdAt: new Date(0) }]).then(res);
         if (prop === "where") return (w: unknown) => ((seen.where = w), p);
         if (prop === "offset") return (n: number) => ((seen.offset = n), p);
+        if (prop === "limit") return (n: number) => ((seen.limit = n), p);
         return () => p;
       },
       apply: () => p,
@@ -34,6 +40,49 @@ beforeEach(() => {
   state.session = adminSession();
   seen.where = undefined;
   seen.offset = undefined;
+  seen.limit = undefined;
+  seen.total = 0;
+});
+
+describe("GET /api/admin/users paging", () => {
+  it("defaults to 10 rows from offset 0", async () => {
+    seen.total = 25;
+    await list("");
+    expect(seen.limit).toBe(10);
+    expect(seen.offset).toBe(0);
+  });
+
+  it("uses size and page for limit and offset", async () => {
+    seen.total = 100;
+    await list("page=3&size=15");
+    expect(seen.limit).toBe(15);
+    expect(seen.offset).toBe(30);
+  });
+
+  it.each(["7", "abc", "51", "0"])("falls back to 10 rows for size=%s", async (size) => {
+    seen.total = 100;
+    await list(`size=${size}`);
+    expect(seen.limit).toBe(10);
+  });
+
+  it("never asks for more than 50 rows", async () => {
+    seen.total = 1000;
+    await list("size=50");
+    expect(seen.limit).toBe(50);
+  });
+
+  it("clamps a page past the end to the last page", async () => {
+    seen.total = 25;
+    await list("page=99&size=10");
+    expect(seen.offset).toBe(20);
+  });
+
+  it("answers with the page meta", async () => {
+    seen.total = 25;
+    const body = await (await list("page=2&size=10")).json();
+    expect(body).toMatchObject({ page: 2, size: 10, total: 25, pages: 3 });
+    expect(Array.isArray(body.users)).toBe(true);
+  });
 });
 
 describe("GET /api/admin/users query hardening", () => {

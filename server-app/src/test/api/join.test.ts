@@ -313,7 +313,42 @@ describe("GET /api/organizer/trips/[id]/requests", () => {
       expect(Object.keys(p).sort()).toEqual(["age", "gender", "image", "name", "userId"]);
     }
     expect(JSON.stringify(body)).not.toMatch(/email|phone|birth/i);
-    expect(reqs.listTripPeople).toHaveBeenCalledWith(TRIP, TODAY);
+    expect(reqs.listTripPeople).toHaveBeenCalledWith(TRIP, TODAY, {
+      pending: { page: 1, size: 10 },
+      members: { page: 1, size: 10 },
+    });
+  });
+
+  it("parses each section's page and size independently", async () => {
+    const res = await (orgRequests.GET as Handler)(
+      get(`/api/organizer/trips/${TRIP}/requests?pendingPage=2&pendingSize=15&membersPage=3&membersSize=50`),
+      idCtx(TRIP),
+    );
+    expect(res.status).toBe(200);
+    expect(reqs.listTripPeople).toHaveBeenCalledWith(TRIP, TODAY, {
+      pending: { page: 2, size: 15 },
+      members: { page: 3, size: 50 },
+    });
+  });
+
+  it("clamps a bad size to 10 and a bad page to 1 per section", async () => {
+    await (orgRequests.GET as Handler)(
+      get(`/api/organizer/trips/${TRIP}/requests?pendingPage=0&pendingSize=7&membersPage=x&membersSize=51`),
+      idCtx(TRIP),
+    );
+    expect(reqs.listTripPeople).toHaveBeenCalledWith(TRIP, TODAY, {
+      pending: { page: 1, size: 10 },
+      members: { page: 1, size: 10 },
+    });
+  });
+
+  it("returns pendingMeta and membersMeta from the data layer", async () => {
+    const pendingMeta = { page: 2, size: 15, total: 31, pages: 3 };
+    const membersMeta = { page: 1, size: 10, total: 1, pages: 1 };
+    reqs.listTripPeople.mockResolvedValue({ pending: [person("a")], members: [person("b")], pendingMeta, membersMeta });
+    const body = await (await list()).json();
+    expect(body.pendingMeta).toEqual(pendingMeta);
+    expect(body.membersMeta).toEqual(membersMeta);
   });
 
   it("404 for a trip that is not the caller's, without listing anything", async () => {

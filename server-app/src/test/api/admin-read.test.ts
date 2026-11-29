@@ -32,15 +32,17 @@ const STATS = {
   requests: { pending: 5, approved: 7, declined: 2 },
   members: 12,
 };
-const TRIPS = { trips: [{ id: "t1", city: "Lisbon" }], total: 1, page: 1, pageSize: 10 };
+const TRIPS = { trips: [{ id: "t1", city: "Lisbon" }], total: 1, page: 1, size: 10, pages: 1 };
+// listEvents(view, { page, size }) resolves to { events, ...PageMeta }; the handler returns it as is.
 const EVENTS = [{ id: "e1", action: "trip.created", category: "trip" }];
+const EVENTS_PAGE = { events: EVENTS, total: 1, page: 1, size: 10, pages: 1 };
 
 beforeEach(() => {
   reset();
   for (const fn of Object.values(data)) fn.mockReset();
   data.getAdminStats.mockResolvedValue(STATS);
   data.listAllTrips.mockResolvedValue(TRIPS);
-  data.listEvents.mockResolvedValue(EVENTS);
+  data.listEvents.mockResolvedValue(EVENTS_PAGE);
   state.session = adminSession();
 });
 
@@ -72,7 +74,14 @@ describe("GET /api/admin/trips", () => {
 
   it("passes q, status and page through", async () => {
     await list("?q=lisbon&status=full&page=3");
-    expect(data.listAllTrips).toHaveBeenCalledWith({ q: "lisbon", status: "full", page: 3 });
+    expect(data.listAllTrips).toHaveBeenCalledWith({ q: "lisbon", status: "full", page: 3, size: 10 });
+  });
+
+  it("parses size: valid sizes pass, anything else becomes 10", async () => {
+    await list("?size=50");
+    expect(data.listAllTrips.mock.calls.at(-1)![0]).toMatchObject({ page: 1, size: 50 });
+    await list("?size=7&page=abc");
+    expect(data.listAllTrips.mock.calls.at(-1)![0]).toMatchObject({ page: 1, size: 10 });
   });
 
   it("defaults the page to 1, clamps a huge page and drops an unknown status", async () => {
@@ -94,11 +103,23 @@ describe("GET /api/admin/trips", () => {
 describe("GET /api/admin/events", () => {
   const list = (qs: string) => (eventsRoute.GET as Handler)(get(`/api/admin/events${qs}`));
 
-  it.each(["account", "activity", "audit"])("view=%s returns { events } from listEvents(view)", async (view) => {
+  it.each(["account", "activity", "audit"])("view=%s returns { events, ...PageMeta } from listEvents", async (view) => {
     const res = await list(`?view=${view}`);
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ events: EVENTS });
-    expect(data.listEvents).toHaveBeenCalledWith(view);
+    expect(await res.json()).toEqual(EVENTS_PAGE);
+    expect(data.listEvents).toHaveBeenCalledWith(view, { page: 1, size: 10 });
+  });
+
+  it("passes page and size to listEvents, so history is no longer capped at 300", async () => {
+    await list("?view=audit&page=31&size=50");
+    expect(data.listEvents).toHaveBeenCalledWith("audit", { page: 31, size: 50 });
+  });
+
+  it("clamps a bad size to 10 and a bad page to 1", async () => {
+    await list("?view=audit&page=0&size=7");
+    expect(data.listEvents).toHaveBeenCalledWith("audit", { page: 1, size: 10 });
+    await list("?view=audit&page=99999999999&size=20");
+    expect(data.listEvents.mock.calls.at(-1)![1]).toEqual({ page: 10_000, size: 20 });
   });
 
   it.each(["", "?view=", "?view=bogus", "?view=ACCOUNT", "?view=account,audit", "?other=1"])(

@@ -2,9 +2,8 @@ import "server-only";
 import { count, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
 import { db } from "@/db/client";
 import { tripMembers, tripRequests, trips, user } from "@/db/schema";
+import { pageMeta } from "@/shared/pagination";
 import type { AdminStats, AdminTripRow } from "@/shared/types";
-
-export const ADMIN_TRIPS_PAGE_SIZE = 10;
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
 // Postgres LIKE treats % and _ as wildcards and backslash as the escape character.
@@ -50,7 +49,7 @@ export async function getAdminStats(): Promise<AdminStats> {
   return { users: { ...u, active: u.total - u.banned }, trips: t, requests: r, members: m.members };
 }
 
-export async function listAllTrips(opts: { q?: string; status?: "active" | "full" | "cancelled"; page: number }) {
+export async function listAllTrips(opts: { q?: string; status?: "active" | "full" | "cancelled"; page: number; size: number }) {
   const q = opts.q?.trim();
   const pattern = `%${escapeLike(q ?? "")}%`;
   const search = q
@@ -59,25 +58,28 @@ export async function listAllTrips(opts: { q?: string; status?: "active" | "full
   const statusFilter = opts.status ? sql`${derivedStatus} = ${opts.status}` : undefined;
   const where = search && statusFilter ? sql`(${search}) and ${statusFilter}` : (search ?? statusFilter);
 
-  const [{ total }] = await db
-    .select({ total: count() })
-    .from(trips)
-    .innerJoin(user, eq(user.id, trips.organizerId))
-    .where(where);
-  const rows = await db
-    .select({
-      t: trips,
-      organizerName: user.name,
-      organizerEmail: user.email,
-      members: num(memberCount),
-      status: derivedStatus,
-    })
-    .from(trips)
-    .innerJoin(user, eq(user.id, trips.organizerId))
-    .where(where)
-    .orderBy(desc(trips.createdAt), desc(trips.id))
-    .limit(ADMIN_TRIPS_PAGE_SIZE)
-    .offset((opts.page - 1) * ADMIN_TRIPS_PAGE_SIZE);
+  const readPage = (page: number) =>
+    db
+      .select({
+        t: trips,
+        organizerName: user.name,
+        organizerEmail: user.email,
+        members: num(memberCount),
+        status: derivedStatus,
+      })
+      .from(trips)
+      .innerJoin(user, eq(user.id, trips.organizerId))
+      .where(where)
+      .orderBy(desc(trips.createdAt), desc(trips.id))
+      .limit(opts.size)
+      .offset((page - 1) * opts.size);
+
+  const [[{ total }], firstRows] = await Promise.all([
+    db.select({ total: count() }).from(trips).innerJoin(user, eq(user.id, trips.organizerId)).where(where),
+    readPage(opts.page),
+  ]);
+  const meta = pageMeta(opts.page, opts.size, total);
+  const rows = meta.page === opts.page ? firstRows : await readPage(meta.page);
 
   const list: AdminTripRow[] = rows.map((row) => ({
     id: row.t.id,
@@ -97,5 +99,5 @@ export async function listAllTrips(opts: { q?: string; status?: "active" | "full
     organizerEmail: row.organizerEmail,
     createdAt: row.t.createdAt.toISOString(),
   }));
-  return { trips: list, total, page: opts.page, pageSize: ADMIN_TRIPS_PAGE_SIZE };
+  return { trips: list, ...meta };
 }
