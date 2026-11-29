@@ -3,6 +3,8 @@ import type { ActorRole, AuditAction } from "@/shared/audit";
 
 export type Actor = { id: string; name: string; role: ActorRole };
 
+export const SYSTEM_ACTOR: Actor = { id: "system", name: "System", role: "system" };
+
 export type Subject = {
   type: "user" | "trip";
   id: string;

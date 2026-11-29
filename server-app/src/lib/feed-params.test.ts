@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { encodeFeedCursor, parseFeedCity, parseFeedCursor } from "./feed-params";
+import { encodeFeedCursor, feedViewer, parseFeedCity, parseFeedCursor } from "./feed-params";
 
 const TS = "2026-11-19T10:20:30.123456";
 const ID = "3f2b8c1e-5d4a-4e6f-9a7b-0c1d2e3f4a5b";
@@ -30,6 +30,16 @@ describe("feed cursor", () => {
   it("rejects null and undefined", () => {
     expect(parseFeedCursor(null)).toBeNull();
     expect(parseFeedCursor(undefined)).toBeNull();
+  });
+});
+
+describe("feedViewer gender", () => {
+  it.each(["male", "female", "unspecified"])("keeps %s", (gender) => {
+    expect(feedViewer({ id: "u1", gender })).toEqual({ id: "u1", gender });
+  });
+
+  it.each(["mixed", "", undefined, 3])("maps %j to null", (gender) => {
+    expect(feedViewer({ id: "u1", gender })).toEqual({ id: "u1", gender: null });
   });
 });
 

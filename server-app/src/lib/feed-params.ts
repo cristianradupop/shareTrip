@@ -1,5 +1,7 @@
 // Pure parsers for the public feed query string. No DB and no `server-only`, so tests need no mocks.
 
+import { isAccountGender, type AccountGender } from "@/lib/validators";
+
 const CURSOR_TS = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_CITY_LENGTH = 100;
@@ -19,8 +21,8 @@ export function parseFeedCursor(raw: string | null | undefined): { ts: string; i
 }
 
 /** The viewer a feed query needs for the join state, from the session user; gender is null when unset or unknown. */
-export function feedViewer(u: { id: string; gender?: unknown }): { id: string; gender: "male" | "female" | null } {
-  return { id: u.id, gender: u.gender === "male" || u.gender === "female" ? u.gender : null };
+export function feedViewer(u: { id: string; gender?: unknown }): { id: string; gender: AccountGender | null } {
+  return { id: u.id, gender: isAccountGender(u.gender) ? u.gender : null };
 }
 
 export function parseFeedCity(raw: string | null | undefined): { ok: true; city: string | undefined } | { ok: false } {

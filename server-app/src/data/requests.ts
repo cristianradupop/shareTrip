@@ -13,10 +13,11 @@ import {
   type RequestStatus,
   type RuleResult,
 } from "@/lib/join-rules";
+import { isAccountGender } from "@/lib/validators";
 import { pageMeta, type PageMeta, type Paging } from "@/shared/pagination";
 import type { JoinerRequest } from "@/shared/types";
 
-const asGender = (g: string | null): AccountGender | null => (g === "male" || g === "female" ? g : null);
+const asGender = (g: string | null): AccountGender | null => (isAccountGender(g) ? g : null);
 
 export type Person = { userId: string; name: string; image: string | null; age: number; gender: AccountGender | null };
 

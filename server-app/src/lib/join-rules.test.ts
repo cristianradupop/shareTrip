@@ -56,6 +56,9 @@ describe("genderAllows(tripGender, userGender)", () => {
     ["female", "female", true],
     ["female", "male", false],
     ["female", null, false],
+    ["mixed", "unspecified", true],
+    ["male", "unspecified", false],
+    ["female", "unspecified", false],
   ])("trip %s, user %s -> %s", (trip, userG, expected) => {
     expect(genderAllows(trip as "male", userG as "male" | null)).toBe(expected);
   });
@@ -127,6 +130,11 @@ describe("checkCanRequest(ctx, user, today)", () => {
 
   it("refuses a null gender on a single-gender trip", () => {
     expect(checkCanRequest(ctx({ tripGender: "female" }), asUser({ gender: null }), TODAY)).toMatchObject({ ok: false, status: 409 });
+  });
+
+  it("refuses an unspecified gender on a single-gender trip and accepts it on a mixed one", () => {
+    expect(checkCanRequest(ctx({ tripGender: "male" }), asUser({ gender: "unspecified" }), TODAY)).toMatchObject({ ok: false, status: 409 });
+    expect(checkCanRequest(ctx(), asUser({ gender: "unspecified" }), TODAY)).toEqual({ ok: true });
   });
 
   it("accepts a null gender on a mixed trip", () => {

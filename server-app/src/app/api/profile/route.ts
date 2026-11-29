@@ -10,6 +10,7 @@ import {
   requireJson,
   requireMultipart,
 } from "@/lib/api-auth";
+import { errorSummary } from "@/lib/safe-error";
 import { deleteProfilePhoto, uploadProfilePhoto } from "@/lib/storage";
 import { profileSchema } from "@/lib/validators";
 
@@ -17,7 +18,7 @@ async function removeProfilePhotoBestEffort(url: string | null | undefined) {
   try {
     await deleteProfilePhoto(url);
   } catch (error) {
-    console.error("Could not clean up a profile photo", error);
+    console.error("Could not clean up a profile photo", errorSummary(error));
   }
 }
 
@@ -68,7 +69,7 @@ export async function PATCH(req: Request) {
       if (!uploaded.ok) return jsonError(uploaded.error, 400);
       uploadedUrl = uploaded.url;
     } catch (error) {
-      console.error("Could not upload a profile photo", error);
+      console.error("Could not upload a profile photo", errorSummary(error));
       return jsonError("Could not upload the photo. Try again.", 500);
     }
   }
@@ -103,7 +104,7 @@ export async function PATCH(req: Request) {
       await removeProfilePhotoBestEffort(result.oldImage);
     }
   } catch (error) {
-    console.error("Could not update the profile", error);
+    console.error("Could not update the profile", errorSummary(error));
     if (uploadedUrl) await removeProfilePhotoBestEffort(uploadedUrl);
     return jsonError("Could not update the profile", 500);
   }

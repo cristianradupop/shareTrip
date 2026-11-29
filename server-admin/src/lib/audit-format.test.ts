@@ -78,6 +78,10 @@ describe("actorBadge", () => {
     expect(actorBadge({ actorRole: "admin", actorName: "Root" })).toEqual({ label: "administrator", name: "Root" });
   });
 
+  it("labels the system actor without a name", () => {
+    expect(actorBadge({ actorRole: "system", actorName: "System" })).toEqual({ label: "system", name: null });
+  });
+
   it("labels a regular user", () => {
     expect(actorBadge({ actorRole: "user", actorName: "Ana" })).toEqual({ label: "user", name: null });
   });

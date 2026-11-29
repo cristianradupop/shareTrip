@@ -12,7 +12,7 @@ import { PasswordInput } from "@/components/password-input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { trackInteraction } from "@/lib/analytics";
 import { safeNext } from "@/lib/safe-next";
-import { PHOTO_MAX_BYTES, signUpFormSchema, type SignUpFormInput } from "server-app/shared";
+import { ACCOUNT_GENDER_OPTIONS, PHOTO_MAX_BYTES, signUpFormSchema, type SignUpFormInput } from "server-app/shared";
 import { clientFetch } from "@/lib/client-api";
 
 const FIELDS: { name: keyof SignUpFormInput; label: string; type?: string; autoComplete?: string }[] = [
@@ -25,11 +25,6 @@ const FIELDS: { name: keyof SignUpFormInput; label: string; type?: string; autoC
   { name: "phone", label: "Phone number", type: "tel", autoComplete: "tel" },
   { name: "birthDate", label: "Birth date", type: "date", autoComplete: "bday" },
   { name: "address", label: "Home address", autoComplete: "street-address" },
-];
-
-const GENDERS = [
-  { value: "male", label: "Male" },
-  { value: "female", label: "Female" },
 ];
 
 export function SignUpForm({ next }: { next?: string }) {
@@ -138,6 +133,7 @@ export function SignUpForm({ next }: { next?: string }) {
                 <Input
                   id={f.name}
                   type={f.type ?? "text"}
+                  placeholder={f.name === "phone" ? "+40712345678" : undefined}
                   autoComplete={f.autoComplete}
                   aria-invalid={invalid}
                   {...register(f.name)}
@@ -152,7 +148,7 @@ export function SignUpForm({ next }: { next?: string }) {
             name="gender"
             render={({ field: f }) => (
               <Select
-                items={GENDERS}
+                items={ACCOUNT_GENDER_OPTIONS}
                 value={f.value ?? null}
                 onValueChange={(v) => f.onChange(v ?? undefined)}
                 onOpenChange={(open) => !open && f.onBlur()}
@@ -161,7 +157,7 @@ export function SignUpForm({ next }: { next?: string }) {
                   <SelectValue placeholder="Choose your gender" />
                 </SelectTrigger>
                 <SelectContent>
-                  {GENDERS.map((g) => (
+                  {ACCOUNT_GENDER_OPTIONS.map((g) => (
                     <SelectItem key={g.value} value={g.value}>
                       {g.label}
                     </SelectItem>

@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { formatDateRange, formatDay, formatMoney, initials } from "./format";
+import { accountGenderLabel, formatDateRange, formatDay, formatMoney, initials } from "./format";
+
+describe("accountGenderLabel", () => {
+  it("labels the three genders and null", () => {
+    expect(accountGenderLabel("unspecified")).toBe("Prefer not to say");
+    expect(accountGenderLabel("female")).toBe("Female");
+    expect(accountGenderLabel("male")).toBe("Male");
+    expect(accountGenderLabel(null)).toBeNull();
+  });
+});
 
 describe("formatDateRange", () => {
   it("shows a single date when there is no return or it equals departure", () => {

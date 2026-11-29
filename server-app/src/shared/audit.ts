@@ -21,7 +21,7 @@ export const AUDIT_ACTIONS = [
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 
 /** holder = the account owner acting on their own account. */
-export type ActorRole = "holder" | "admin" | "user";
+export type ActorRole = "holder" | "admin" | "user" | "system";
 
 export type AuditView = "account" | "activity" | "audit";
 

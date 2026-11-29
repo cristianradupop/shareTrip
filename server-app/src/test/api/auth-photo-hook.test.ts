@@ -35,7 +35,7 @@ describe("user.create.before photo hook", () => {
 });
 
 describe("user.create.before gender rule", () => {
-  it.each(["male", "female"])("accepts gender %s with a valid photo", async (gender) => {
+  it.each(["male", "female", "unspecified"])("accepts gender %s with a valid photo", async (gender) => {
     await expect(before({ image: GOOD, gender })).resolves.toBeTruthy();
   });
 
@@ -64,7 +64,7 @@ describe("user.update.before gender rule", () => {
     await expect(updateBefore()({ firstName: "Ana" })).resolves.toBeTruthy();
   });
 
-  it.each(["male", "female"])("passes a valid gender %s", async (gender) => {
+  it.each(["male", "female", "unspecified"])("passes a valid gender %s", async (gender) => {
     await expect(updateBefore()({ gender })).resolves.toBeTruthy();
   });
 

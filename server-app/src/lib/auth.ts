@@ -7,9 +7,7 @@ import { db } from "@/db/client";
 import * as schema from "@/db/schema";
 import { accountSubject, buildEvent, recordEvent } from "@/lib/audit";
 import { IP_ADDRESS_OPTIONS } from "@/lib/client-ip";
-import { ACCOUNT_GENDERS } from "@/lib/validators";
-
-const isAccountGender = (g: unknown) => (ACCOUNT_GENDERS as readonly unknown[]).includes(g);
+import { isAccountGender } from "@/lib/validators";
 
 export const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL,
@@ -27,7 +25,7 @@ export const auth = betterAuth({
       address: { type: "string", required: true },
       // ISO date string (YYYY-MM-DD)
       birthDate: { type: "string", required: true },
-      // "male" | "female". Not `required` here so a CLI regeneration keeps the column nullable (ADR 0003);
+      // "male" | "female" | "unspecified". Not `required` here so a CLI regeneration keeps the column nullable (ADR 0003);
       // the create hook below enforces it.
       gender: { type: "string", required: false },
     },

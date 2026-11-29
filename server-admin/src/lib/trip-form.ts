@@ -1,4 +1,16 @@
-import { PHOTO_MAX_BYTES, PHOTO_TYPES, TRIP_FIELDS, type OrganizerTrip, type TripFormInput } from "server-app/shared";
+import {
+  PHOTO_MAX_BYTES,
+  PHOTO_TYPES,
+  RETURN_BEFORE_DEPARTURE,
+  TRIP_FIELDS,
+  returnBeforeDeparture,
+  type OrganizerTrip,
+  type TripFormInput,
+} from "server-app/shared";
+
+/** The message when the return date is before the departure date, otherwise undefined (also while either date is empty). */
+export const returnDateError = (departure?: string, ret?: string): string | undefined =>
+  returnBeforeDeparture(departure, ret) ? RETURN_BEFORE_DEPARTURE : undefined;
 
 /** The form fields of a trip, as the "Trip details" form expects them. */
 export const toTripFormValues = (trip: OrganizerTrip): TripFormInput => ({

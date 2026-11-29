@@ -12,12 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { clientFetch } from "@/lib/client-api";
-import { PHOTO_MAX_BYTES, PHOTO_TYPES, profileSchema, type ProfileInput } from "server-app/shared";
-
-const GENDERS = [
-  { value: "male", label: "Male" },
-  { value: "female", label: "Female" },
-];
+import { ACCOUNT_GENDER_OPTIONS, type AccountGender, PHOTO_MAX_BYTES, PHOTO_TYPES, profileSchema, type ProfileInput } from "server-app/shared";
 
 type ProfileFormProps = {
   firstName: string;
@@ -25,7 +20,7 @@ type ProfileFormProps = {
   phone: string;
   address: string;
   birthDate: string;
-  gender: "male" | "female" | null;
+  gender: AccountGender | null;
   image: string | null;
   onCancel: () => void;
   onSaved: () => void;
@@ -118,7 +113,7 @@ export function ProfileForm({ firstName, lastName, phone, address, birthDate, ge
             <Input id="lastName" autoComplete="family-name" aria-invalid={Boolean(errors.lastName)} {...register("lastName")} />
           </FormField>
           <FormField label="Phone number" htmlFor="phone" error={errors.phone?.message} invalid={Boolean(errors.phone)}>
-            <Input id="phone" type="tel" autoComplete="tel" aria-invalid={Boolean(errors.phone)} {...register("phone")} />
+            <Input id="phone" type="tel" placeholder="+40712345678" autoComplete="tel" aria-invalid={Boolean(errors.phone)} {...register("phone")} />
           </FormField>
           <FormField label="Home address" htmlFor="address" error={errors.address?.message} invalid={Boolean(errors.address)}>
             <Input id="address" autoComplete="street-address" aria-invalid={Boolean(errors.address)} {...register("address")} />
@@ -139,7 +134,7 @@ export function ProfileForm({ firstName, lastName, phone, address, birthDate, ge
               name="gender"
               render={({ field }) => (
                 <Select
-                  items={GENDERS}
+                  items={ACCOUNT_GENDER_OPTIONS}
                   value={field.value ?? null}
                   onValueChange={(value) => field.onChange(value ?? undefined)}
                   onOpenChange={(open) => !open && field.onBlur()}
@@ -148,7 +143,7 @@ export function ProfileForm({ firstName, lastName, phone, address, birthDate, ge
                     <SelectValue placeholder="Choose your gender" />
                   </SelectTrigger>
                   <SelectContent>
-                    {GENDERS.map((item) => (
+                    {ACCOUNT_GENDER_OPTIONS.map((item) => (
                       <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>
                     ))}
                   </SelectContent>

@@ -3,6 +3,7 @@
 
 import type { AuditEventRow } from "./audit";
 import type { PageMeta } from "./pagination";
+import type { AccountGender } from "../lib/validators";
 
 /** What the signed-in viewer can do with a feed trip. */
 export type JoinState = "join" | "requested" | "declined" | "joined" | "full" | "wrong_gender";
@@ -119,7 +120,7 @@ export type AdminUserRow = {
   phone: string;
   address: string;
   birthDate: string;
-  gender: "male" | "female" | null;
+  gender: AccountGender | null;
   role: "user" | "admin";
   banned: boolean;
   image: string | null;
@@ -178,7 +179,7 @@ export type SessionUser = {
   phone: string;
   address: string;
   birthDate: string;
-  gender: "male" | "female" | null;
+  gender: AccountGender | null;
   image: string | null;
   role: "user" | "admin";
 };

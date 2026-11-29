@@ -2,6 +2,7 @@ import "server-only";
 import { asc, count, desc, ilike, or, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { user } from "@/db/schema";
+import { isAccountGender } from "@/lib/validators";
 import { pageMeta } from "@/shared/pagination";
 import type { AdminUserRow } from "@/shared/types";
 
@@ -46,7 +47,7 @@ export async function listUsers(opts: { q?: string; page: number; size: number; 
     phone: u.phone,
     address: u.address,
     birthDate: u.birthDate,
-    gender: u.gender === "male" || u.gender === "female" ? u.gender : null,
+    gender: isAccountGender(u.gender) ? u.gender : null,
     role: u.role === "admin" ? "admin" : "user",
     banned: Boolean(u.banned),
     image: u.image,
