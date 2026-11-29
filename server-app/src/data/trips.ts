@@ -7,7 +7,7 @@ import { encodeFeedCursor } from "@/lib/feed-params";
 import { isTripFull, viewerJoinState, type AccountGender, type RequestStatus } from "@/lib/join-rules";
 import type { TripInput } from "@/lib/validators";
 import { DEFAULT_PAGE_SIZE, pageMeta, type Paging } from "@/shared/pagination";
-import type { FeedTrip, JoinerOverview, JoinerTrip, OrganizerStats, OrganizerTrip } from "@/shared/types";
+import type { FeedTrip, JoinerOverview, JoinerTrip, JoinerTripDetail, OrganizerStats, OrganizerTrip } from "@/shared/types";
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
 
@@ -125,7 +125,14 @@ export async function getOrganizerStats(organizerId: string): Promise<OrganizerS
 
 export async function getJoinerOverview(joinerId: string): Promise<JoinerOverview> {
   const [[tripCounts], [requestCounts]] = await Promise.all([
-    db.select({ trips: count() }).from(tripMembers).where(eq(tripMembers.userId, joinerId)),
+    db
+      .select({
+        trips: count(),
+        upcoming: sql<number>`count(*) filter (where ${trips.status} <> 'cancelled' and ${trips.departureDate} >= ${todayIso()})`.mapWith(Number),
+      })
+      .from(tripMembers)
+      .innerJoin(trips, eq(trips.id, tripMembers.tripId))
+      .where(eq(tripMembers.userId, joinerId)),
     db
       .select({
         pending: sql<number>`count(*) filter (where ${tripRequests.status} = 'pending')`.mapWith(Number),
@@ -137,6 +144,7 @@ export async function getJoinerOverview(joinerId: string): Promise<JoinerOvervie
   ]);
   return {
     trips: tripCounts?.trips ?? 0,
+    upcoming: tripCounts?.upcoming ?? 0,
     requests: {
       pending: requestCounts?.pending ?? 0,
       approved: requestCounts?.approved ?? 0,
@@ -155,14 +163,61 @@ const joinerTripColumns = {
   status: trips.status,
 };
 
-export async function getJoinerTrips(joinerId: string): Promise<JoinerTrip[]> {
+/** The joiner's next trips (not cancelled, departing today or later), soonest first. For previews: `limit` is the caller's bound. */
+export async function getUpcomingJoinerTrips(joinerId: string, limit: number): Promise<JoinerTrip[]> {
   return db
     .select(joinerTripColumns)
     .from(tripMembers)
     .innerJoin(trips, eq(trips.id, tripMembers.tripId))
     .innerJoin(user, eq(user.id, trips.organizerId))
-    .where(eq(tripMembers.userId, joinerId))
-    .orderBy(asc(trips.departureDate), asc(trips.id));
+    .where(and(eq(tripMembers.userId, joinerId), ne(trips.status, "cancelled"), gte(trips.departureDate, todayIso())))
+    .orderBy(asc(trips.departureDate), asc(trips.id))
+    .limit(limit);
+}
+
+type JoinerTripDetailRow = Omit<JoinerTripDetail, "tripStatus" | "myStatus"> & {
+  status: JoinerTrip["status"];
+  isMember: boolean;
+  requestStatus: RequestStatus | null;
+};
+
+/** A request wins; a membership alone counts as approved. Null when the joiner has neither. */
+export function toJoinerTripDetail(r: JoinerTripDetailRow): JoinerTripDetail | null {
+  if (!r.requestStatus && !r.isMember) return null;
+  return {
+    id: r.id,
+    destinationCity: r.destinationCity,
+    destinationCountry: r.destinationCountry,
+    departureDate: r.departureDate,
+    returnDate: r.returnDate,
+    organizerName: r.organizerName,
+    organizerImage: r.organizerImage,
+    photoUrl: r.photoUrl,
+    tripStatus: r.isMember ? r.status : null,
+    myStatus: r.requestStatus ?? "approved",
+  };
+}
+
+/** One trip as the joiner sees it, only when they have a request or a membership for it. */
+export async function getJoinerTripDetail(tripId: string, joinerId: string): Promise<JoinerTripDetail | null> {
+  const [row] = await db
+    .select({
+      id: trips.id,
+      destinationCity: trips.destinationCity,
+      destinationCountry: trips.destinationCountry,
+      departureDate: trips.departureDate,
+      returnDate: trips.returnDate,
+      organizerName: sql<string>`${user.firstName} || ' ' || left(${user.lastName}, 1) || '.'`,
+      organizerImage: user.image,
+      photoUrl: trips.photoUrl,
+      status: trips.status,
+      ...viewerColumns({ id: joinerId, gender: null }),
+    })
+    .from(trips)
+    .innerJoin(user, eq(user.id, trips.organizerId))
+    .where(eq(trips.id, tripId))
+    .limit(1);
+  return row ? toJoinerTripDetail(row) : null;
 }
 
 /** One page of the joiner's trips, soonest departure first. A page past the end gives the last page. */

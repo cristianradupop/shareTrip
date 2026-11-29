@@ -1,4 +1,4 @@
-import type { JoinerRequest, JoinerTrip, JoinerTripsResponse, SessionUser } from "server-app/shared";
+import type { JoinerRequest, SessionUser } from "server-app/shared";
 
 export const PROFILE_FIELDS_TOTAL = 6;
 export const QUICK_GUIDE_STORAGE_KEY = "tt_joiner_guide_dismissed";
@@ -43,54 +43,4 @@ export function badgeLabel(count: number): string | null {
 
 export function canCancelRequest(status: JoinerRequest["status"]): boolean {
   return status === "pending";
-}
-
-export type JoinerTripDetail = {
-  id: string;
-  destinationCity: string;
-  destinationCountry: string;
-  departureDate: string;
-  returnDate: string | null;
-  organizerName: string;
-  organizerImage: string | null;
-  photoUrl: string | null;
-  tripStatus: JoinerTrip["status"] | null;
-  myStatus: JoinerRequest["status"];
-};
-
-export function findJoinerTrip(
-  data: Pick<JoinerTripsResponse, "trips" | "requests">,
-  id: string,
-): JoinerTripDetail | null {
-  const request = data.requests.find((r) => r.tripId === id);
-  const trip = data.trips.find((t) => t.id === id);
-  if (request) {
-    return {
-      id,
-      destinationCity: request.destinationCity,
-      destinationCountry: request.destinationCountry,
-      departureDate: request.departureDate,
-      returnDate: request.returnDate,
-      organizerName: request.organizerName,
-      organizerImage: request.organizerImage,
-      photoUrl: request.photoUrl,
-      tripStatus: trip?.status ?? null,
-      myStatus: request.status,
-    };
-  }
-  if (trip) {
-    return {
-      id,
-      destinationCity: trip.destinationCity,
-      destinationCountry: trip.destinationCountry,
-      departureDate: trip.departureDate,
-      returnDate: trip.returnDate,
-      organizerName: trip.organizerName,
-      organizerImage: null,
-      photoUrl: null,
-      tripStatus: trip.status,
-      myStatus: "approved",
-    };
-  }
-  return null;
 }

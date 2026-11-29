@@ -1,11 +1,9 @@
 import { describe, expect, it } from "vitest";
-import type { JoinerRequest, JoinerTrip } from "server-app/shared";
 import {
   PROFILE_FIELDS_TOTAL,
   QUICK_GUIDE_STORAGE_KEY,
   badgeLabel,
   canCancelRequest,
-  findJoinerTrip,
   profileStrength,
   quickGuideState,
 } from "./joiner";
@@ -99,65 +97,5 @@ describe("canCancelRequest", () => {
     expect(canCancelRequest("pending")).toBe(true);
     expect(canCancelRequest("approved")).toBe(false);
     expect(canCancelRequest("declined")).toBe(false);
-  });
-});
-
-describe("findJoinerTrip", () => {
-  const req = (o: Partial<JoinerRequest> = {}): JoinerRequest => ({
-    tripId: "r1",
-    status: "pending",
-    destinationCity: "Lisbon",
-    destinationCountry: "Portugal",
-    departureDate: "2026-12-01",
-    returnDate: "2026-12-05",
-    photoUrl: "https://x/p.jpg",
-    organizerImage: "https://x/o.jpg",
-    organizerName: "Bob",
-    ...o,
-  });
-  const trip = (o: Partial<JoinerTrip> = {}): JoinerTrip => ({
-    id: "m1",
-    destinationCity: "Rome",
-    destinationCountry: "Italy",
-    departureDate: "2027-01-01",
-    returnDate: null,
-    organizerName: "Cleo",
-    status: "active",
-    ...o,
-  });
-
-  it("found via a request with its status", () => {
-    const d = findJoinerTrip({ trips: [], requests: [req({ status: "declined" })] }, "r1");
-    expect(d).toMatchObject({
-      id: "r1",
-      destinationCity: "Lisbon",
-      organizerName: "Bob",
-      organizerImage: "https://x/o.jpg",
-      photoUrl: "https://x/p.jpg",
-      myStatus: "declined",
-      tripStatus: null,
-    });
-  });
-  it("found via membership only is approved, with tripStatus", () => {
-    const d = findJoinerTrip({ trips: [trip({ status: "full" })], requests: [] }, "m1");
-    expect(d).toMatchObject({
-      id: "m1",
-      destinationCity: "Rome",
-      myStatus: "approved",
-      tripStatus: "full",
-      photoUrl: null,
-      organizerImage: null,
-    });
-  });
-  it("request and membership together: tripStatus from membership", () => {
-    const d = findJoinerTrip(
-      { trips: [trip({ id: "r1", status: "cancelled" })], requests: [req({ status: "approved" })] },
-      "r1",
-    );
-    expect(d?.myStatus).toBe("approved");
-    expect(d?.tripStatus).toBe("cancelled");
-  });
-  it("unknown id gives null", () => {
-    expect(findJoinerTrip({ trips: [trip()], requests: [req()] }, "nope")).toBeNull();
   });
 });

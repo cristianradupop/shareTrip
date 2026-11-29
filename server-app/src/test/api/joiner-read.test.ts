@@ -1,13 +1,14 @@
 ﻿import { beforeEach, describe, expect, it, vi } from "vitest";
-import { get, reset, state, userSession } from "../helpers";
+import { ctx, get, reset, state, userSession } from "../helpers";
 
 const queries = vi.hoisted(() => ({
   getJoinerOverview: vi.fn(),
-  getJoinerTrips: vi.fn(),
-  getJoinerRequests: vi.fn(),
   getSuggestedTrips: vi.fn(),
   getJoinerTripsPage: vi.fn(),
   getJoinerRequestsPage: vi.fn(),
+  getUpcomingJoinerTrips: vi.fn(),
+  getRecentJoinerRequests: vi.fn(),
+  getJoinerTripDetail: vi.fn(),
 }));
 
 vi.mock("server-only", () => ({}));
@@ -16,20 +17,21 @@ vi.mock("@/lib/auth", async () => (await import("../helpers")).authModule());
 vi.mock("@/data/trips", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/data/trips")>()),
   getJoinerOverview: queries.getJoinerOverview,
-  getJoinerTrips: queries.getJoinerTrips,
   getSuggestedTrips: queries.getSuggestedTrips,
   getJoinerTripsPage: queries.getJoinerTripsPage,
+  getUpcomingJoinerTrips: queries.getUpcomingJoinerTrips,
+  getJoinerTripDetail: queries.getJoinerTripDetail,
 }));
 vi.mock("@/data/requests", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/data/requests")>()),
-  getJoinerRequests: queries.getJoinerRequests,
   getJoinerRequestsPage: queries.getJoinerRequestsPage,
+  getRecentJoinerRequests: queries.getRecentJoinerRequests,
 }));
 
 const joinerRoutes = import.meta.glob("../../app/api/joiner/**/route.ts");
-type Handler = (req: Request) => Promise<Response>;
+type Handler = (req: Request, c?: unknown) => Promise<Response>;
 
-async function loadRoute(endpoint: "overview" | "trips") {
+async function loadRoute(endpoint: "overview" | "trips" | "trips/[id]") {
   const key = `../../app/api/joiner/${endpoint}/route.ts`;
   const load = joinerRoutes[key];
   if (!load) {
@@ -42,6 +44,11 @@ async function loadRoute(endpoint: "overview" | "trips") {
 const call = async (endpoint: "overview" | "trips", query = "") => {
   const route = await loadRoute(endpoint);
   return route.GET(get(`/api/joiner/${endpoint}${query}`));
+};
+
+const callDetail = async (id: string, query = "") => {
+  const route = await loadRoute("trips/[id]");
+  return route.GET(get(`/api/joiner/trips/${id}${query}`), ctx(id));
 };
 
 const TRIP = {
@@ -60,21 +67,31 @@ const requestRows = [
   { tripId: "trip-declined", status: "declined", destinationCity: "Kyoto" },
 ];
 
+const noneRead = () => {
+  expect(queries.getJoinerTripsPage).not.toHaveBeenCalled();
+  expect(queries.getJoinerRequestsPage).not.toHaveBeenCalled();
+  expect(queries.getUpcomingJoinerTrips).not.toHaveBeenCalled();
+  expect(queries.getRecentJoinerRequests).not.toHaveBeenCalled();
+  expect(queries.getSuggestedTrips).not.toHaveBeenCalled();
+};
+
 beforeEach(() => {
   reset();
   state.session = userSession("session-user");
   queries.getJoinerOverview.mockReset().mockResolvedValue({
     trips: 0,
+    upcoming: 0,
     requests: { pending: 0, approved: 0, declined: 0 },
   });
-  queries.getJoinerTrips.mockReset().mockResolvedValue([]);
-  queries.getJoinerRequests.mockReset().mockResolvedValue([]);
   queries.getSuggestedTrips.mockReset().mockResolvedValue([]);
   queries.getJoinerTripsPage.mockReset().mockResolvedValue({ items: [TRIP], page: 1, size: 10, total: 1, pages: 1 });
   queries.getJoinerRequestsPage.mockReset().mockResolvedValue({ items: requestRows, page: 1, size: 10, total: 3, pages: 1 });
+  queries.getUpcomingJoinerTrips.mockReset().mockResolvedValue([TRIP]);
+  queries.getRecentJoinerRequests.mockReset().mockResolvedValue(requestRows);
+  queries.getJoinerTripDetail.mockReset().mockResolvedValue(null);
 });
 
-// ?list=trips|requests: one paged section, { trips|requests, ...PageMeta }. No `list`: the legacy shape above.
+// ?list=trips|requests: one paged section, { trips|requests, ...PageMeta }.
 describe("GET /api/joiner/trips?list=", () => {
   it("list=trips returns { trips, ...PageMeta } and only reads that section", async () => {
     const res = await call("trips", "?list=trips&page=2&size=15");
@@ -82,8 +99,7 @@ describe("GET /api/joiner/trips?list=", () => {
     expect(await res.json()).toEqual({ trips: [TRIP], page: 1, size: 10, total: 1, pages: 1 });
     expect(queries.getJoinerTripsPage).toHaveBeenCalledWith("session-user", { page: 2, size: 15 });
     expect(queries.getJoinerRequestsPage).not.toHaveBeenCalled();
-    expect(queries.getJoinerTrips).not.toHaveBeenCalled();
-    expect(queries.getJoinerRequests).not.toHaveBeenCalled();
+    expect(queries.getUpcomingJoinerTrips).not.toHaveBeenCalled();
   });
 
   it("list=requests returns { requests, ...PageMeta }", async () => {
@@ -99,27 +115,107 @@ describe("GET /api/joiner/trips?list=", () => {
     expect(queries.getJoinerTripsPage).toHaveBeenCalledWith("session-user", { page: 1, size: 10 });
   });
 
+  it("the paged form ignores `when`", async () => {
+    const res = await call("trips", "?list=trips&when=past&page=1&size=10");
+    expect(res.status).toBe(200);
+    expect(queries.getJoinerTripsPage).toHaveBeenCalledWith("session-user", { page: 1, size: 10 });
+    expect(queries.getUpcomingJoinerTrips).not.toHaveBeenCalled();
+  });
+
   it.each(["bogus", "", "TRIPS", "trips,requests"])("list=%j is a 400 and nothing is read", async (list) => {
     const res = await call("trips", `?list=${list}`);
     expect(res.status).toBe(400);
     expect(await res.json()).toMatchObject({ ok: false });
-    expect(queries.getJoinerTrips).not.toHaveBeenCalled();
-    expect(queries.getJoinerTripsPage).not.toHaveBeenCalled();
-    expect(queries.getJoinerRequestsPage).not.toHaveBeenCalled();
+    noneRead();
   });
 
-  it("no list keeps the legacy full shape and ignores page and size", async () => {
+  it("no list is a 400 'Unknown list' and nothing is read, even with page and size", async () => {
     const res = await call("trips", "?page=2&size=15");
-    expect(res.status).toBe(200);
-    expect(await res.json()).toMatchObject({ trips: [], requests: [], suggestedTrips: [] });
-    expect(queries.getJoinerTrips).toHaveBeenCalledWith("session-user");
-    expect(queries.getJoinerTripsPage).not.toHaveBeenCalled();
+    expect(res.status).toBe(400);
+    expect(JSON.stringify(await res.json())).toContain("Unknown list");
+    noneRead();
   });
 
   it("401 without a session, nothing is read", async () => {
     state.session = null;
     expect((await call("trips", "?list=trips")).status).toBe(401);
+    expect((await call("trips")).status).toBe(401);
+    noneRead();
+  });
+});
+
+describe("GET /api/joiner/trips previews (limit)", () => {
+  it("list=trips&when=upcoming&limit=2 returns { trips } with no PageMeta", async () => {
+    const res = await call("trips", "?list=trips&when=upcoming&limit=2");
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ trips: [TRIP] });
+    expect(queries.getUpcomingJoinerTrips).toHaveBeenCalledWith("session-user", 2);
     expect(queries.getJoinerTripsPage).not.toHaveBeenCalled();
+  });
+
+  it("list=requests&limit=3 returns { requests } with no PageMeta", async () => {
+    const res = await call("trips", "?list=requests&limit=3");
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ requests: requestRows });
+    expect(queries.getRecentJoinerRequests).toHaveBeenCalledWith("session-user", 3);
+    expect(queries.getJoinerRequestsPage).not.toHaveBeenCalled();
+  });
+
+  it("list=suggested&limit=3 returns { suggestedTrips }", async () => {
+    queries.getSuggestedTrips.mockResolvedValue([{ id: "s1" }]);
+    const res = await call("trips", "?list=suggested&limit=3");
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ suggestedTrips: [{ id: "s1" }] });
+    expect(queries.getSuggestedTrips).toHaveBeenCalledWith("session-user", 3);
+  });
+
+  it.each([
+    ["list=trips&when=upcoming", "getUpcomingJoinerTrips"],
+    ["list=requests", "getRecentJoinerRequests"],
+    ["list=suggested", "getSuggestedTrips"],
+  ] as const)("%s: limit=999 is capped at 50", async (q, fn) => {
+    const res = await call("trips", `?${q}&limit=999`);
+    expect(res.status).toBe(200);
+    expect(queries[fn]).toHaveBeenCalledWith("session-user", 50);
+  });
+
+  it("list=trips&limit=2 without `when` is a 400 'Unknown filter'", async () => {
+    const res = await call("trips", "?list=trips&limit=2");
+    expect(res.status).toBe(400);
+    expect(JSON.stringify(await res.json())).toContain("Unknown filter");
+    noneRead();
+  });
+
+  it("list=trips&when=past&limit=2 is a 400", async () => {
+    const res = await call("trips", "?list=trips&when=past&limit=2");
+    expect(res.status).toBe(400);
+    noneRead();
+  });
+
+  it("list=suggested without a limit is a 400 'Missing limit'", async () => {
+    const res = await call("trips", "?list=suggested");
+    expect(res.status).toBe(400);
+    expect(JSON.stringify(await res.json())).toContain("Missing limit");
+    noneRead();
+  });
+
+  it("list=suggested with an invalid limit is a 400", async () => {
+    for (const limit of ["0", "-1", "abc"]) {
+      const res = await call("trips", `?list=suggested&limit=${limit}`);
+      expect(res.status).toBe(400);
+    }
+    expect(queries.getSuggestedTrips).not.toHaveBeenCalled();
+  });
+
+  it("previews use the session user, not a supplied userId", async () => {
+    await call("trips", "?list=requests&limit=3&userId=other-user");
+    expect(JSON.stringify(queries.getRecentJoinerRequests.mock.calls)).not.toContain("other-user");
+  });
+
+  it("401 without a session, nothing is read", async () => {
+    state.session = null;
+    expect((await call("trips", "?list=requests&limit=3")).status).toBe(401);
+    noneRead();
   });
 });
 
@@ -134,9 +230,10 @@ describe("GET /api/joiner/overview", () => {
     expect(queries.getJoinerOverview).toHaveBeenCalledWith("session-user");
   });
 
-  it("returns populated counts using the session user, not a supplied userId", async () => {
+  it("returns populated counts including upcoming, using the session user, not a supplied userId", async () => {
     queries.getJoinerOverview.mockResolvedValue({
       trips: 2,
+      upcoming: 1,
       requests: { pending: 1, approved: 3, declined: 2 },
     });
 
@@ -144,7 +241,7 @@ describe("GET /api/joiner/overview", () => {
 
     expect(res.status).toBe(200);
     expect(await res.json()).toMatchObject({
-      overview: { trips: 2, requests: { pending: 1, approved: 3, declined: 2 } },
+      overview: { trips: 2, upcoming: 1, requests: { pending: 1, approved: 3, declined: 2 } },
     });
     expect(queries.getJoinerOverview).toHaveBeenCalledTimes(1);
     expect(queries.getJoinerOverview).toHaveBeenCalledWith("session-user");
@@ -161,51 +258,48 @@ describe("GET /api/joiner/overview", () => {
   });
 });
 
-describe("GET /api/joiner/trips", () => {
-  it("returns empty memberships and requests for a joiner with no activity", async () => {
-    const res = await call("trips");
+describe("GET /api/joiner/trips/[id]", () => {
+  const ID = "3f2b8a52-6c1d-4e0a-9d6b-0a1b2c3d4e5f";
+  const DETAIL = {
+    id: ID,
+    destinationCity: "Lisbon",
+    destinationCountry: "Portugal",
+    departureDate: "2027-03-05",
+    returnDate: null,
+    organizerName: "Ana P.",
+    organizerImage: null,
+    photoUrl: null,
+    tripStatus: null,
+    myStatus: "pending",
+  };
 
-    expect(res.status).toBe(200);
-    expect(await res.json()).toMatchObject({ trips: [], requests: [] });
-    expect(queries.getJoinerTrips).toHaveBeenCalledWith("session-user");
-    expect(queries.getJoinerRequests).toHaveBeenCalledWith("session-user");
-  });
-
-  it("lists approved memberships and requests in every status, scoped to the session user", async () => {
-    queries.getJoinerTrips.mockResolvedValue([TRIP]);
-    queries.getJoinerRequests.mockResolvedValue(requestRows);
-    queries.getSuggestedTrips.mockResolvedValue([]);
-
-    const res = await call("trips", "?userId=other-user");
-
-    expect(res.status).toBe(200);
-    const body = await res.json();
-    expect(body.trips).toEqual([TRIP]);
-    expect(body.requests).toEqual(requestRows);
-    expect(body.requests.map((request: { status: string }) => request.status)).toEqual([
-      "pending",
-      "approved",
-      "declined",
-    ]);
-    expect(queries.getJoinerTrips).toHaveBeenCalledTimes(1);
-    expect(queries.getJoinerTrips).toHaveBeenCalledWith("session-user");
-    expect(queries.getJoinerRequests).toHaveBeenCalledTimes(1);
-    expect(queries.getJoinerRequests).toHaveBeenCalledWith("session-user");
-    expect(JSON.stringify([...queries.getJoinerTrips.mock.calls, ...queries.getJoinerRequests.mock.calls])).not.toContain(
-      "other-user",
-    );
-  });
-
-  it("returns 401 before querying when there is no session", async () => {
+  it("401 without a session, nothing is read", async () => {
     state.session = null;
+    expect((await callDetail(ID)).status).toBe(401);
+    expect(queries.getJoinerTripDetail).not.toHaveBeenCalled();
+  });
 
-    const res = await call("trips");
+  it("404 'Trip not found' for a non-uuid id, nothing is read", async () => {
+    const res = await callDetail("not-a-uuid");
+    expect(res.status).toBe(404);
+    expect(JSON.stringify(await res.json())).toContain("Trip not found");
+    expect(queries.getJoinerTripDetail).not.toHaveBeenCalled();
+  });
 
-    expect(res.status).toBe(401);
-    expect(queries.getJoinerTrips).not.toHaveBeenCalled();
-    expect(queries.getJoinerRequests).not.toHaveBeenCalled();
+  it("404 when the caller has no request or membership (data layer returns null)", async () => {
+    const res = await callDetail(ID);
+    expect(res.status).toBe(404);
+    expect(queries.getJoinerTripDetail).toHaveBeenCalledWith(ID, "session-user");
+  });
+
+  it("200 { trip } called with the session user, ignoring ?userId, no-store", async () => {
+    queries.getJoinerTripDetail.mockResolvedValue(DETAIL);
+    const res = await callDetail(ID, "?userId=other-user");
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ trip: DETAIL });
+    expect(res.headers.get("cache-control")).toContain("no-store");
+    expect(queries.getJoinerTripDetail).toHaveBeenCalledTimes(1);
+    expect(queries.getJoinerTripDetail).toHaveBeenCalledWith(ID, "session-user");
+    expect(JSON.stringify(queries.getJoinerTripDetail.mock.calls)).not.toContain("other-user");
   });
 });
-
-
-
