@@ -5,6 +5,7 @@ import { db } from "@/db/client";
 import { account, user } from "@/db/schema";
 import { auth } from "@/lib/auth";
 import { accountSubject, buildEvent, recordEvent } from "@/lib/audit";
+import type { AccountGender } from "@/lib/validators";
 
 export type NewUserData = {
   email: string;
@@ -15,7 +16,7 @@ export type NewUserData = {
   phone: string;
   address: string;
   birthDate: string;
-  gender: "male" | "female";
+  gender: AccountGender;
   role: "admin" | "user";
   image?: string | null;
 };

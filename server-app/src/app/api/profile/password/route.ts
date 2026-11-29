@@ -5,6 +5,7 @@ import { accountSubject, buildEvent, recordEvent } from "@/lib/audit";
 import { auth } from "@/lib/auth";
 import { checkSameOrigin, jsonError, readJson, requireApiUser, requireJson } from "@/lib/api-auth";
 import { clearPasswordAttempts, consumePasswordAttempt } from "@/lib/password-limit";
+import { errorSummary } from "@/lib/safe-error";
 import { changePasswordSchema } from "@/lib/validators";
 
 /** Lets a signed-in user change their own password. Other sessions are signed out; the current one stays. */
@@ -49,12 +50,7 @@ export async function POST(req: Request) {
       await recordEvent(tx, buildEvent("account.password_changed", actor, accountSubject(guard.user)));
     });
   } catch (error) {
-    // Never log the error itself: a Drizzle error message embeds the query params (the new hash).
-    const cause = error instanceof Error ? (error.cause as { code?: unknown } | undefined) : undefined;
-    console.error("Could not change the password", {
-      error: error instanceof Error ? error.name : "unknown",
-      code: typeof cause?.code === "string" ? cause.code : undefined,
-    });
+    console.error("Could not change the password", errorSummary(error));
     return jsonError("Could not change the password", 500);
   }
   return Response.json({ ok: true });

@@ -1,3 +1,5 @@
+import { ACCOUNT_GENDER_OPTIONS } from "server-app/shared";
+
 // Dates come from Postgres as "YYYY-MM-DD" strings. Format them in UTC so they never shift a day.
 const parse = (iso: string) => new Date(`${iso}T00:00:00Z`);
 
@@ -30,6 +32,10 @@ export function formatMoney(amount: string | number, currency: string) {
     currency,
     maximumFractionDigits: 0,
   }).format(Number(amount));
+}
+
+export function accountGenderLabel(gender: string | null | undefined): string | null {
+  return ACCOUNT_GENDER_OPTIONS.find((o) => o.value === gender)?.label ?? null;
 }
 
 export const GENDER_LABEL: Record<string, string> = {

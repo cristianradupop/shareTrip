@@ -5,6 +5,8 @@ import { useState } from "react";
 import { ProfileForm } from "@/components/profile/profile-form";
 import { Button } from "@/components/ui/button";
 import { UserAvatar } from "@/components/user-menu";
+import { accountGenderLabel } from "@/lib/format";
+import type { AccountGender } from "server-app/shared";
 
 type ProfileCardProps = {
   user: {
@@ -16,12 +18,10 @@ type ProfileCardProps = {
     phone: string;
     address: string;
     birthDate: string;
-    gender: "male" | "female" | null;
+    gender: AccountGender | null;
     image: string | null;
   };
 };
-
-const GENDER_LABELS = { male: "Male", female: "Female" };
 
 export function ProfileCard({ user }: ProfileCardProps) {
   const [editing, setEditing] = useState(false);
@@ -32,7 +32,7 @@ export function ProfileCard({ user }: ProfileCardProps) {
     ["Phone", user.phone || "Not added"],
     ["Address", user.address || "Not added"],
     ["Birth date", user.birthDate || "Not added"],
-    ["Gender", user.gender ? GENDER_LABELS[user.gender] : "Not set"],
+    ["Gender", accountGenderLabel(user.gender) ?? "Not set"],
   ];
 
   return (

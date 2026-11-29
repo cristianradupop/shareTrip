@@ -109,6 +109,27 @@ describe("POST /api/signup gender", () => {
   });
 });
 
+describe("POST /api/signup unspecified gender and phone format", () => {
+  const jpg = () => new File([bytes(64, [0xff, 0xd8, 0xff])], "p.jpg", { type: "image/jpeg" });
+
+  it("accepts gender=unspecified with 200", async () => {
+    const f = form(jpg());
+    f.set("gender", "unspecified");
+    upload.mockResolvedValueOnce({ ok: true, url: "https://abc.supabase.co/storage/v1/object/public/profile-photos/new.jpg" });
+    expect((await post(f)).status).toBe(200);
+    expect(signUpEmail).toHaveBeenCalledTimes(1);
+  });
+
+  it("rejects a loosely formatted phone with 400 and the format message", async () => {
+    const f = form(jpg());
+    f.set("phone", "0721 000 111");
+    const res = await post(f);
+    expect(res.status).toBe(400);
+    expect(JSON.stringify(await res.json())).toContain("Enter the country prefix followed by the number");
+    expect(signUpEmail).not.toHaveBeenCalled();
+  });
+});
+
 describe("POST /api/signup photo rules", () => {
   it("rejects a missing photo", async () => {
     const res = await post(form());

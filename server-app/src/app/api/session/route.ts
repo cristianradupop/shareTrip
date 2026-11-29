@@ -1,4 +1,5 @@
 import { getApiSession } from "@/lib/api-auth";
+import { isAccountGender } from "@/lib/validators";
 import type { SessionUser } from "@/shared/types";
 
 const NO_STORE = { "Cache-Control": "private, no-store" };
@@ -16,7 +17,7 @@ export async function GET(req: Request) {
     phone: u.phone ?? "",
     address: u.address ?? "",
     birthDate: u.birthDate ?? "",
-    gender: u.gender === "male" || u.gender === "female" ? u.gender : null,
+    gender: isAccountGender(u.gender) ? u.gender : null,
     image: u.image ?? null,
     role: u.role === "admin" ? "admin" : "user",
   };

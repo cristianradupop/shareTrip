@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { adminUserSchema, signUpSchema, type AdminUserRow } from "server-app/shared";
+import { ACCOUNT_GENDER_OPTIONS, adminUserSchema, signUpSchema, type AdminUserRow } from "server-app/shared";
 import { clientFetch } from "@/lib/client-api";
 
 const createSchema = adminUserSchema.extend({ password: signUpSchema.shape.password });
@@ -24,11 +24,6 @@ type FormValues = z.infer<typeof createSchema>;
 const ROLES = [
   { value: "user", label: "User" },
   { value: "admin", label: "Administrator" },
-];
-
-const GENDERS = [
-  { value: "male", label: "Male" },
-  { value: "female", label: "Female" },
 ];
 
 // Gender has no default: an account must pick one (older accounts may have none yet).
@@ -116,7 +111,7 @@ function UserForm({ user, onClose }: { user?: AdminUserRow; onClose: () => void 
       hint={hint}
       className={wide ? "sm:col-span-2" : undefined}
     >
-      <Input id={`u-${name}`} type={type} aria-invalid={Boolean(errors[name])} {...register(name)} />
+      <Input id={`u-${name}`} type={type} placeholder={name === "phone" ? "+40712345678" : undefined} aria-invalid={Boolean(errors[name])} {...register(name)} />
     </FormField>
   );
 
@@ -144,12 +139,12 @@ function UserForm({ user, onClose }: { user?: AdminUserRow; onClose: () => void 
                 control={control}
                 name="gender"
                 render={({ field: f }) => (
-                  <Select items={GENDERS} value={f.value ?? null} onValueChange={(v) => f.onChange(v ?? undefined)}>
+                  <Select items={ACCOUNT_GENDER_OPTIONS} value={f.value ?? null} onValueChange={(v) => f.onChange(v ?? undefined)}>
                     <SelectTrigger id="u-gender" className="w-full" aria-invalid={Boolean(errors.gender)}>
                       <SelectValue placeholder="Choose a gender" />
                     </SelectTrigger>
                     <SelectContent>
-                      {GENDERS.map((g) => (
+                      {ACCOUNT_GENDER_OPTIONS.map((g) => (
                         <SelectItem key={g.value} value={g.value}>
                           {g.label}
                         </SelectItem>

@@ -181,6 +181,44 @@ describe("PATCH /api/profile", () => {
     expect(storage.remove).toHaveBeenCalledWith("https://abc.supabase.co/storage/v1/object/public/profile-photos/new.jpg");
   });
 
+  it("logs only the error name and code when the update fails, never the message or params", async () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const failure = new Error("Failed query: update user ... params: +40721000111, Sample City", { cause: { code: "23505" } });
+    vi.spyOn(db, "transaction").mockRejectedValue(failure);
+    const res = await patch(sendForm("PATCH", "/api/profile", { phone: "+40721000111" }));
+    expect(res.status).toBe(500);
+    expect(spy).toHaveBeenCalled();
+    for (const call of spy.mock.calls) {
+      expect(call.some((arg) => arg instanceof Error)).toBe(false);
+      const text = JSON.stringify(call);
+      expect(text).not.toContain("params");
+      expect(text).not.toContain("+40721000111");
+    }
+    expect(spy.mock.calls.some((c) => JSON.stringify(c).includes("23505"))).toBe(true);
+  });
+
+  it("logs only a summary when the new upload throws", async () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    storage.upload.mockRejectedValue(new Error("upload failed params: +40721000111"));
+    await patch(sendForm("PATCH", "/api/profile", {}, jpgFile()));
+    expect(spy).toHaveBeenCalled();
+    for (const call of spy.mock.calls) {
+      expect(call.some((arg) => arg instanceof Error)).toBe(false);
+      expect(JSON.stringify(call)).not.toContain("+40721000111");
+    }
+  });
+
+  it("logs only a summary when the old-photo cleanup fails", async () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    storage.remove.mockRejectedValue(new Error("cleanup failed params: +40721000111"));
+    await patch(sendForm("PATCH", "/api/profile", {}, jpgFile()));
+    expect(spy).toHaveBeenCalled();
+    for (const call of spy.mock.calls) {
+      expect(call.some((arg) => arg instanceof Error)).toBe(false);
+      expect(JSON.stringify(call)).not.toContain("+40721000111");
+    }
+  });
+
   it("keeps a successful update successful if old-photo cleanup fails", async () => {
     storage.remove.mockRejectedValue(new Error("storage unavailable"));
     const res = await patch(sendForm("PATCH", "/api/profile", {}, jpgFile()));
