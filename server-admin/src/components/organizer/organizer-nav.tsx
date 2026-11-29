@@ -40,7 +40,7 @@ function NavList({
           "mb-4 flex items-center gap-2 rounded-full px-4 py-3 font-semibold transition-colors",
           pathname === "/organizer"
             ? "bg-primary text-primary-foreground"
-            : "bg-white/8 text-sidebar-foreground hover:bg-white/12",
+            : "bg-sidebar-foreground/6 text-sidebar-foreground hover:bg-sidebar-foreground/10",
         )}
       >
         <Briefcase className="size-5" /> Organizer
@@ -53,15 +53,18 @@ function NavList({
             href={href}
             onClick={onNavigate}
             className={cn(
-              "flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-medium text-sidebar-foreground/65 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground",
-              active && "bg-sidebar-accent text-sidebar-foreground",
+              "flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-medium text-sidebar-foreground/65 transition-colors hover:bg-primary/10 hover:text-sidebar-foreground",
+              active && "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground",
             )}
           >
             <Icon className="size-5" /> {label}
             {href === "/organizer/trips" && pendingRequests > 0 && (
               <span
                 aria-label={`${pendingRequests} pending requests`}
-                className="ml-auto rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground"
+                className={cn(
+                  "ml-auto rounded-full px-2 py-0.5 text-xs font-semibold",
+                  active ? "bg-primary-foreground text-primary" : "bg-primary text-primary-foreground",
+                )}
               >
                 {pendingRequests}
               </span>
@@ -69,7 +72,10 @@ function NavList({
             {href === "/organizer/messages" && messagesBadge && (
               <span
                 aria-label={`${unreadMessages} unread messages`}
-                className="ml-auto rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground"
+                className={cn(
+                  "ml-auto rounded-full px-2 py-0.5 text-xs font-semibold",
+                  active ? "bg-primary-foreground text-primary" : "bg-primary text-primary-foreground",
+                )}
               >
                 {messagesBadge}
               </span>
@@ -80,7 +86,7 @@ function NavList({
       <div aria-hidden className="mx-4 my-2 h-px bg-sidebar-border" />
       <button
         onClick={logout}
-        className="flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-medium text-sidebar-foreground/65 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
+        className="flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-medium text-sidebar-foreground/65 transition-colors hover:bg-primary/10 hover:text-sidebar-foreground"
       >
         <LogOut className="size-5" /> Logout
       </button>
@@ -103,16 +109,16 @@ export function OrganizerShell({
   return (
     <div className="mx-auto w-full max-w-[1920px] md:flex md:gap-4 md:p-4">
       {/* desktop sidebar */}
-      <aside className="sticky top-4 hidden h-[calc(100vh-2rem)] w-64 shrink-0 flex-col gap-8 rounded-[2rem] bg-sidebar p-5 text-sidebar-foreground md:flex">
+      <aside className="sticky top-4 hidden h-[calc(100vh-2rem)] w-64 shrink-0 flex-col gap-8 rounded-[2rem] bg-sidebar p-5 text-sidebar-foreground ring-1 ring-sidebar-border md:flex">
         <Logo className="px-2 pt-1 [&_span_span]:text-primary" href="/" />
         <NavList pendingRequests={pendingRequests} unreadMessages={unreadMessages} />
       </aside>
 
       {/* mobile top bar */}
-      <div className="sticky top-0 z-30 m-3 rounded-[1.5rem] bg-sidebar text-sidebar-foreground md:hidden">
+      <div className="sticky top-0 z-30 m-3 rounded-[1.5rem] bg-sidebar text-sidebar-foreground ring-1 ring-sidebar-border md:hidden">
         <div className="flex items-center justify-between px-4 py-3">
           <Logo href="/" />
-          <Button variant="ghost" size="icon" aria-label="Menu" className="rounded-full hover:bg-white/10 hover:text-white" onClick={() => setOpen((o) => !o)}>
+          <Button variant="ghost" size="icon" aria-label="Menu" className="rounded-full hover:bg-primary/10 hover:text-sidebar-foreground" onClick={() => setOpen((o) => !o)}>
             {open ? <X /> : <Menu />}
           </Button>
         </div>

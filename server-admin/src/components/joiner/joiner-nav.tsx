@@ -38,7 +38,7 @@ function NavItems({ onNavigate, messages = 0 }: { onNavigate?: () => void; messa
             aria-current={active ? "page" : undefined}
             className={cn(
               "flex items-center gap-3 rounded-full px-4 py-3 text-sm font-medium transition-colors",
-              active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-primary/8 hover:text-foreground",
+              active ? "bg-primary text-primary-foreground" : "text-sidebar-foreground/65 hover:bg-primary/10 hover:text-sidebar-foreground",
             )}
           >
             <Icon className="size-5" /> {label}
@@ -56,18 +56,18 @@ function NavItems({ onNavigate, messages = 0 }: { onNavigate?: () => void; messa
           </Link>
         );
       })}
-      <div aria-hidden className="mx-4 my-2 h-px bg-border" />
+      <div aria-hidden className="mx-4 my-2 h-px bg-sidebar-border" />
       <Link
         href="/#trips"
         onClick={onNavigate}
-        className="flex items-center gap-3 rounded-full px-4 py-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-primary/8 hover:text-foreground"
+        className="flex items-center gap-3 rounded-full px-4 py-3 text-sm font-medium text-sidebar-foreground/65 transition-colors hover:bg-primary/10 hover:text-sidebar-foreground"
       >
         <ArrowUpRight className="size-5" /> Discover trips
       </Link>
       <button
         type="button"
         onClick={() => void logout()}
-        className="flex items-center gap-3 rounded-full px-4 py-3 text-left text-sm font-medium text-muted-foreground transition-colors hover:bg-primary/8 hover:text-foreground"
+        className="flex items-center gap-3 rounded-full px-4 py-3 text-left text-sm font-medium text-sidebar-foreground/65 transition-colors hover:bg-primary/10 hover:text-sidebar-foreground"
       >
         <LogOut className="size-5" /> Logout
       </button>
@@ -92,7 +92,7 @@ export function JoinerShell({
 
   return (
     <div className="mx-auto w-full max-w-[1920px] md:flex md:gap-4 md:p-4">
-      <aside className="sticky top-4 hidden h-[calc(100vh-2rem)] w-72 shrink-0 flex-col gap-7 rounded-[2rem] bg-white ring-1 ring-border p-5 text-foreground md:flex">
+      <aside className="sticky top-4 hidden h-[calc(100vh-2rem)] w-72 shrink-0 flex-col gap-7 rounded-[2rem] bg-sidebar p-5 text-sidebar-foreground ring-1 ring-sidebar-border md:flex">
         <Logo className="px-2 pt-1 [&_span_span]:text-primary" href="/" />
         <Link href="/joiner/profile" aria-label="Open My Profile" className="flex items-center gap-3 rounded-[1.25rem] bg-primary/8 p-3">
           <UserAvatar name={user.name} image={user.image} className="size-11 ring-2 ring-white/10" />
@@ -105,7 +105,7 @@ export function JoinerShell({
         <ProfileStrengthCard percent={profile.percent} complete={profile.complete} />
       </aside>
 
-      <div className="sticky top-0 z-30 m-3 rounded-[1.5rem] bg-white ring-1 ring-border text-foreground md:hidden">
+      <div className="sticky top-0 z-30 m-3 rounded-[1.5rem] bg-sidebar text-sidebar-foreground ring-1 ring-sidebar-border md:hidden">
         <div className="flex items-center justify-between gap-3 px-4 py-3">
           <Logo href="/" />
           <div className="flex items-center gap-2">
@@ -118,7 +118,7 @@ export function JoinerShell({
               aria-label={open ? "Close navigation menu" : "Open navigation menu"}
               aria-expanded={open}
               aria-controls="joiner-mobile-navigation"
-              className="rounded-full hover:bg-white/10 hover:text-white"
+              className="rounded-full hover:bg-primary/10 hover:text-sidebar-foreground"
               onClick={() => setOpen((value) => !value)}
             >
               {open ? <X /> : <Menu />}
