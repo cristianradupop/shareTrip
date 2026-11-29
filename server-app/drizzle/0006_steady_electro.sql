@@ -1,0 +1,1 @@
+CREATE INDEX "trips_feed_idx" ON "trips" USING btree ("created_at" DESC NULLS FIRST,"id" DESC NULLS FIRST) WHERE "trips"."status" in ('active','full');

@@ -33,12 +33,21 @@ async function main() {
   const today = new Date().toISOString().slice(0, 10);
   const viewer = feedViewer({ id: me.id, gender: me.gender });
 
+  const [ownTrip] = await explainer`select id from trips where organizer_id = ${me.id} limit 1`;
+  if (!ownTrip) console.log("load0 owns no trip: skipping getOrganizerTripForEdit");
+
   const firstPage = await trips.getFeed({});
+  const secondPage = await trips.getFeed({ cursor: parseFeedCursor(firstPage.nextCursor) ?? undefined });
+  const since = new Date([...firstPage.trips, ...secondPage.trips][29]?.createdAt ?? Date.now() - 86_400_000);
   const cases: [string, () => Promise<unknown>][] = [
     ["getFeed (anonymous, page 1)", () => trips.getFeed({})],
     ["getFeed (anonymous, page 2 via cursor)", () => trips.getFeed({ cursor: parseFeedCursor(firstPage.nextCursor) ?? undefined })],
     ["getFeed (city filter)", () => trips.getFeed({ city: "Paris" })],
     ["getFeed (signed in: viewer columns)", () => trips.getFeed({ excludeOrganizerId: me.id, viewer })],
+    ["getTripsSince (new-trips poll)", () => trips.getTripsSince(since, undefined)],
+    ...(ownTrip
+      ? [["getOrganizerTripForEdit (own trip)", () => trips.getOrganizerTripForEdit(ownTrip.id, me.id)] as [string, () => Promise<unknown>]]
+      : []),
     ["getActiveCities", () => trips.getActiveCities({})],
     ["getJoinerTrips (/joiner/trips)", () => trips.getJoinerTrips(me.id)],
     ["getJoinerOverview (/joiner)", () => trips.getJoinerOverview(me.id)],

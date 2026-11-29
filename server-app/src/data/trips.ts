@@ -10,33 +10,22 @@ import type { FeedTrip, JoinerOverview, JoinerTrip, OrganizerStats, OrganizerTri
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
 
-// Number of members (joiners) per trip. The organizer is not counted here.
-const joinedCounts = db
-  .select({ tripId: tripMembers.tripId, n: count().as("n") })
-  .from(tripMembers)
-  .groupBy(tripMembers.tripId)
-  .as("joined_counts");
-const joinedExpr = sql<number>`coalesce(${joinedCounts.n}, 0)`.mapWith(Number);
+// Number of members (joiners) of one trip, as a correlated subquery so only that trip's rows are read. The organizer is not counted here.
+// Nested in an outer sql`` on purpose: drizzle strips table names from top-level columns of single-table selects, which would break the correlation.
+const joinedExpr = sql<number>`${sql`(select count(*) from ${tripMembers} where ${tripMembers.tripId} = ${trips.id})`}`.mapWith(Number);
 
 // Pending join requests per trip, for the organizer's badge and requests dialog.
-const pendingCounts = db
-  .select({ tripId: tripRequests.tripId, n: count().as("pending_n") })
-  .from(tripRequests)
-  .where(eq(tripRequests.status, "pending"))
-  .groupBy(tripRequests.tripId)
-  .as("pending_counts");
 // Only requests that can still be decided count: the trip is not cancelled and has not departed. Built per call because of the date.
+// Wrapped in an outer sql`` here (like joinedExpr) so it stays correlated even as a direct select field of a single-table query.
 const pendingOpen = () =>
-  sql`case when ${trips.status} <> 'cancelled' and ${trips.departureDate} >= ${todayIso()} then coalesce(${pendingCounts.n}, 0) else 0 end`;
+  sql<number>`${sql`case when ${trips.status} <> 'cancelled' and ${trips.departureDate} >= ${todayIso()} then (select count(*) from ${tripRequests} where ${tripRequests.tripId} = ${trips.id} and ${tripRequests.status} = 'pending') else 0 end`}`;
 
 // ---------------- Organizer dashboard ----------------
 
 export async function getOrganizerTrips(organizerId: string, limit?: number): Promise<OrganizerTrip[]> {
   const query = db
-    .select({ ...getTableColumns(trips), joined: joinedExpr, pending: sql<number>`${pendingOpen()}`.mapWith(Number) })
+    .select({ ...getTableColumns(trips), joined: joinedExpr, pending: pendingOpen().mapWith(Number) })
     .from(trips)
-    .leftJoin(joinedCounts, eq(joinedCounts.tripId, trips.id))
-    .leftJoin(pendingCounts, eq(pendingCounts.tripId, trips.id))
     .where(eq(trips.organizerId, organizerId))
     .orderBy(desc(trips.createdAt));
   const rows = await (limit ? query.limit(limit) : query);
@@ -48,7 +37,6 @@ export async function getOrganizerTripForEdit(id: string, organizerId: string) {
   const [row] = await db
     .select({ id: trips.id, status: trips.status, departureDate: trips.departureDate, joined: joinedExpr })
     .from(trips)
-    .leftJoin(joinedCounts, eq(joinedCounts.tripId, trips.id))
     .where(and(eq(trips.id, id), eq(trips.organizerId, organizerId)))
     .limit(1);
   return row ?? null;
@@ -102,13 +90,11 @@ export async function getOrganizerStats(organizerId: string): Promise<OrganizerS
   const [row] = await db
     .select({
       trips: count(trips.id),
-      participants: sql<number>`coalesce(sum(${joinedCounts.n}), 0)`.mapWith(Number),
+      participants: sql<number>`coalesce(sum(${joinedExpr}), 0)`.mapWith(Number),
       upcoming: sql<number>`count(*) filter (where ${trips.departureDate} >= ${todayIso()} and ${trips.status} <> 'cancelled')`.mapWith(Number),
       pendingRequests: sql<number>`coalesce(sum(${pendingOpen()}), 0)`.mapWith(Number),
     })
     .from(trips)
-    .leftJoin(joinedCounts, eq(joinedCounts.tripId, trips.id))
-    .leftJoin(pendingCounts, eq(pendingCounts.tripId, trips.id))
     .where(eq(trips.organizerId, organizerId));
   return row ?? { trips: 0, participants: 0, upcoming: 0, pendingRequests: 0 };
 }
@@ -268,7 +254,6 @@ export async function getFeed(opts: FeedScope & { city?: string; cursor?: { ts: 
     .select({ ...feedColumns, ...viewerColumns(opts.viewer) })
     .from(trips)
     .innerJoin(user, eq(user.id, trips.organizerId))
-    .leftJoin(joinedCounts, eq(joinedCounts.tripId, trips.id))
     .where(and(...conditions))
     .orderBy(desc(trips.createdAt), desc(trips.id))
     .limit(FEED_PAGE_SIZE + 1);
@@ -290,7 +275,6 @@ export async function getTripsSince(since: Date, city?: string, scope: FeedScope
     .select({ ...feedColumns, ...viewerColumns(scope.viewer) })
     .from(trips)
     .innerJoin(user, eq(user.id, trips.organizerId))
-    .leftJoin(joinedCounts, eq(joinedCounts.tripId, trips.id))
     .where(and(...conditions))
     .orderBy(desc(trips.createdAt), desc(trips.id))
     .limit(50);
@@ -315,7 +299,6 @@ export async function getSuggestedTrips(joinerId: string, limit: number = 3): Pr
     .select({ ...feedColumns, ...viewerColumns() })
     .from(trips)
     .innerJoin(user, eq(user.id, trips.organizerId))
-    .leftJoin(joinedCounts, eq(joinedCounts.tripId, trips.id))
     .where(
       and(
         inArray(trips.status, ["active", "full"]),

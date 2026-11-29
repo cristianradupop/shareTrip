@@ -112,3 +112,48 @@ După fiecare optimizare: aceeași rulare (`PROFILE=base`, aceleași date), iar 
 ## Fișiere brute
 
 `load/results/` (ignorat de git, pe mașina care a rulat testul): `pages-idle-*.json`, `pages-during-base-*.json`, `base-*.json`, `spike-*.json`, `db-sample-base.txt`, `base-console.txt`, `spike-console.txt`.
+
+## 8. După optimizarea 1: numărători limitate la rândurile afișate (2026-11-29)
+
+Schimbarea: `specs/feed-scoped-counts/`. Numărătorile de membri și de cereri se fac doar pentru excursiile returnate, prin subinterogări corelate, în cele 6 funcții din `server-app/src/data/trips.ts`. S-a adăugat indexul parțial `trips_feed_idx` (migrația 0006). Răspunsurile API sunt identice: 74 + 12 comparații vechi/nou pe datele reale, iar singura diferență vine dintr-o egalitate de `created_at` care exista deja (vezi mai jos). Baza `tripshare_load` a fost regenerată identic înainte de rulare.
+
+### SQL (un apel, baza liberă, `load-explain.ts`)
+
+| Funcție | Înainte | După | Plan după |
+|---|---|---|---|
+| `getFeed`, pagina 1 | 166,7 ms | **1,3 ms** | `trips_feed_idx`, se oprește după 21 de rânduri |
+| `getFeed`, pagina 2 (cursor) | 186,1 ms | **0,7 ms** | `trips_feed_idx` |
+| `getFeed`, oraș | 39,8 ms | **1,2 ms** | `trips_feed_idx` (indexul separat pentru orașe nu mai e necesar) |
+| `getFeed`, autentificat | 173,7 ms | **2,0 ms** | `trips_feed_idx` |
+| `getTripsSince` | 40,8 ms | **0,6 ms** | — |
+| `getSuggestedTrips` | 47,0 ms | **0,8 ms** | fără scan complet pe `trip_members` |
+| `getOrganizerTrips` | 46,6 ms | **2,2 ms** | fără scan complet |
+| `getOrganizerStats` | 46,8 ms | **1,1 ms** | fără scan complet |
+| `getOrganizerTripForEdit` | 0,2 ms | 0,1 ms | `trips_pkey` |
+
+În niciuna dintre aceste interogări nu mai apare un Seq Scan pe `trip_members` sau pe `trip_requests`.
+
+### Sub 300 de utilizatori (k6, profilul de bază, 21 de minute, aceleași date)
+
+| | Înainte | După |
+|---|---|---|
+| Cereri totale | 19.021 | **26.259 (+38%)** |
+| Cereri eșuate | 6,35% | **3,10%** |
+| Conexiuni DB active (medie / maxim, din 3) | 3 / 3 (pool mereu plin) | **1,0 / 3** |
+| `GET /api/feed` p50 / p95 | 6,3 s / 8,1 s | **2,1 s / 8,8 s** |
+| `GET /api/feed?cursor` p50 | 6,5 s | **2,5 s** |
+| `GET /api/organizer/trips` p50 | 17,5 s | **2,5 s** |
+| `GET /api/organizer/trips/[id]/requests` p50 | 23,0 s | **3,0 s** |
+| `GET /api/joiner/trips` p50 | 17,7 s | **2,0 s** |
+| Polling chat `messages?after` p50 | 30,0 s (timeout) | **3,5 s** |
+| `POST /api/trips` (poză) p50 | 19,2 s | **7,7 s** |
+| Pagini SSR p50 (`/`, `/joiner`, `/organizer`) | 6,9 / 32,0 / 48,2 s | 15,1 / 19,5 / 24,9 s |
+| Pagini SSR p95 | 15–55 s | 27–60 s (multe ating limita de 60 s) |
+
+**Interpretare:**
+- **Baza de date nu mai e gâtul de sticlă.** Interogarea care ocupa pool-ul a dispărut din eșantioane, iar cel mai des văzute acum sunt `countUnread` (21×, maxim 129 ms) și lista de orașe (15×, maxim 62 ms), adică optimizările 3 și 5.
+- **API-urile răspund de 3–9 ori mai repede la mediană,** iar throughput-ul crește cu 38%.
+- **Paginile randate pe server nu s-au îmbunătățit.** La p95 unele au crescut, pentru că acum aceleași procese Node servesc cu 38% mai multe cereri API, iar k6, browserul, Postgres și cele două servere împart același procesor. Coada s-a mutat din baza de date în CPU-ul proceselor Node (randarea React a paginilor mari, de exemplu `/joiner/trips` cu ~640 de carduri). Pe Vercel, procesele se înmulțesc pe instanțe separate, deci efectul local e exagerat. Pasul următor util e paginarea (optimizarea 2), care reduce direct munca de randare.
+- **Determinism:** `getOrganizerTrips` sortează doar după `created_at`. Excursiile create în aceeași tranzacție ies în ordine arbitrară, la fel înainte și după. Propunere separată: a doua cheie de sortare, `id`.
+
+Fișiere brute (ne-commitate): `load/results/explain-before.txt`, `explain-after.txt`, `base-after-console.txt`, `db-sample-after.txt`, `pages-idle-after-*.json`, `pages-during-base-after-console.txt` (măsurarea în browser sub încărcare a trecut de limita de 120 s la `/organizer`).

@@ -1,0 +1,70 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const captured = vi.hoisted(() => ({ queries: [] as string[] }));
+
+vi.mock("server-only", () => ({}));
+// Real drizzle query builder, no connection: logQuery runs before client.unsafe, which then fails and is swallowed.
+vi.mock("@/db/client", async () => {
+  const { drizzle } = await import("drizzle-orm/postgres-js");
+  const db = drizzle.mock({ logger: { logQuery: (q: string) => void captured.queries.push(q) } });
+  return { db };
+});
+
+import {
+  getFeed,
+  getOrganizerStats,
+  getOrganizerTripForEdit,
+  getOrganizerTrips,
+  getSuggestedTrips,
+  getTripsSince,
+} from "./trips";
+
+const JOINED = `(select count(*) from "trip_members" where "trip_members"."trip_id" = "trips"."id")`;
+const PENDING = `(select count(*) from "trip_requests" where "trip_requests"."trip_id" = "trips"."id" and "trip_requests"."status" = 'pending')`;
+
+async function sqlOf(run: () => Promise<unknown>): Promise<string> {
+  captured.queries.length = 0;
+  await run().catch(() => undefined);
+  expect(captured.queries).toHaveLength(1);
+  return captured.queries[0].replace(/\s+/g, " ");
+}
+
+const viewer = { id: "u1", gender: null };
+const cursor = { ts: "2026-11-19T10:00:00.000000", id: "00000000-0000-0000-0000-000000000001" };
+
+const cases: [string, () => Promise<unknown>, boolean][] = [
+  ["getFeed anon", () => getFeed({}), false],
+  ["getFeed viewer", () => getFeed({ viewer }), false],
+  ["getFeed cursor", () => getFeed({ cursor }), false],
+  ["getFeed city", () => getFeed({ city: "Lisbon" }), false],
+  ["getTripsSince", () => getTripsSince(new Date("2026-11-19T10:00:00Z")), false],
+  ["getSuggestedTrips", () => getSuggestedTrips("u1"), false],
+  ["getOrganizerTrips", () => getOrganizerTrips("o1"), true],
+  ["getOrganizerTripForEdit", () => getOrganizerTripForEdit("t1", "o1"), false],
+  ["getOrganizerStats", () => getOrganizerStats("o1"), true],
+];
+
+describe("scoped member/request counts in SQL", () => {
+  beforeEach(() => {
+    captured.queries.length = 0;
+  });
+
+  it.each(cases)("%s has no whole-table count subquery", async (_n, run) => {
+    const q = await sqlOf(run);
+    expect(q).not.toContain("joined_counts");
+    expect(q).not.toContain("pending_counts");
+    expect(q.toLowerCase()).not.toContain("group by");
+  });
+
+  it.each(cases)("%s counts members with a per-trip subquery", async (_n, run) => {
+    expect(await sqlOf(run)).toContain(JOINED);
+  });
+
+  it.each(cases.filter((c) => c[2]))("%s counts pending requests with a per-trip subquery", async (_n, run) => {
+    expect(await sqlOf(run)).toContain(PENDING);
+  });
+
+  it("getOrganizerStats filters by organizer_id with a bound parameter", async () => {
+    expect(await sqlOf(() => getOrganizerStats("o1"))).toContain(`"trips"."organizer_id" = $`);
+  });
+});
