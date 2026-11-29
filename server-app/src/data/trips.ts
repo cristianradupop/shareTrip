@@ -1,12 +1,20 @@
 ﻿import "server-only";
-import { and, asc, count, desc, eq, getTableColumns, gt, gte, inArray, ne, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, getTableColumns, gt, gte, inArray, lt, ne, or, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { tripMembers, tripRequests, trips, user } from "@/db/schema";
 import { buildEvent, changedFields, recordEvent, tripSubject, type Actor } from "@/lib/audit";
 import { encodeFeedCursor } from "@/lib/feed-params";
 import { isTripFull, viewerJoinState, type AccountGender, type RequestStatus } from "@/lib/join-rules";
 import type { TripInput } from "@/lib/validators";
-import type { FeedTrip, JoinerOverview, JoinerTrip, OrganizerStats, OrganizerTrip } from "@/shared/types";
+import type { JoinerTripsWhen } from "@/shared/paging";
+import type {
+  FeedTrip,
+  JoinerOverview,
+  JoinerTrip,
+  JoinerTripDetail,
+  OrganizerStats,
+  OrganizerTrip,
+} from "@/shared/types";
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
 
@@ -22,14 +30,27 @@ const pendingOpen = () =>
 
 // ---------------- Organizer dashboard ----------------
 
-export async function getOrganizerTrips(organizerId: string, limit?: number): Promise<OrganizerTrip[]> {
-  const query = db
-    .select({ ...getTableColumns(trips), joined: joinedExpr, pending: pendingOpen().mapWith(Number) })
-    .from(trips)
-    .where(eq(trips.organizerId, organizerId))
-    .orderBy(desc(trips.createdAt));
-  const rows = await (limit ? query.limit(limit) : query);
-  return rows.map((r) => ({ ...r, createdAt: r.createdAt.toISOString() }));
+type PageArgs = { page: number; limit: number };
+
+/** One page of the organizer's trips, newest first, plus the exact total (a separate count so a page past the end still knows it). */
+export async function getOrganizerTrips(
+  organizerId: string,
+  paging: PageArgs,
+): Promise<{ trips: OrganizerTrip[]; total: number }> {
+  const [rows, [totalRow]] = await Promise.all([
+    db
+      .select({ ...getTableColumns(trips), joined: joinedExpr, pending: pendingOpen().mapWith(Number) })
+      .from(trips)
+      .where(eq(trips.organizerId, organizerId))
+      .orderBy(desc(trips.createdAt), desc(trips.id))
+      .limit(paging.limit)
+      .offset((paging.page - 1) * paging.limit),
+    db.select({ total: count() }).from(trips).where(eq(trips.organizerId, organizerId)),
+  ]);
+  return {
+    trips: rows.map((r) => ({ ...r, createdAt: r.createdAt.toISOString() })),
+    total: totalRow?.total ?? 0,
+  };
 }
 
 /** The trip as needed for an edit check, only if it belongs to `organizerId`. */
@@ -101,9 +122,22 @@ export async function getOrganizerStats(organizerId: string): Promise<OrganizerS
 
 // ---------------- Joiner dashboard ----------------
 
+/** The joiner's memberships: all of them and the upcoming ones (not cancelled, not yet departed). Past is the complement. */
+export async function getJoinerTripCounts(joinerId: string): Promise<{ all: number; upcoming: number }> {
+  const [row] = await db
+    .select({
+      all: count(),
+      upcoming: sql<number>`count(*) filter (where ${trips.departureDate} >= ${todayIso()} and ${trips.status} <> 'cancelled')`.mapWith(Number),
+    })
+    .from(tripMembers)
+    .innerJoin(trips, eq(trips.id, tripMembers.tripId))
+    .where(eq(tripMembers.userId, joinerId));
+  return { all: row?.all ?? 0, upcoming: row?.upcoming ?? 0 };
+}
+
 export async function getJoinerOverview(joinerId: string): Promise<JoinerOverview> {
-  const [[tripCounts], [requestCounts]] = await Promise.all([
-    db.select({ trips: count() }).from(tripMembers).where(eq(tripMembers.userId, joinerId)),
+  const [tripCounts, [requestCounts]] = await Promise.all([
+    getJoinerTripCounts(joinerId),
     db
       .select({
         pending: sql<number>`count(*) filter (where ${tripRequests.status} = 'pending')`.mapWith(Number),
@@ -114,7 +148,8 @@ export async function getJoinerOverview(joinerId: string): Promise<JoinerOvervie
       .where(eq(tripRequests.userId, joinerId)),
   ]);
   return {
-    trips: tripCounts?.trips ?? 0,
+    trips: tripCounts.all,
+    upcoming: tripCounts.upcoming,
     requests: {
       pending: requestCounts?.pending ?? 0,
       approved: requestCounts?.approved ?? 0,
@@ -123,8 +158,76 @@ export async function getJoinerOverview(joinerId: string): Promise<JoinerOvervie
   };
 }
 
-export async function getJoinerTrips(joinerId: string): Promise<JoinerTrip[]> {
-  return db
+/** One page of the joiner's trips: upcoming soonest first, past latest first. `counts` covers both views. */
+export async function getJoinerTrips(
+  joinerId: string,
+  { when, ...paging }: PageArgs & { when: JoinerTripsWhen },
+): Promise<{ trips: JoinerTrip[]; counts: { upcoming: number; past: number } }> {
+  const today = todayIso();
+  const upcoming = when === "upcoming";
+  const [rows, counts] = await Promise.all([
+    db
+      .select({
+        id: trips.id,
+        destinationCity: trips.destinationCity,
+        destinationCountry: trips.destinationCountry,
+        departureDate: trips.departureDate,
+        returnDate: trips.returnDate,
+        organizerName: sql<string>`${user.firstName} || ' ' || left(${user.lastName}, 1) || '.'`,
+        status: trips.status,
+      })
+      .from(tripMembers)
+      .innerJoin(trips, eq(trips.id, tripMembers.tripId))
+      .innerJoin(user, eq(user.id, trips.organizerId))
+      .where(
+        and(
+          eq(tripMembers.userId, joinerId),
+          upcoming
+            ? and(ne(trips.status, "cancelled"), gte(trips.departureDate, today))
+            : or(eq(trips.status, "cancelled"), lt(trips.departureDate, today)),
+        ),
+      )
+      .orderBy(...(upcoming ? [asc(trips.departureDate), asc(trips.id)] : [desc(trips.departureDate), desc(trips.id)]))
+      .limit(paging.limit)
+      .offset((paging.page - 1) * paging.limit),
+    getJoinerTripCounts(joinerId),
+  ]);
+  return { trips: rows, counts: { upcoming: counts.upcoming, past: counts.all - counts.upcoming } };
+}
+
+type JoinerTripDetailRow = Omit<JoinerTripDetail, "myStatus"> & {
+  requestStatus: RequestStatus | null;
+  isMember: boolean;
+};
+
+/** Mirrors the old client-side lookup: a request wins; a membership alone counts as approved and carries no images. Null for neither. */
+export function toJoinerTripDetail(r: JoinerTripDetailRow): JoinerTripDetail | null {
+  const base = {
+    id: r.id,
+    destinationCity: r.destinationCity,
+    destinationCountry: r.destinationCountry,
+    departureDate: r.departureDate,
+    returnDate: r.returnDate,
+    organizerName: r.organizerName,
+  };
+  if (r.requestStatus) {
+    return {
+      ...base,
+      organizerImage: r.organizerImage,
+      photoUrl: r.photoUrl,
+      tripStatus: r.isMember ? r.tripStatus : null,
+      myStatus: r.requestStatus,
+    };
+  }
+  if (r.isMember) {
+    return { ...base, organizerImage: null, photoUrl: null, tripStatus: r.tripStatus, myStatus: "approved" };
+  }
+  return null;
+}
+
+/** One trip as the joiner sees it, only when they have a request or a membership for it. */
+export async function getJoinerTripDetail(tripId: string, joinerId: string): Promise<JoinerTripDetail | null> {
+  const [row] = await db
     .select({
       id: trips.id,
       destinationCity: trips.destinationCity,
@@ -132,13 +235,18 @@ export async function getJoinerTrips(joinerId: string): Promise<JoinerTrip[]> {
       departureDate: trips.departureDate,
       returnDate: trips.returnDate,
       organizerName: sql<string>`${user.firstName} || ' ' || left(${user.lastName}, 1) || '.'`,
-      status: trips.status,
+      organizerImage: user.image,
+      photoUrl: trips.photoUrl,
+      tripStatus: trips.status,
+      // Outer sql`` keeps the correlation to trips.id qualified (see joinedExpr).
+      requestStatus: sql<RequestStatus | null>`${sql`(select ${tripRequests.status} from ${tripRequests} where ${tripRequests.tripId} = ${trips.id} and ${tripRequests.userId} = ${joinerId})`}`,
+      isMember: sql<boolean>`${sql`exists (select 1 from ${tripMembers} where ${tripMembers.tripId} = ${trips.id} and ${tripMembers.userId} = ${joinerId})`}`,
     })
-    .from(tripMembers)
-    .innerJoin(trips, eq(trips.id, tripMembers.tripId))
+    .from(trips)
     .innerJoin(user, eq(user.id, trips.organizerId))
-    .where(eq(tripMembers.userId, joinerId))
-    .orderBy(asc(trips.departureDate), asc(trips.id));
+    .where(eq(trips.id, tripId))
+    .limit(1);
+  return row ? toJoinerTripDetail(row) : null;
 }
 
 // ---------------- Community feed ----------------

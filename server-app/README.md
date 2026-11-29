@@ -51,7 +51,11 @@ Auth: public = no session needed, user = any signed-in account, admin = role `ad
 | GET | `/api/organizer/trips/[id]/requests` | user, the trip's organizer only (admins get no exception) | none | `{ pending: Person[], members: Person[] }` (name, image, age, gender only), `Cache-Control: private, no-store`; 404 unknown trip or not yours |
 | PATCH | `/api/organizer/trips/[id]/requests/[userId]` | user, the trip's organizer only | JSON `action`: `approve` or `decline` | `{ ok: true }`, approve also `autoDeclined` (other requests declined when the trip filled); 400 bad action, 404 unknown trip or not yours, 409 not pending, full, departed or gender mismatch |
 | PATCH | `/api/profile` | user | JSON `gender` (`male` or `female`) | `{ ok: true }`; 400 invalid |
-| GET | `/api/organizer/trips` | user | query `limit` (1 to 100) | `{ trips: OrganizerTrip[] }` (own trips only) |
+| GET | `/api/organizer/trips` | user | query `page` (1 to 10000), `limit` (1 to 100, default 12) | `{ trips: OrganizerTrip[], total, page, limit, pageCount }` (own trips only, newest first), `Cache-Control: private, no-store` |
+| GET | `/api/joiner/trips` | user | query `when` (`upcoming` default, or `past`), `page`, `limit` as above, `suggested=1` | `{ trips: JoinerTrip[], when, counts: { upcoming, past }, total, page, limit, pageCount }` (own memberships; `total` is `counts[when]`), plus `suggestedTrips` only with `suggested=1`; `Cache-Control: private, no-store` |
+| GET | `/api/joiner/overview` | user | none | `{ overview: { trips, upcoming, requests: { pending, approved, declined } } }` (own memberships and requests; `upcoming` is the not-cancelled, departing-today-or-later subset of `trips`) |
+| GET | `/api/joiner/requests` | user | query `page`, `limit` as above | `{ requests: JoinerRequest[], total, page, limit, pageCount }` (own requests, newest first), `Cache-Control: private, no-store` |
+| GET | `/api/joiner/trips/[id]` | user | none | `{ trip: JoinerTripDetail }` for a trip the caller requested or joined, `Cache-Control: private, no-store`; 404 non-uuid id or no request or membership |
 | GET | `/api/organizer/stats` | user | none | `{ stats: OrganizerStats }` (own trips only) |
 | GET | `/api/conversations` | user | none | `{ conversations, unreadTotal }`: the caller's group chats (organizer or approved member) and direct chats with last message and unread count, `Cache-Control: private, no-store` |
 | GET | `/api/conversations/unread` | user | none | unread total of the caller and whether they ever sent a message, `no-store` |

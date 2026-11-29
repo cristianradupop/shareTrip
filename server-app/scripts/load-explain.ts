@@ -33,6 +33,9 @@ async function main() {
   const today = new Date().toISOString().slice(0, 10);
   const viewer = feedViewer({ id: me.id, gender: me.gender });
 
+  const [detailTrip] = await explainer`select trip_id as id from trip_requests where user_id = ${me.id} limit 1`;
+  if (!detailTrip) throw new Error("load0 has no trip request to use for getJoinerTripDetail");
+
   const [ownTrip] = await explainer`select id from trips where organizer_id = ${me.id} limit 1`;
   if (!ownTrip) console.log("load0 owns no trip: skipping getOrganizerTripForEdit");
 
@@ -49,11 +52,15 @@ async function main() {
       ? [["getOrganizerTripForEdit (own trip)", () => trips.getOrganizerTripForEdit(ownTrip.id, me.id)] as [string, () => Promise<unknown>]]
       : []),
     ["getActiveCities", () => trips.getActiveCities({})],
-    ["getJoinerTrips (/joiner/trips)", () => trips.getJoinerTrips(me.id)],
+    ["getJoinerTrips (upcoming, page 1)", () => trips.getJoinerTrips(me.id, { when: "upcoming", page: 1, limit: 12 })],
+    ["getJoinerTrips (past, page 1)", () => trips.getJoinerTrips(me.id, { when: "past", page: 1, limit: 12 })],
+    ["getJoinerTrips (upcoming, deep page 20)", () => trips.getJoinerTrips(me.id, { when: "upcoming", page: 20, limit: 12 })],
+    ["getJoinerTripDetail (/joiner/trips/[id])", () => trips.getJoinerTripDetail(detailTrip.id, me.id)],
     ["getJoinerOverview (/joiner)", () => trips.getJoinerOverview(me.id)],
     ["getSuggestedTrips (/joiner)", () => trips.getSuggestedTrips(me.id, 3)],
-    ["getJoinerRequests (/joiner/requests)", () => requests.getJoinerRequests(me.id)],
-    ["getOrganizerTrips (/organizer)", () => trips.getOrganizerTrips(me.id)],
+    ["getJoinerRequests (page 1)", () => requests.getJoinerRequests(me.id, { page: 1, limit: 12 })],
+    ["getOrganizerTrips (page 1)", () => trips.getOrganizerTrips(me.id, { page: 1, limit: 12 })],
+    ["getOrganizerTrips (page 20)", () => trips.getOrganizerTrips(me.id, { page: 20, limit: 12 })],
     ["getOrganizerStats (/organizer layout)", () => trips.getOrganizerStats(me.id)],
     ["listTripPeople (requests dialog)", () => requests.listTripPeople(trip.id, today)],
     ["countUnread (every signed-in layout)", () => chat.countUnread(me.id)],

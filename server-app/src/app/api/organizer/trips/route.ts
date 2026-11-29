@@ -1,11 +1,12 @@
 import { getOrganizerTrips } from "@/data/trips";
 import { requireApiUser } from "@/lib/api-auth";
+import { pageInfo, parsePaging } from "@/shared/paging";
 
 export async function GET(req: Request) {
   const guard = await requireApiUser(req);
   if (!guard.ok) return guard.response;
 
-  const raw = Number.parseInt(new URL(req.url).searchParams.get("limit") ?? "", 10);
-  const limit = Number.isFinite(raw) && raw > 0 ? Math.min(raw, 100) : undefined;
-  return Response.json({ trips: await getOrganizerTrips(guard.user.id, limit) });
+  const { page, limit } = parsePaging(new URL(req.url).searchParams);
+  const { trips, total } = await getOrganizerTrips(guard.user.id, { page, limit });
+  return Response.json({ trips, ...pageInfo(total, page, limit) }, { headers: { "Cache-Control": "private, no-store" } });
 }

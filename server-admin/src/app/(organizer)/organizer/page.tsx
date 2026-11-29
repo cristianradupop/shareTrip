@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { OrganizerTripCard } from "@/components/trips/organizer-trip-card";
 import { CreateTripButton } from "@/components/trips/create-trip-dialog";
-import type { OrganizerStats, OrganizerTrip } from "server-app/shared";
+import type { OrganizerStats, OrganizerTripsResponse } from "server-app/shared";
 import { apiGet } from "@/lib/api";
 import { requireUser } from "@/lib/session";
 
@@ -14,7 +14,7 @@ export default async function OrganizerDashboard({ searchParams }: PageProps<"/o
   const { new: openNew } = await searchParams;
   const [{ stats }, { trips }] = await Promise.all([
     apiGet<{ stats: OrganizerStats }>("/api/organizer/stats"),
-    apiGet<{ trips: OrganizerTrip[] }>("/api/organizer/trips?limit=6"),
+    apiGet<OrganizerTripsResponse>("/api/organizer/trips?limit=6"),
   ]);
 
   return (

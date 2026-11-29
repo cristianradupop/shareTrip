@@ -128,6 +128,64 @@ LABEL=during-base node load/page-metrics.cjs          # la fel, în timp ce k6 b
 
 k6 e instalat portabil în `%LOCALAPPDATA%\k6\k6-v2.4.0-windows-amd64\k6.exe`. Rezultatele ajung în `load/results/` (ignorat de git).
 
+### Cum verifici tu rezultatele, pas cu pas (cu cei 300 de useri de test)
+
+Totul rulează **pe calculatorul tău**: baza locală `tripshare_load`, cu 72.000 de excursii, și proiectul Supabase de test, cu cele 600 de poze. Producția (share-trip-inky.vercel.app) nu e atinsă.
+
+**0. Ce trebuie să existe deja** (a fost pregătit o singură dată la pașii 1–2):
+- PostgreSQL 18 pornit, cu baza `tripshare_load` (o vezi în pgAdmin, sub Databases);
+- fișierul `server-app/.env.load`, care leagă aplicația de baza și proiectul Supabase de test;
+- `load/sessions.json`, cu cele 300 de sesiuni gata semnate, generat de `seed-load.ts`.
+
+**1. Pornești aplicația pe datele de test.** Deschide două terminale **bash** în VS Code, în folderul proiectului:
+```bash
+pnpm build                                                     # o dată, după fiecare schimbare de cod
+cd server-app && node --env-file=.env.load node_modules/next/dist/bin/next start -p 3001   # terminalul 1
+cd server-admin && node node_modules/next/dist/bin/next start -p 3000                      # terminalul 2
+```
+Apoi deschide http://localhost:3000.
+
+**2. Te loghezi ca oricare dintre cei 300 de useri.** Pe pagina de login: username `load0` … `load299`, parola **`Load-Test-Pass-123!`**. Fiecare user are în medie ~640 de excursii la care participă, 240 de excursii organizate, ~300 de cereri și chaturi de grup cu mesaje.
+
+| Unde te uiți | Ce ar trebui să vezi |
+|---|---|
+| `/` (fără login) | feed-ul din cele 72.000 de excursii, cu poze reale; se încarcă imediat (optimizarea 1) |
+| `/joiner` | dashboard-ul: „Upcoming adventures” cu numărul exact (de exemplu 473), primele 2 excursii, ultimele 3 cereri |
+| `/joiner/trips` | 12 excursii pe pagină, taburile Upcoming și Past, „Page 1 of 40”, butoanele Previous/Next (optimizarea 2) |
+| `/joiner/requests` | 12 cereri pe pagină, cu bara de pagini |
+| `/organizer/trips` | 12 excursii pe pagină, „Page x of 20”; aprobă o cerere pe pagina 2 și pagina rămâne 2 |
+| `/joiner/messages` | inbox-ul cu chaturile de grup și mesajele generate |
+
+Încearcă și `?page=999` sau `?page=abc` în URL: trebuie să apară „Nothing on this page” și un link la prima pagină.
+
+**3. Rulezi singur măsurătorile.** Cu aplicația pornită, dintr-un al treilea terminal bash:
+```bash
+K6="$LOCALAPPDATA/k6/k6-v2.4.0-windows-amd64/k6.exe"
+cd load && "$K6" run scenarios.js                 # verificare rapidă: 1 user pe scenariu, ~1 minut
+"$K6" run -e PROFILE=base scenarios.js            # 300 de useri simultan, 21 de minute
+"$K6" run -e PROFILE=base -e SCALE=0.2 scenarios.js   # aceeași formă, cu 60 de useri (mai rapid)
+cd .. && LABEL=eu node load/page-metrics.cjs      # paginile în browser: TTFB, LCP, KB, HTML (5 rulări)
+cd server-app && pnpm exec tsx --conditions=react-server --env-file=.env.load scripts/load-explain.ts > ../load/results/explain-eu.txt
+```
+La final, k6 afișează un tabel cu p50/p95/p99 pentru fiecare endpoint și procentul de cereri eșuate. `page-metrics` afișează un rând pentru fiecare pagină.
+
+**4. Unde găsești rezultatele.**
+- [report.md](report.md): raportul centralizat. Secțiunile 1–6 conțin rularea de bază, §8 optimizarea 1 (numărători) și §9 optimizarea 2 (paginare), fiecare cu tabele înainte/după.
+- `load/results/`: fișierele brute, ignorate de git. `base-*.json` / `*-console.txt` sunt rulările k6, `pages-*.json` măsurătorile în browser, `explain-*.txt` planurile SQL, `db-sample-*.txt` conexiunile și interogările prinse sub încărcare.
+
+**5. Cum citești cifrele.**
+- **TTFB** = cât așteaptă browserul primul octet. **LCP** = când apare cel mai mare element vizibil (ținta e sub 2,5 s).
+- **p50** = timpul median; **p95** = 95% dintre cereri au fost mai rapide decât atât.
+- Toate componentele rulează pe același calculator (aplicația, Postgres, k6, browserul), deci timpii absoluți sunt mai slabi decât pe Vercel. Comparația înainte/după, în aceleași condiții, e cea care contează.
+
+**6. Readuci datele la starea inițială.** Testele creează excursii, aprobă cereri și trimit mesaje, deci înainte de o comparație corectă regenerezi datele (~1 minut, identice de fiecare dată):
+```bash
+cd server-app && pnpm exec tsx --env-file=.env.load scripts/seed-load.ts
+```
+Scriptul refuză să ruleze pe orice altă bază decât `tripshare_load` locală.
+
+**7. Când termini:** oprești cele două servere cu Ctrl+C în terminalele lor. Pe Windows, dacă porturile 3000/3001 rămân ocupate: `netstat -ano | grep -E ":(3000|3001) "`, apoi `taskkill //PID <pid> //T //F`.
+
 ## 8. Raportul final
 
 Pentru fiecare pagină și endpoint, câte un rând: p50 / p95 / p99 înainte și după, LCP înainte și după, KB de poze înainte și după, plus cauza și PR-ul care a rezolvat-o. Raportul ajunge în `specs/load-test-72k/report.md`, cu capturile Lighthouse.

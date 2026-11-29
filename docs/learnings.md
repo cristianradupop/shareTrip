@@ -21,4 +21,3 @@ Mistakes not to repeat in this repo. Agents propose them at LEARN; a human appro
 
 ## Open questions
 - Should the Stop hook (`.claude/hooks/stop-check.sh`, runs `pnpm check`) skip while a harness run is mid-IMPLEMENT, after it blocked every turn end during the expected tests-first red (missing `[id]/route` and `./trip-form` imports fail `tsc`)? Hooks are the human's call. · 2026-11-19 · specs/edit-trip · seen again 2026-11-24 · specs/analytics-consent (it fired on every turn end from the first failing test until fix round 3)
-- `getOrganizerTrips` (`server-app/src/data/trips.ts`) orders only by `created_at`, so trips created in the same transaction come back in arbitrary order and a `limit` can return different rows between runs; add `id` as a second sort key, after an old-vs-new comparison on the demo DB showed it. · 2026-11-29 · specs/feed-scoped-counts

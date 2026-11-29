@@ -15,6 +15,8 @@ const session = await import("../../app/api/session/route");
 const trips = await import("../../app/api/trips/route");
 const trip = await import("../../app/api/trips/[id]/route");
 const orgTrips = await import("../../app/api/organizer/trips/route");
+const joinerRequests = await import("../../app/api/joiner/requests/route");
+const joinerTrip = await import("../../app/api/joiner/trips/[id]/route");
 const orgStats = await import("../../app/api/organizer/stats/route");
 const adminUsers = await import("../../app/api/admin/users/route");
 const adminUser = await import("../../app/api/admin/users/[id]/route");
@@ -63,6 +65,11 @@ const userEndpoints: Endpoint[] = [
       ),
   },
   { name: "GET /api/organizer/trips", call: () => (orgTrips.GET as Handler)(get("/api/organizer/trips?limit=5")) },
+  { name: "GET /api/joiner/requests", call: () => (joinerRequests.GET as Handler)(get("/api/joiner/requests")) },
+  {
+    name: "GET /api/joiner/trips/[id]",
+    call: () => (joinerTrip.GET as Handler)(get(`/api/joiner/trips/${TRIP_ID}`), tripCtx()),
+  },
   { name: "GET /api/organizer/stats", call: () => (orgStats.GET as Handler)(get("/api/organizer/stats")) },
   { name: "PATCH /api/profile", call: () => (profile.PATCH as Handler)(send("PATCH", "/api/profile", { gender: "male" })) },
   {

@@ -38,7 +38,7 @@ function scenario(fn) {
 // Every request name gets its own sub-metric (k6 only splits tags that appear in thresholds).
 const NAMES = [
   "page /", "GET /api/feed", "GET /api/feed/cities", "GET /api/feed?cursor", "GET /api/feed?city",
-  "page /joiner", "page /joiner/trips", "page /joiner/requests", "GET /api/joiner/trips", "page /joiner/trips/[id]",
+  "page /joiner", "page /joiner/trips", "page /joiner/requests", "GET /api/joiner/trips", "GET /api/joiner/requests", "page /joiner/trips/[id]",
   "GET /api/feed (signed in)", "POST /api/trips/[id]/request",
   "page /organizer", "GET /api/organizer/trips", "GET /api/organizer/trips/[id]/requests", "PATCH /api/organizer/trips/[id]/requests/[userId]",
   "POST /api/trips (photo)", "PATCH /api/trips/[id] (photo)",
@@ -127,7 +127,8 @@ export function joiner() {
     get("/joiner/trips", "page /joiner/trips", "page", auth());
     get("/joiner/requests", "page /joiner/requests", "page", auth());
     const data = json(get("/api/joiner/trips", "GET /api/joiner/trips", "api", auth()));
-    const ids = data ? [...(data.requests || []).map((r) => r.tripId), ...(data.trips || []).map((t) => t.id)] : [];
+    const reqs = json(get("/api/joiner/requests", "GET /api/joiner/requests", "api", auth()));
+    const ids = [...((reqs && reqs.requests) || []).map((r) => r.tripId), ...((data && data.trips) || []).map((t) => t.id)];
     if (ids.length) get(`/joiner/trips/${pick(ids)}`, "page /joiner/trips/[id]", "page", auth());
     think(3, 8);
     const feed = json(get("/api/feed", "GET /api/feed (signed in)", "api", auth()));
@@ -148,7 +149,7 @@ export function organizer() {
     get("/organizer", "page /organizer", "page", auth());
     const data = json(get("/api/organizer/trips", "GET /api/organizer/trips", "api", auth()));
     think(3, 8);
-    const withPending = data ? data.trips.filter((t) => t.pending > 0) : [];
+    const withPending = data && data.trips ? data.trips.filter((t) => t.pending > 0) : [];
     if (withPending.length) {
       const trip = pick(withPending);
       const people = json(get(`/api/organizer/trips/${trip.id}/requests`, "GET /api/organizer/trips/[id]/requests", "api", auth()));

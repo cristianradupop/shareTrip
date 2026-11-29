@@ -2,11 +2,10 @@ import { ArrowLeft, CalendarDays, UserRound } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { JoinerRequest, JoinerTripsResponse } from "server-app/shared";
+import type { JoinerRequest, JoinerTripDetailResponse } from "server-app/shared";
 import { TripCover } from "@/components/trips/trip-cover";
-import { apiGet } from "@/lib/api";
+import { apiFetch } from "@/lib/api";
 import { formatDateRange } from "@/lib/format";
-import { findJoinerTrip } from "@/lib/joiner";
 import { requireUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Trip details" };
@@ -26,9 +25,10 @@ const statusLabels: Record<JoinerRequest["status"], string> = {
 export default async function JoinerTripDetailPage({ params }: PageProps<"/joiner/trips/[id]">) {
   await requireUser();
   const { id } = await params;
-  const activity = await apiGet<JoinerTripsResponse>("/api/joiner/trips");
-  const trip = findJoinerTrip(activity, id);
-  if (!trip) notFound();
+  const res = await apiFetch(`/api/joiner/trips/${encodeURIComponent(id)}`);
+  if (res.status === 404) notFound();
+  if (!res.ok) throw new Error(`server-app /api/joiner/trips/[id] answered ${res.status}`);
+  const { trip } = (await res.json()) as JoinerTripDetailResponse;
 
   const destination = `${trip.destinationCity}, ${trip.destinationCountry}`;
   return (

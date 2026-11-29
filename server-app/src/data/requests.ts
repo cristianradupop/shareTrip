@@ -19,9 +19,14 @@ const asGender = (g: string | null): AccountGender | null => (g === "male" || g 
 
 export type Person = { userId: string; name: string; image: string | null; age: number; gender: AccountGender | null };
 
-export async function getJoinerRequests(joinerId: string): Promise<JoinerRequest[]> {
-  return db
-    .select({
+/** One page of the joiner's requests, newest first, plus the exact total (a separate count so a page past the end still knows it). */
+export async function getJoinerRequests(
+  joinerId: string,
+  { page, limit }: { page: number; limit: number },
+): Promise<{ requests: JoinerRequest[]; total: number }> {
+  const [requests, [totalRow]] = await Promise.all([
+    db
+      .select({
       tripId: tripRequests.tripId,
       status: tripRequests.status,
       destinationCity: trips.destinationCity,
@@ -36,7 +41,12 @@ export async function getJoinerRequests(joinerId: string): Promise<JoinerRequest
     .innerJoin(trips, eq(trips.id, tripRequests.tripId))
     .innerJoin(user, eq(user.id, trips.organizerId))
     .where(eq(tripRequests.userId, joinerId))
-    .orderBy(desc(tripRequests.createdAt));
+    .orderBy(desc(tripRequests.createdAt), desc(tripRequests.tripId))
+    .limit(limit)
+    .offset((page - 1) * limit),
+    db.select({ total: count() }).from(tripRequests).where(eq(tripRequests.userId, joinerId)),
+  ]);
+  return { requests, total: totalRow?.total ?? 0 };
 }
 
 /** Everything the join rules need about one trip and one user. Null when the trip does not exist. */

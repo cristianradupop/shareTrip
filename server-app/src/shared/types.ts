@@ -1,5 +1,6 @@
 ﻿// JSON-safe types shared by server-app (producer) and server-admin (consumer).
 // Keep this file free of `@/` imports: server-admin type-checks it with its own alias.
+import type { JoinerTripsWhen, PageInfo } from "./paging";
 
 /** What the signed-in viewer can do with a feed trip. */
 export type JoinState = "join" | "requested" | "declined" | "joined" | "full" | "wrong_gender";
@@ -55,6 +56,7 @@ export type OrganizerStats = {
 
 export type JoinerOverview = {
   trips: number;
+  upcoming: number;
   requests: { pending: number; approved: number; declined: number };
 };
 
@@ -83,7 +85,31 @@ export type JoinerRequest = {
   organizerName: string;
 };
 
-export type JoinerTripsResponse = { trips: JoinerTrip[]; requests: JoinerRequest[]; suggestedTrips: FeedTrip[] };
+export type JoinerTripsPage = PageInfo & {
+  when: JoinerTripsWhen;
+  counts: { upcoming: number; past: number };
+  trips: JoinerTrip[];
+  suggestedTrips?: FeedTrip[];
+};
+
+export type JoinerRequestsResponse = PageInfo & { requests: JoinerRequest[] };
+
+export type OrganizerTripsResponse = PageInfo & { trips: OrganizerTrip[] };
+
+export type JoinerTripDetail = {
+  id: string;
+  destinationCity: string;
+  destinationCountry: string;
+  departureDate: string;
+  returnDate: string | null;
+  organizerName: string;
+  organizerImage: string | null;
+  photoUrl: string | null;
+  tripStatus: JoinerTrip["status"] | null;
+  myStatus: JoinerRequest["status"];
+};
+
+export type JoinerTripDetailResponse = { trip: JoinerTripDetail };
 
 export type AdminUserRow = {
   id: string;

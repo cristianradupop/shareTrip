@@ -157,3 +157,46 @@ Schimbarea: `specs/feed-scoped-counts/`. Numărătorile de membri și de cereri 
 - **Determinism:** `getOrganizerTrips` sortează doar după `created_at`. Excursiile create în aceeași tranzacție ies în ordine arbitrară, la fel înainte și după. Propunere separată: a doua cheie de sortare, `id`.
 
 Fișiere brute (ne-commitate): `load/results/explain-before.txt`, `explain-after.txt`, `base-after-console.txt`, `db-sample-after.txt`, `pages-idle-after-*.json`, `pages-during-base-after-console.txt` (măsurarea în browser sub încărcare a trecut de limita de 120 s la `/organizer`).
+
+## 9. După optimizarea 2: paginare (2026-11-29)
+
+Schimbarea: `specs/paginate-trip-lists/`. `/joiner/trips` (taburile Upcoming/Past), `/joiner/requests` și `/organizer/trips` au pagini numerotate de câte 12, cu „Page x of N”. Dashboard-ul `/joiner` nu mai descarcă toate listele, iar numărul „Upcoming adventures” vine dintr-o numărătoare SQL. Pagina de detalii citește o singură excursie prin `GET /api/joiner/trips/[id]`. Endpoint-urile nu mai întorc niciodată lista completă: implicit dau 12 rezultate, cel mult 100. Ordinea e stabilă, cu departajare pe `id` / `trip_id`. Echivalența a fost verificată cu 118 comparații vechi/nou pe datele reale (toate paginile concatenate = lista veche, totaluri, numărul de excursii viitoare, pagina de detalii): toate identice. Baza a fost regenerată identic înainte de fiecare rulare.
+
+### Paginile în browser, server liber (4G lent, CPU 4×, mediane din 5 rulări)
+
+| Pagină | TTFB înainte (§8) | TTFB după | LCP după | HTML transferat (decomprimat) |
+|---|---|---|---|---|
+| `/joiner/trips` | **1.621 ms** | **152 ms** | 1,1 s (era 2,8 s) | **14 KB** (122 KB); ținta ≤ 50 KB atinsă |
+| `/joiner/requests` | — | 152 ms | 1,1 s | 15 KB (131 KB) |
+| `/organizer/trips` | — (240 de carduri) | 166 ms | 2,4 s | 14 KB (146 KB) |
+| `/joiner` | 224 ms | 170 ms | 1,2 s | 14 KB (80 KB) |
+| `/organizer` | 180 ms | 152 ms | 2,4 s | 13 KB (88 KB) |
+| `/joiner/messages` | 368 ms | 273 ms | 1,3 s | **179 KB (3,5 MB)**: inbox-ul listează toate ~640 de chaturi de grup |
+
+### SQL (`load-explain.ts`, un apel)
+
+Interogările noi: `getJoinerTripDetail` 0,3 ms, `getJoinerRequests` p1 1,7 ms, `getOrganizerTrips` p1 / p20 3,5 / 1,7 ms. `getJoinerTrips` are 2 interogări de ~7–8 ms fiecare (Upcoming, Past, pagina 20). Aici Postgres alege un hash join cu Seq Scan pe `trips` (pentru ~640 de membri din 72.000 de excursii), la fel de rapid ca lista completă de dinainte (8,8 ms). Ca în spec, nu s-a adăugat niciun index.
+
+### Sub 300 de utilizatori (k6, profilul de bază, 21 de minute, aceleași date)
+
+| | Baza (§3) | După opt. 1 (§8) | **După opt. 2** |
+|---|---|---|---|
+| Cereri totale | 19.021 | 26.259 | **52.401** (2,75× față de bază) |
+| Cereri eșuate | 6,35% | 3,10% | **0,05%** |
+| `GET /api/feed` p50 / p95 | 6,3 / 8,1 s | 2,1 / 8,8 s | **0,8 / 1,3 s** |
+| `GET /api/joiner/trips` p50 | 17,7 s | 2,0 s | 2,3 s (de 3× mai multe cereri) |
+| `GET /api/organizer/trips` p50 | 17,5 s | 2,5 s | 2,3 s |
+| Polling chat `messages?after` p50 | 30 s (timeout) | 3,5 s | 4,3 s |
+| `page /` p50 / p95 | 6,9 / 15,1 s | 15,1 / 27,5 s | **1,0 / 1,6 s** |
+| `page /joiner/trips` p50 / p95 | 32,2 / 40,4 s | 28,5 / 59,6 s | **4,1 / 5,9 s** |
+| `page /organizer` p50 / p95 | 48,2 / 55,1 s | 24,9 / 45,4 s | **6,3 / 9,2 s** |
+| Pagini cu timeout (60 s) | da | multe | **niciuna** |
+
+Paginile măsurate în browser **sub încărcare** (TTFB): `/` 15,5 s → **1,1 s**, `/joiner/trips` 50,6 s → **3,7 s**, `/organizer` > 120 s (timeout) → **6,7 s**.
+
+**Interpretare:**
+- Paginarea a scos aproape toată munca de randare. Procesele Node servesc acum de 2 ori mai multe cereri, fără timeout-uri.
+- **Gâtul de sticlă s-a mutat înapoi în baza de date** (2,6 din 3 conexiuni active în medie). Interogarea dominantă e acum `countUnread`, prinsă de 93 de ori în 120 s, cu maxim 173 ms: rulează la fiecare pagină autentificată și citește toate mesajele. Urmează lista de orașe (26×). Asta confirmă ordinea din §7: **optimizarea 3 (mesaje necitite)**, apoi **5 (cache pentru orașe)**.
+- **Observație nouă:** `/joiner/messages` trimite 3,5 MB de HTML, pentru că inbox-ul listează toate chaturile de grup ale userului, inclusiv cele fără mesaje. Candidat pentru o optimizare ulterioară: paginarea inbox-ului sau afișarea doar a chaturilor cu mesaje.
+
+Fișiere brute (ne-commitate): `load/results/explain-paging.txt`, `pages-idle-paging-console.txt`, `pages-during-base-paging-console.txt`, `base-paging-console.txt`, `db-sample-paging.txt`; capturi în `specs/paginate-trip-lists/screenshots/`.

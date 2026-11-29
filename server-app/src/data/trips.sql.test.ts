@@ -25,6 +25,9 @@ const PENDING = `(select count(*) from "trip_requests" where "trip_requests"."tr
 async function sqlOf(run: () => Promise<unknown>): Promise<string> {
   captured.queries.length = 0;
   await run().catch(() => undefined);
+  // getOrganizerTrips is paged: a rows statement (limit) and a separate count statement; pick the rows one.
+  const rows = captured.queries.filter((q) => / limit \$/i.test(q.replace(/\s+/g, " ")));
+  if (captured.queries.length === 2 && rows.length === 1) return rows[0].replace(/\s+/g, " ");
   expect(captured.queries).toHaveLength(1);
   return captured.queries[0].replace(/\s+/g, " ");
 }
@@ -39,7 +42,7 @@ const cases: [string, () => Promise<unknown>, boolean][] = [
   ["getFeed city", () => getFeed({ city: "Lisbon" }), false],
   ["getTripsSince", () => getTripsSince(new Date("2026-11-19T10:00:00Z")), false],
   ["getSuggestedTrips", () => getSuggestedTrips("u1"), false],
-  ["getOrganizerTrips", () => getOrganizerTrips("o1"), true],
+  ["getOrganizerTrips", () => getOrganizerTrips("o1", { page: 1, limit: 12 }), true],
   ["getOrganizerTripForEdit", () => getOrganizerTripForEdit("t1", "o1"), false],
   ["getOrganizerStats", () => getOrganizerStats("o1"), true],
 ];
