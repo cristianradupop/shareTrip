@@ -53,3 +53,9 @@ next-env.d.ts
 # Serena (MCP) local index
 .serena/cache/
 *.swp
+
+# load test (specs/load-test-72k): generated per machine
+load/photo-pool.json
+load/sessions.json
+load/fixtures/
+load/results/
