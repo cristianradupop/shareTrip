@@ -275,3 +275,21 @@ describe("feedReducer failed", () => {
     expect(feedReducer(state({ gen: 2 }), { type: "failed", gen: 1 }).error).toBe(false);
   });
 });
+
+describe("feedReducer restore", () => {
+  const snapshot = { city: "Rome", size: 20, pageCursor: "c2", prevCursors: [null, "c1"] as (string | null)[], since: "2026-11-18T08:00:00.000Z" };
+
+  it("sets city, size, cursor stack and since, clears the list and bumps gen", () => {
+    const s = feedReducer(state({ gen: 3, error: true, trips: [t("a")] }), { type: "restore", snapshot: { ...snapshot, savedAt: 1 } });
+    expect(s).toMatchObject({ ...snapshot, trips: [], nextCursor: null, gen: 4, error: false });
+  });
+
+  it("a later page-1 pageLoaded moves since, a page-N load does not", () => {
+    const restored = feedReducer(state(), { type: "restore", snapshot: { ...snapshot, savedAt: 1 } });
+    const pageN = feedReducer(restored, { type: "pageLoaded", gen: restored.gen, page: { trips: [t("x")], nextCursor: null, now: "2026-12-01T00:00:00.000Z" } });
+    expect(pageN.since).toBe(snapshot.since);
+    const first = feedReducer(pageN, { type: "toFirstPage" });
+    const loaded = feedReducer(first, { type: "pageLoaded", gen: first.gen, page: { trips: [t("y")], nextCursor: null, now: "2026-12-02T00:00:00.000Z" } });
+    expect(loaded.since).toBe("2026-12-02T00:00:00.000Z");
+  });
+});

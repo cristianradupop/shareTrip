@@ -54,6 +54,28 @@ describe("joinActionView without a session (no viewerState)", () => {
   });
 });
 
+describe("joinActionView with loginNext (logged out)", () => {
+  it("open trip: 'Log in to join' linking to login with the encoded return path", () => {
+    const v = joinActionView(trip(), "/trips/abc");
+    expect(v.label).toBe("Log in to join");
+    expect(v.disabled).toBe(false);
+    expect(v.href).toBe("/login?next=%2Ftrips%2Fabc");
+  });
+
+  it("full trip: still a disabled Full without a link", () => {
+    const v = joinActionView(trip({ status: "full" }), "/trips/abc");
+    expect(v.label).toBe("Full");
+    expect(v.disabled).toBe(true);
+    expect(v.href).toBeNull();
+  });
+
+  it("is ignored when the viewer has a state", () => {
+    const v = joinActionView(trip({ viewerState: "join" }), "/trips/abc");
+    expect(v.label).toBe("Join");
+    expect(v.href).toBeNull();
+  });
+});
+
 describe("joinActionView with a viewerState", () => {
   it("join: an enabled Join that is not a link (opens the confirm dialog)", () => {
     const v = joinActionView(trip({ viewerState: "join" }));

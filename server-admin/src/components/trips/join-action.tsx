@@ -18,8 +18,21 @@ const ACCENT = "bg-primary text-primary-foreground hover:bg-primary/90";
 const QUIET = "border-white/15 bg-white/10 text-white hover:bg-white/20 hover:text-white";
 
 /** The join button of a feed card: request, withdraw and leave. `onPatched` receives the trip fields the server changed. */
-export function JoinAction({ trip, onPatched }: { trip: FeedTrip; onPatched: (patch: Pick<FeedTrip, "viewerState" | "joined">) => void }) {
-  const view = joinActionView(trip);
+export function JoinAction({
+  trip,
+  onPatched,
+  loginNext,
+  surface = "dark",
+}: {
+  trip: FeedTrip;
+  onPatched: (patch: Pick<FeedTrip, "viewerState" | "joined">) => void;
+  /** Where the logged-out Join link returns to after login (default: the feed). */
+  loginNext?: string;
+  /** "dark" for the feed card's photo footer (default); "light" on a light surface such as the trip page. */
+  surface?: "dark" | "light";
+}) {
+  const view = joinActionView(trip, loginNext);
+  const quiet = surface === "dark" ? QUIET : undefined;
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -52,12 +65,12 @@ export function JoinAction({ trip, onPatched }: { trip: FeedTrip; onPatched: (pa
     <div className="flex flex-col items-end gap-1">
       <div className="flex items-center gap-2">
         {view.secondary === "withdraw" && (
-          <Button variant="outline" size="lg" disabled={busy} className={QUIET} onClick={() => void call(requestPath, "DELETE", "Request withdrawn")}>
+          <Button variant="outline" size="lg" disabled={busy} className={quiet} onClick={() => void call(requestPath, "DELETE", "Request withdrawn")}>
             Withdraw
           </Button>
         )}
         {view.secondary === "leave" && (
-          <Button variant="outline" size="lg" disabled={busy} className={QUIET} onClick={() => void call(`/api/trips/${trip.id}/membership`, "DELETE", "You left the trip")}>
+          <Button variant="outline" size="lg" disabled={busy} className={quiet} onClick={() => void call(`/api/trips/${trip.id}/membership`, "DELETE", "You left the trip")}>
             Leave
           </Button>
         )}

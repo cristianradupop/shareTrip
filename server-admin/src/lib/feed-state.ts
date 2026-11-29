@@ -1,4 +1,5 @@
 import type { FeedTrip } from "server-app/shared";
+import type { FeedSnapshot } from "./feed-restore";
 
 export type FeedState = {
   trips: FeedTrip[];
@@ -22,6 +23,7 @@ export type FeedAction =
   | { type: "next" }
   | { type: "prev" }
   | { type: "toFirstPage" }
+  | { type: "restore"; snapshot: FeedSnapshot }
   | { type: "pageLoaded"; gen: number; page: FeedPage }
   | { type: "failed"; gen: number }
   | { type: "tripPatched"; id: string; patch: Partial<FeedTrip> };
@@ -56,6 +58,10 @@ export function feedReducer(state: FeedState, action: FeedAction): FeedState {
       return { ...firstPage(state), size: action.size };
     case "toFirstPage":
       return { ...state, pageCursor: null, prevCursors: [], gen: state.gen + 1, error: false };
+    case "restore": {
+      const { city, size, pageCursor, prevCursors, since } = action.snapshot;
+      return { ...firstPage(state), city, size, pageCursor, prevCursors, since };
+    }
     case "next":
       if (!state.nextCursor) return state;
       return {

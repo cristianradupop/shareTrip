@@ -326,6 +326,17 @@ export async function getTripsSince(since: Date, city?: string, scope: FeedScope
   return rows.map((r) => toFeedTrip(r, scope.viewer));
 }
 
+/** One visible trip for the public detail page; the organizer id lets the handler compute `isOwner` and is never sent. */
+export async function getPublicTrip(id: string, viewer?: FeedViewer): Promise<{ trip: FeedTrip; organizerId: string } | null> {
+  const [row] = await db
+    .select({ ...feedColumns, ...viewerColumns(viewer), organizerId: trips.organizerId })
+    .from(trips)
+    .innerJoin(user, eq(user.id, trips.organizerId))
+    .where(and(eq(trips.id, id), ...visibleConditions({})))
+    .limit(1);
+  return row ? { trip: toFeedTrip(row, viewer), organizerId: row.organizerId } : null;
+}
+
 /** Cities of the currently visible upcoming trips, for the filter drop-down. */
 export async function getActiveCities(scope: FeedScope = {}) {
   const rows = await db

@@ -1,10 +1,12 @@
 import { Bus, CalendarDays, Car, Compass, Plane, Ship, TrainFront, Users, Wallet, type LucideIcon } from "lucide-react";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { TripCover } from "@/components/trips/trip-cover";
 import { Badge } from "@/components/ui/badge";
 import { UserAvatar } from "@/components/user-menu";
 import type { FeedTrip } from "server-app/shared";
 import { feedCardView, type TransportKey } from "@/lib/feed-card";
+import { isPlainClick } from "@/lib/feed-restore";
 import { formatDay, formatMoney, GENDER_LABEL, TRANSPORT_LABEL } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -21,16 +23,46 @@ const ICONS: Record<TransportKey, LucideIcon> = {
  * One trip in the community feed.
  * `action` is a slot for the Joiner part: pass the "Join" button here.
  */
-export function FeedTripCard({ trip, isNew, action }: { trip: FeedTrip; isNew?: boolean; action?: ReactNode }) {
+export function FeedTripCard({
+  trip,
+  isNew,
+  action,
+  href,
+  onOpen,
+}: {
+  trip: FeedTrip;
+  isNew?: boolean;
+  action?: ReactNode;
+  href?: string;
+  onOpen?: () => void;
+}) {
   const view = feedCardView(trip);
   const TransportIcon = ICONS[view.icon];
   return (
     <article
       className={cn(
-        "group overflow-hidden rounded-[1.75rem] bg-card p-2 text-card-foreground ring-1 ring-border transition-shadow hover:shadow-xl hover:shadow-black/5 sm:grid sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]",
+        "group relative overflow-hidden rounded-[1.75rem] bg-card p-2 text-card-foreground ring-1 ring-border transition-shadow hover:shadow-xl hover:shadow-black/5 sm:grid sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]",
         isNew && "ring-2 ring-primary",
       )}
     >
+      {href && (
+        <Link
+          href={href}
+          prefetch={false}
+          onClick={
+            onOpen
+              ? (e) => {
+                  if (isPlainClick(e)) onOpen();
+                }
+              : undefined
+          }
+          className="absolute inset-0 z-10 rounded-[1.75rem] outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
+          <span className="sr-only">
+            View trip to {trip.city}, {trip.country}
+          </span>
+        </Link>
+      )}
       <div className={cn("relative isolate flex min-h-48 flex-col justify-between overflow-hidden rounded-[1.35rem] bg-gradient-to-br p-4 text-white", view.gradient)}>
         <TripCover seed={trip.city} photoUrl={trip.photoUrl} sizes="(max-width: 640px) 100vw, 240px" className="-z-20 transition-transform duration-700 group-hover:scale-105" />
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/75 via-black/10 to-black/20" />
@@ -104,7 +136,7 @@ export function FeedTripCard({ trip, isNew, action }: { trip: FeedTrip; isNew?: 
             <UserAvatar name={trip.organizerName} image={trip.organizerImage} className="size-8" />
             <span className="truncate text-sm font-medium">{trip.organizerName}</span>
           </div>
-          {action}
+          {action && <div className="relative z-20">{action}</div>}
         </div>
       </div>
     </article>

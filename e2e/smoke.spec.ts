@@ -44,6 +44,12 @@ test("/feed no longer exists: 404, no redirect to login", async ({ page }) => {
   expect(new URL(page.url()).pathname).toBe("/feed");
 });
 
+test("/trips/not-a-uuid is a real 404 (a malformed id is rejected before any DB access)", async ({ page }) => {
+  const res = await page.goto("/trips/not-a-uuid");
+  expect(res?.status()).toBe(404);
+  expect(new URL(page.url()).pathname).toBe("/trips/not-a-uuid");
+});
+
 test("landing shows the trips section between the hero and About (error state without a DB)", async ({ page }) => {
   const res = await page.goto("/");
   expect(res?.status()).toBe(200);

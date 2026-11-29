@@ -86,6 +86,8 @@ export type JoinerRequest = {
   organizerName: string;
 };
 
+export type PublicTripResponse = { trip: FeedTrip; isOwner: boolean };
+
 export type JoinerTripsResponse = { trips: JoinerTrip[]; requests: JoinerRequest[]; suggestedTrips: FeedTrip[] };
 
 export type AdminUserRow = {
