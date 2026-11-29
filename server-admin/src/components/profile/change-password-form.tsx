@@ -8,7 +8,7 @@ import { FormField } from "@/components/form-field";
 import { PasswordInput } from "@/components/password-input";
 import { Button } from "@/components/ui/button";
 import { clientFetch } from "@/lib/client-api";
-import { changePasswordSchema, type ChangePasswordInput } from "server-app/shared";
+import { PASSWORDS_DIFFER, changePasswordSchema, type ChangePasswordInput } from "server-app/shared";
 
 /** Settings card body: a "Change password" button that reveals the password fields. */
 export function ChangePasswordForm() {
@@ -41,7 +41,7 @@ function PasswordFields({ onClose }: { onClose: () => void }) {
   // The schema-level refine only runs once the other fields are valid, so the mismatch is checked here too.
   const [newPassword, confirmPassword] = useWatch({ control, name: ["newPassword", "confirmPassword"] });
   const mismatch = newPassword !== "" && confirmPassword !== "" && newPassword !== confirmPassword;
-  const confirmError = errors.confirmPassword?.message ?? (mismatch ? "Passwords do not match" : undefined);
+  const confirmError = errors.confirmPassword?.message ?? (mismatch ? PASSWORDS_DIFFER : undefined);
 
   async function onSubmit(values: ChangePasswordInput) {
     setServerError(null);

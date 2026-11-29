@@ -12,7 +12,7 @@ import { PasswordInput } from "@/components/password-input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { trackInteraction } from "@/lib/analytics";
 import { safeNext } from "@/lib/safe-next";
-import { ACCOUNT_GENDER_OPTIONS, PHOTO_MAX_BYTES, signUpFormSchema, type SignUpFormInput } from "server-app/shared";
+import { ACCOUNT_GENDER_OPTIONS, PASSWORDS_DIFFER, PHOTO_MAX_BYTES, signUpFormSchema, type SignUpFormInput } from "server-app/shared";
 import { clientFetch } from "@/lib/client-api";
 
 const FIELDS: { name: keyof SignUpFormInput; label: string; type?: string; autoComplete?: string }[] = [
@@ -53,7 +53,7 @@ export function SignUpForm({ next }: { next?: string }) {
   const [password, confirmPassword] = useWatch({ control, name: ["password", "confirmPassword"] });
   const mismatch = password !== "" && confirmPassword !== "" && password !== confirmPassword;
   const fieldError = (name: keyof SignUpFormInput) =>
-    errors[name]?.message ?? (name === "confirmPassword" && mismatch ? "Passwords do not match" : undefined);
+    errors[name]?.message ?? (name === "confirmPassword" && mismatch ? PASSWORDS_DIFFER : undefined);
 
   const canSubmit = isValid && !mismatch && photo !== null && !photoError;
   const showInvalid = (name: keyof SignUpFormInput) => Boolean(fieldError(name)) && (showAll || Boolean(touchedFields[name]));

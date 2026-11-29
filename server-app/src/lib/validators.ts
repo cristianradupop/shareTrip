@@ -52,7 +52,7 @@ export const signUpSchema = z.object({
 });
 export type SignUpInput = z.infer<typeof signUpSchema>;
 
-const PASSWORDS_DIFFER = "Passwords do not match";
+export const PASSWORDS_DIFFER = "Passwords do not match";
 
 // Browser-only: the confirmation never reaches /api/signup, which keeps signUpSchema.
 export const signUpFormSchema = signUpSchema
@@ -78,6 +78,39 @@ export const changePasswordSchema = z
     path: ["newPassword"],
   });
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
+
+export const RESET_LINK_INVALID = "This link is invalid or has expired";
+export const RESET_REQUEST_SENT = "If an account exists for this email, we sent a reset link";
+export const PASSWORD_RESET_DONE = "Password changed, please sign in";
+
+export const forgotPasswordSchema = z.object({ email: signUpSchema.shape.email });
+export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
+
+// 32 random bytes as unpadded base64url.
+export const resetTokenSchema = z.string(RESET_LINK_INVALID).regex(/^[A-Za-z0-9_-]{43}$/, RESET_LINK_INVALID);
+
+export const resetPasswordFormSchema = z
+  .object({
+    newPassword: signUpSchema.shape.password,
+    confirmPassword: z.string(),
+  })
+  .refine((v) => v.confirmPassword === v.newPassword, {
+    message: PASSWORDS_DIFFER,
+    path: ["confirmPassword"],
+  });
+export type ResetPasswordFormInput = z.infer<typeof resetPasswordFormSchema>;
+
+export const resetPasswordSchema = z
+  .object({
+    token: resetTokenSchema,
+    newPassword: signUpSchema.shape.password,
+    confirmPassword: z.string(),
+  })
+  .refine((v) => v.confirmPassword === v.newPassword, {
+    message: PASSWORDS_DIFFER,
+    path: ["confirmPassword"],
+  });
+export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
 
 export const profileSchema = z
   .object({

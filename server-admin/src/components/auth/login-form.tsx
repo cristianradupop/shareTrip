@@ -52,6 +52,11 @@ export function LoginForm({ next }: { next?: string }) {
       <FormField label="Password" htmlFor="password" error={errors.password?.message} invalid={Boolean(errors.password)}>
         <PasswordInput id="password" autoComplete="current-password" aria-invalid={Boolean(errors.password)} {...register("password")} />
       </FormField>
+      <div className="-mt-1 text-right">
+        <Link href="/forgot-password" className="text-sm font-medium text-primary hover:underline">
+          Forgot password?
+        </Link>
+      </div>
 
       {error && (
         <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">

@@ -11,6 +11,13 @@ import {
   canEditTrip,
   changePasswordSchema,
   loginSchema,
+  PASSWORD_RESET_DONE,
+  RESET_LINK_INVALID,
+  RESET_REQUEST_SENT,
+  forgotPasswordSchema,
+  resetPasswordFormSchema,
+  resetPasswordSchema,
+  resetTokenSchema,
   profileSchema,
   signUpFormSchema,
   signUpSchema,
@@ -335,5 +342,87 @@ describe("returnBeforeDeparture", () => {
 
   it("has the agreed message", () => {
     expect(RETURN_BEFORE_DEPARTURE).toBe("Return date can't be before the departure date");
+  });
+});
+
+describe("password reset vocabulary", () => {
+  it("has the agreed messages", () => {
+    expect(RESET_LINK_INVALID).toBe("This link is invalid or has expired");
+    expect(RESET_REQUEST_SENT).toBe("If an account exists for this email, we sent a reset link");
+    expect(PASSWORD_RESET_DONE).toBe("Password changed, please sign in");
+  });
+});
+
+describe("forgotPasswordSchema", () => {
+  it("accepts an email", () => {
+    expect(forgotPasswordSchema.safeParse({ email: "alex@example.test" }).success).toBe(true);
+  });
+
+  it.each([
+    ["empty", ""],
+    ["not an email", "not-an-email"],
+  ])("rejects %s", (_l, email) => {
+    expect(forgotPasswordSchema.safeParse({ email }).success).toBe(false);
+  });
+
+  it("rejects a missing email", () => {
+    expect(forgotPasswordSchema.safeParse({}).success).toBe(false);
+  });
+});
+
+describe("resetTokenSchema", () => {
+  it("accepts a 43-char base64url token", () => {
+    expect(resetTokenSchema.safeParse("A".repeat(43)).success).toBe(true);
+    expect(resetTokenSchema.safeParse("aB3_-".repeat(8) + "xyz").success).toBe(true);
+  });
+
+  it.each([
+    ["too short", "A".repeat(42)],
+    ["too long", "A".repeat(44)],
+    ["bad characters", "A".repeat(42) + "+"],
+    ["padding", "A".repeat(42) + "="],
+    ["empty", ""],
+  ])("rejects %s with RESET_LINK_INVALID", (_l, token) => {
+    const r = resetTokenSchema.safeParse(token);
+    expect(r.success).toBe(false);
+    expect(r.error?.issues[0]?.message).toBe(RESET_LINK_INVALID);
+  });
+
+  it("rejects a non-string", () => {
+    expect(resetTokenSchema.safeParse(123).success).toBe(false);
+  });
+});
+
+describe("resetPasswordFormSchema and resetPasswordSchema", () => {
+  const form = { newPassword: "New-Pass-456", confirmPassword: "New-Pass-456" };
+  const full = { token: "A".repeat(43), ...form };
+
+  it("accepts a valid form and a valid request", () => {
+    expect(resetPasswordFormSchema.safeParse(form).success).toBe(true);
+    expect(resetPasswordSchema.safeParse(full).success).toBe(true);
+  });
+
+  it.each([
+    ["too short", "Aa1"],
+    ["no uppercase", "lowercase-only-1"],
+    ["no lowercase", "UPPERCASE-ONLY-1"],
+    ["no digit", "No-Digits-Here-Ever"],
+  ])("refuses a weak password: %s", (_l, p) => {
+    const bad = { newPassword: p, confirmPassword: p };
+    expect(issues(resetPasswordFormSchema.safeParse(bad)).some((m) => m.startsWith("newPassword"))).toBe(true);
+    expect(resetPasswordSchema.safeParse({ token: full.token, ...bad }).success).toBe(false);
+  });
+
+  it("refuses a mismatched confirmation", () => {
+    const bad = { ...form, confirmPassword: "Other-Pass-789" };
+    expect(issues(resetPasswordFormSchema.safeParse(bad))).toContain("confirmPassword: Passwords do not match");
+    expect(issues(resetPasswordSchema.safeParse({ token: full.token, ...bad }))).toContain(
+      "confirmPassword: Passwords do not match",
+    );
+  });
+
+  it("refuses a malformed token with RESET_LINK_INVALID", () => {
+    const r = resetPasswordSchema.safeParse({ ...full, token: "short" });
+    expect(issues(r)).toContain(`token: ${RESET_LINK_INVALID}`);
   });
 });
