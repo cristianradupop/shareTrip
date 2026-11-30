@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CheckCircle2, ImagePlus } from "lucide-react";
+import { CheckCircle2, FileText, ImagePlus, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
@@ -11,8 +11,9 @@ import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/password-input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { trackInteraction } from "@/lib/analytics";
+import { downscaleImage } from "@/lib/image-downscale";
 import { safeNext } from "@/lib/safe-next";
-import { ACCOUNT_GENDER_OPTIONS, PASSWORDS_DIFFER, PHOTO_MAX_BYTES, signUpFormSchema, type SignUpFormInput } from "server-app/shared";
+import { ACCOUNT_GENDER_OPTIONS, ID_CHECK_MESSAGES, type IdCheckCode, PASSWORDS_DIFFER, PHOTO_MAX_BYTES, signUpFormSchema, type SignUpFormInput } from "server-app/shared";
 import { clientFetch } from "@/lib/client-api";
 
 const FIELDS: { name: keyof SignUpFormInput; label: string; type?: string; autoComplete?: string }[] = [
@@ -35,6 +36,10 @@ export function SignUpForm({ next }: { next?: string }) {
   const [showAll, setShowAll] = useState(false); // highlight every invalid field (after a click on the disabled button)
   const [serverError, setServerError] = useState<string | null>(null);
   const [created, setCreated] = useState(false);
+  const [idNotice, setIdNotice] = useState<string | null>(null);
+  const idRef = useRef<HTMLInputElement>(null);
+  const [idDoc, setIdDoc] = useState<File | null>(null);
+  const [idError, setIdError] = useState<string | null>(null);
 
   const {
     register,
@@ -73,24 +78,53 @@ export function SignUpForm({ next }: { next?: string }) {
     setPreview(URL.createObjectURL(file));
   }
 
+  function onIdChange(file: File | undefined) {
+    if (!file) return;
+    setServerError(null);
+    if (!["image/jpeg", "image/png"].includes(file.type)) {
+      setIdDoc(null); setIdError("The document must be a JPG or PNG image");
+      return;
+    }
+    setIdError(null);
+    setIdDoc(file);
+  }
+
+  function clearId() {
+    setIdDoc(null);
+    setIdError(null);
+    if (idRef.current) idRef.current.value = "";
+  }
+
   async function onSubmit(values: SignUpFormInput) {
     if (!photo) return;
     setServerError(null);
     const data = new FormData();
     Object.entries(values).forEach(([k, v]) => k !== "confirmPassword" && data.append(k, v));
     data.append("photo", photo);
-    const result = await clientFetch("/api/signup", { form: data });
+    if (idDoc) {
+      try {
+        data.append("document", await downscaleImage(idDoc));
+      } catch {
+        setIdError("We could not read this image. Try another file or continue without it");
+        return;
+      }
+    }
+    const result = await clientFetch<{ idError?: IdCheckCode }>("/api/signup", { form: data });
     if (!result.ok) {
       setServerError(result.error);
       return;
     }
+    if (result.idError && result.idError in ID_CHECK_MESSAGES) setIdNotice(ID_CHECK_MESSAGES[result.idError]);
     // Do not refresh here: /signup redirects logged-in users, which would hide the success message.
     trackInteraction("signup");
     setCreated(true);
-    setTimeout(() => {
-      // Full page load, as in the login form (push + refresh raced with the /signup redirect).
-      window.location.assign(safeNext(next) ?? "/");
-    }, 2200);
+    // With a document problem the user leaves with the Continue button, after reading the message.
+    if (!result.idError) setTimeout(goNext, 2200);
+  }
+
+  function goNext() {
+    // Full page load, as in the login form (push + refresh raced with the /signup redirect).
+    window.location.assign(safeNext(next) ?? "/");
   }
 
   if (created) {
@@ -98,7 +132,17 @@ export function SignUpForm({ next }: { next?: string }) {
       <div className="flex flex-col items-center gap-3 py-10 text-center" role="status">
         <CheckCircle2 className="size-14 text-emerald-500" />
         <p className="text-xl font-semibold">Your account has been successfully created</p>
-        <p className="text-sm text-muted-foreground">Taking you to the home page…</p>
+        {idNotice ? (
+          <>
+            <p className="max-w-md text-sm text-destructive">{idNotice}</p>
+            <p className="max-w-md text-sm text-muted-foreground">
+              Your account was created without identity verification. You can upload another document later from Edit profile.
+            </p>
+            <Button type="button" onClick={goNext}>Continue</Button>
+          </>
+        ) : (
+          <p className="text-sm text-muted-foreground">Taking you to the home page…</p>
+        )}
       </div>
     );
   }
@@ -193,6 +237,34 @@ export function SignUpForm({ next }: { next?: string }) {
             {photoError ?? "Upload at least one photo (JPG or PNG, max 2 MB)"}
           </p>
         )}
+      </div>
+
+      <div className="space-y-1.5">
+        <p className="text-sm font-medium">ID card or passport (optional)</p>
+        <div className="flex flex-wrap items-center gap-3">
+          <input
+            ref={idRef}
+            type="file"
+            accept="image/jpeg,image/png"
+            className="hidden"
+            onChange={(e) => onIdChange(e.target.files?.[0])}
+          />
+          <Button type="button" variant="outline" onClick={() => idRef.current?.click()}>
+            <FileText /> {idDoc ? "Change document" : "Choose document"}
+          </Button>
+          {idDoc && (
+            <>
+              <span className="max-w-48 truncate text-xs text-muted-foreground">{idDoc.name}</span>
+              <Button type="button" variant="ghost" size="sm" onClick={clearId}>
+                <X /> Remove
+              </Button>
+            </>
+          )}
+        </div>
+        <p className="text-xs text-muted-foreground">
+          JPG or PNG. Used only to verify your identity. Only you can see it. Add it to get the Verified user badge.
+        </p>
+        {idError && <p className="text-xs text-destructive" role="alert">{idError}</p>}
       </div>
 
       {serverError && (

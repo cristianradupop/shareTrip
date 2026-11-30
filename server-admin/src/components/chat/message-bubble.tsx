@@ -1,6 +1,7 @@
 import type { ChatMessage } from "server-app/shared";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ChatTime } from "@/components/chat/chat-time";
+import { VerifiedBadge } from "@/components/verified-badge";
 import { initials } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -14,13 +15,14 @@ export function PersonAvatar({ name, image, size = "default" }: { name: string; 
   );
 }
 
-export function MessageBubble({ message, mine }: { message: ChatMessage; mine: boolean }) {
+export function MessageBubble({ message, mine, showBadge = false }: { message: ChatMessage; mine: boolean; showBadge?: boolean }) {
   return (
     <li className={cn("flex items-end gap-2", mine && "flex-row-reverse")}>
       <PersonAvatar name={message.senderName} image={message.senderImage} size="sm" />
       <div className={cn("flex max-w-[80%] flex-col gap-1", mine && "items-end")}>
         <p className="text-xs text-muted-foreground">
-          <span className="font-medium text-foreground">{mine ? "You" : message.senderName}</span> · <ChatTime iso={message.createdAt} />
+          <span className="font-medium text-foreground">{mine ? "You" : message.senderName}</span>
+          {showBadge ? <VerifiedBadge verified={message.senderVerified} className="ml-1.5 align-middle" /> : null} · <ChatTime iso={message.createdAt} />
         </p>
         <p
           className={cn(

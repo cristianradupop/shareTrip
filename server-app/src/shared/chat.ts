@@ -22,6 +22,7 @@ export type ChatPerson = {
   userId: string;
   name: string;
   image: string | null;
+  verified: boolean;
   role: "organizer" | "joiner";
 };
 
@@ -57,6 +58,7 @@ export type ChatMessage = {
   senderId: string;
   senderName: string;
   senderImage: string | null;
+  senderVerified: boolean;
   body: string;
   createdAt: string;
 };

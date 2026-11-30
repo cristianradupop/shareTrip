@@ -81,7 +81,7 @@ export function ProfileForm({ firstName, lastName, phone, address, birthDate, ge
     }
     if (photo) form.set("photo", photo);
 
-    const result = await clientFetch("/api/profile", { method: "PATCH", form });
+    const result = await clientFetch<{ verificationCleared?: boolean }>("/api/profile", { method: "PATCH", form });
     if (!result.ok) {
       setServerError(result.error);
       return;
@@ -91,6 +91,9 @@ export function ProfileForm({ firstName, lastName, phone, address, birthDate, ge
     setPhotoError(null);
     reset(values);
     toast.success("Profile saved");
+    if (result.verificationCleared) {
+      toast.warning("Your name no longer matches your identity document, so the Verified user badge was removed. Upload the document again to get it back.");
+    }
     router.refresh();
     onSaved();
   }

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { ProfileForm } from "@/components/profile/profile-form";
 import { Button } from "@/components/ui/button";
 import { UserAvatar } from "@/components/user-menu";
+import { VerifiedBadge } from "@/components/verified-badge";
 import { accountGenderLabel } from "@/lib/format";
 import type { AccountGender } from "server-app/shared";
 
@@ -23,7 +24,7 @@ type ProfileCardProps = {
   };
 };
 
-export function ProfileCard({ user }: ProfileCardProps) {
+export function ProfileCard({ user, verified = false }: ProfileCardProps & { verified?: boolean }) {
   const [editing, setEditing] = useState(false);
 
   const rows: [string, string][] = [
@@ -40,7 +41,9 @@ export function ProfileCard({ user }: ProfileCardProps) {
       <div className="flex flex-wrap items-center gap-4">
         <UserAvatar name={user.name} image={user.image} className="size-16" />
         <div className="min-w-0 flex-1">
-          <p className="text-lg font-semibold">{user.name}</p>
+          <p className="flex flex-wrap items-center gap-x-2 text-lg font-semibold">
+            {user.name} <VerifiedBadge verified={verified} />
+          </p>
           <p className="text-sm text-muted-foreground">TripTogether traveler</p>
         </div>
         {!editing && (

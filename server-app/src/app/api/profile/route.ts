@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
-import { user } from "@/db/schema";
+import { identityVerifications, user } from "@/db/schema";
+import { deleteVerification } from "@/data/identity";
 import { accountSubject, buildEvent, changedFields, recordEvent } from "@/lib/audit";
 import {
   checkSameOrigin,
@@ -10,8 +11,9 @@ import {
   requireJson,
   requireMultipart,
 } from "@/lib/api-auth";
+import { nameMatches } from "@/lib/name-match";
 import { errorSummary } from "@/lib/safe-error";
-import { deleteProfilePhoto, uploadProfilePhoto } from "@/lib/storage";
+import { deleteIdDocument, deleteProfilePhoto, uploadProfilePhoto } from "@/lib/storage";
 import { profileSchema } from "@/lib/validators";
 
 async function removeProfilePhotoBestEffort(url: string | null | undefined) {
@@ -19,6 +21,15 @@ async function removeProfilePhotoBestEffort(url: string | null | undefined) {
     await deleteProfilePhoto(url);
   } catch (error) {
     console.error("Could not clean up a profile photo", errorSummary(error));
+  }
+}
+
+async function removeIdImageBestEffort(path: string | null | undefined) {
+  if (!path) return;
+  try {
+    await deleteIdDocument(path);
+  } catch (error) {
+    console.error("Could not clean up an ID image", errorSummary(error));
   }
 }
 
@@ -90,11 +101,31 @@ export async function PATCH(req: Request) {
       const fields = changedFields(before, updates, ["name", "image"]);
       if (updates.image !== undefined && before.image !== updates.image) fields.push("photo");
       await tx.update(user).set(updates).where(eq(user.id, guard.user.id));
+      const actor = { id: guard.user.id, name: guard.user.name, role: "holder" as const };
       if (fields.length > 0) {
-        const actor = { id: guard.user.id, name: guard.user.name, role: "holder" as const };
         await recordEvent(tx, buildEvent("account.edited", actor, accountSubject(before), { changedFields: fields }));
       }
-      return { oldImage: before.image };
+      // A name that no longer matches the verified document drops the verification.
+      let clearedImage: string | null = null;
+      if (values.firstName !== undefined || values.lastName !== undefined) {
+        const [verification] = await tx
+          .select()
+          .from(identityVerifications)
+          .where(eq(identityVerifications.userId, guard.user.id))
+          .limit(1);
+        if (verification?.mrzSurname && verification.mrzGivenNames !== undefined) {
+          const names = {
+            firstName: values.firstName ?? before.firstName,
+            lastName: values.lastName ?? before.lastName,
+          };
+          if (!nameMatches(names, [verification.mrzSurname, verification.mrzGivenNames])) {
+            await deleteVerification(tx, guard.user.id);
+            await recordEvent(tx, buildEvent("account.id_cleared", actor, accountSubject(before)));
+            clearedImage = verification.imagePath;
+          }
+        }
+      }
+      return { oldImage: before.image, clearedImage };
     });
     if (!result) {
       if (uploadedUrl) await removeProfilePhotoBestEffort(uploadedUrl);
@@ -102,6 +133,10 @@ export async function PATCH(req: Request) {
     }
     if (uploadedUrl && result.oldImage !== uploadedUrl) {
       await removeProfilePhotoBestEffort(result.oldImage);
+    }
+    if (result.clearedImage) {
+      await removeIdImageBestEffort(result.clearedImage);
+      return Response.json({ ok: true, verificationCleared: true });
     }
   } catch (error) {
     console.error("Could not update the profile", errorSummary(error));

@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
+import { IdVerificationCard } from "@/components/profile/id-verification-card";
 import { ProfileCard } from "@/components/profile/profile-card";
+import { apiGet } from "@/lib/api";
 import { requireUser } from "@/lib/session";
+import type { IdVerificationView } from "server-app/shared";
 
 export const metadata: Metadata = { title: "My Profile" };
 
 export default async function JoinerProfilePage() {
   const user = await requireUser();
+  const { verification } = await apiGet<{ verification: IdVerificationView | null }>("/api/profile/verification");
 
   return (
     <div className="space-y-6">
@@ -15,6 +19,7 @@ export default async function JoinerProfilePage() {
         <p className="mt-2 text-sm text-muted-foreground">Your traveler details and contact information.</p>
       </header>
       <ProfileCard
+        verified={Boolean(verification?.verified)}
         user={{
           name: user.name,
           username: user.username,
@@ -28,6 +33,7 @@ export default async function JoinerProfilePage() {
           image: user.image,
         }}
       />
+      <IdVerificationCard verification={verification} />
     </div>
   );
 }

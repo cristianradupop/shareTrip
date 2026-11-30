@@ -8,6 +8,7 @@ import type { FeedTrip } from "server-app/shared";
 import { feedCardView, type TransportKey } from "@/lib/feed-card";
 import { isPlainClick } from "@/lib/feed-restore";
 import { formatDay, formatMoney, GENDER_LABEL, TRANSPORT_LABEL } from "@/lib/format";
+import { VerifiedBadge } from "@/components/verified-badge";
 import { cn } from "@/lib/utils";
 
 const ICONS: Record<TransportKey, LucideIcon> = {
@@ -135,6 +136,7 @@ export function FeedTripCard({
           <div className="flex min-w-0 items-center gap-2">
             <UserAvatar name={trip.organizerName} image={trip.organizerImage} className="size-8" />
             <span className="truncate text-sm font-medium">{trip.organizerName}</span>
+            <VerifiedBadge verified={trip.organizerVerified} />
           </div>
           {action && <div className="relative z-20">{action}</div>}
         </div>

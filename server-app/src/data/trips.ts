@@ -2,6 +2,7 @@
 import { and, asc, count, desc, eq, getTableColumns, gt, gte, inArray, ne, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { tripMembers, tripRequests, trips, user } from "@/db/schema";
+import { verifiedExpr } from "@/data/identity";
 import { buildEvent, changedFields, recordEvent, tripSubject, type Actor } from "@/lib/audit";
 import { encodeFeedCursor } from "@/lib/feed-params";
 import { isTripFull, viewerJoinState, type AccountGender, type RequestStatus } from "@/lib/join-rules";
@@ -244,7 +245,8 @@ export async function getJoinerTripsPage(joinerId: string, paging: Paging) {
 
 // ---------------- Community feed ----------------
 
-const feedColumns = {
+// A function: the badge date must be today's at query time, not at module load.
+const feedColumns = () => ({
   id: trips.id,
   city: trips.destinationCity,
   country: trips.destinationCountry,
@@ -263,8 +265,9 @@ const feedColumns = {
   joined: joinedExpr,
   organizerName: sql<string>`${user.firstName} || ' ' || left(${user.lastName}, 1) || '.'`,
   organizerImage: user.image,
+  organizerVerified: verifiedExpr(user.id),
   photoUrl: trips.photoUrl,
-};
+});
 
 type FeedRow = {
   id: string;
@@ -284,6 +287,7 @@ type FeedRow = {
   joined: number;
   organizerName: string;
   organizerImage: string | null;
+  organizerVerified?: boolean;
   photoUrl: string | null;
   // Present only when the query was run for a viewer.
   isMember?: boolean;
@@ -319,6 +323,7 @@ export const toFeedTrip = (r: FeedRow, viewer?: FeedViewer): FeedTrip => ({
   joined: r.joined,
   organizerName: r.organizerName,
   organizerImage: r.organizerImage,
+  organizerVerified: Boolean(r.organizerVerified),
   photoUrl: r.photoUrl,
   ...(viewer && {
     viewerState: viewerJoinState({
@@ -351,7 +356,7 @@ export async function getFeed(opts: FeedScope & { city?: string; cursor?: { ts: 
   }
 
   const rows = await db
-    .select({ ...feedColumns, ...viewerColumns(opts.viewer) })
+    .select({ ...feedColumns(), ...viewerColumns(opts.viewer) })
     .from(trips)
     .innerJoin(user, eq(user.id, trips.organizerId))
     .where(and(...conditions))
@@ -372,7 +377,7 @@ export async function getTripsSince(since: Date, city?: string, scope: FeedScope
   const conditions = [...visibleConditions(scope), gt(trips.createdAt, since)];
   if (city) conditions.push(sql`lower(${trips.destinationCity}) = ${city.toLowerCase()}`);
   const rows = await db
-    .select({ ...feedColumns, ...viewerColumns(scope.viewer) })
+    .select({ ...feedColumns(), ...viewerColumns(scope.viewer) })
     .from(trips)
     .innerJoin(user, eq(user.id, trips.organizerId))
     .where(and(...conditions))
@@ -384,7 +389,7 @@ export async function getTripsSince(since: Date, city?: string, scope: FeedScope
 /** One visible trip for the public detail page; the organizer id lets the handler compute `isOwner` and is never sent. */
 export async function getPublicTrip(id: string, viewer?: FeedViewer): Promise<{ trip: FeedTrip; organizerId: string } | null> {
   const [row] = await db
-    .select({ ...feedColumns, ...viewerColumns(viewer), organizerId: trips.organizerId })
+    .select({ ...feedColumns(), ...viewerColumns(viewer), organizerId: trips.organizerId })
     .from(trips)
     .innerJoin(user, eq(user.id, trips.organizerId))
     .where(and(eq(trips.id, id), ...visibleConditions({})))
@@ -407,7 +412,7 @@ export async function getActiveCities(scope: FeedScope = {}) {
 /** Suggested trips for a joiner with no upcoming trips: random public trips excluding their own memberships. */
 export async function getSuggestedTrips(joinerId: string, limit: number = 3): Promise<FeedTrip[]> {
   const rows = await db
-    .select({ ...feedColumns, ...viewerColumns() })
+    .select({ ...feedColumns(), ...viewerColumns() })
     .from(trips)
     .innerJoin(user, eq(user.id, trips.organizerId))
     .where(
