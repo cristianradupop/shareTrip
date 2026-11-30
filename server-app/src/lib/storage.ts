@@ -13,7 +13,7 @@ function client() {
 }
 
 // Check the real file signature, not just the browser-provided MIME type.
-function detectImageType(bytes: Uint8Array): "jpg" | "png" | null {
+export function detectImageType(bytes: Uint8Array): "jpg" | "png" | null {
   if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "jpg";
   const png = [0x89, 0x50, 0x4e, 0x47];
   if (png.every((b, i) => bytes[i] === b)) return "png";
@@ -51,6 +51,45 @@ export async function deleteProfilePhoto(url: string | null | undefined) {
   const i = url.indexOf(marker);
   if (i === -1) return;
   await client().storage.from(bucket).remove([url.slice(i + marker.length)]);
+}
+
+// Identity documents: private bucket, only ever read through a short-lived signed URL.
+const idBucket = () => process.env.SUPABASE_ID_BUCKET || "id-documents";
+const ID_PATH = /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|png)|seed\/[A-Za-z0-9_-]+\.png)$/;
+
+export type IdUploadResult = { ok: true; path: string } | { ok: false; error: string };
+
+export async function uploadIdDocument(bytes: Uint8Array, ext: "jpg" | "png"): Promise<IdUploadResult> {
+  const path = `${crypto.randomUUID()}.${ext}`;
+  const { error } = await client().storage.from(idBucket()).upload(path, bytes, {
+    contentType: ext === "jpg" ? "image/jpeg" : "image/png",
+  });
+  if (error) return { ok: false, error: "Could not upload the document. Try again." };
+  return { ok: true, path };
+}
+
+// Used only by the demo seed script: a fixed path per user, so a repeated run overwrites instead of piling up.
+export async function uploadSeedIdDocument(userId: string, bytes: Uint8Array): Promise<IdUploadResult> {
+  const path = `seed/${userId}.png`;
+  if (!ID_PATH.test(path)) return { ok: false, error: "Invalid user id for a seed document" };
+  const { error } = await client().storage.from(idBucket()).upload(path, bytes, { contentType: "image/png", upsert: true });
+  if (error) return { ok: false, error: "Could not upload the document. Try again." };
+  return { ok: true, path };
+}
+
+// Best effort, and refuses any path that is not a generated name or a seed file.
+export async function deleteIdDocument(path: string): Promise<void> {
+  if (!ID_PATH.test(path)) return;
+  try {
+    await client().storage.from(idBucket()).remove([path]);
+  } catch {
+    // ignored on purpose
+  }
+}
+
+export async function signIdDocumentUrl(path: string): Promise<string | null> {
+  const { data, error } = await client().storage.from(idBucket()).createSignedUrl(path, 60);
+  return error || !data ? null : data.signedUrl;
 }
 
 // Best effort: a leftover file is harmless, a failed cleanup must not fail the request.

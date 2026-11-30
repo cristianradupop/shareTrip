@@ -18,6 +18,7 @@ const base: FeedTrip = {
   joined: 1,
   organizerName: "Ana P.",
   organizerImage: null,
+  organizerVerified: false,
   photoUrl: null,
   status: "active",
 };

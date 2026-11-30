@@ -85,6 +85,18 @@ export default function PrivacyPage() {
         kept until your account is deleted, when they are deleted too. The audit log records that a direct chat was started,
         never what was said.
       </p>
+      <h3 className="mt-4 font-medium">Identity documents (optional)</h3>
+      <p className="mt-1">
+        You can add an ID card or passport photo, at sign-up or later in Edit profile, to get the Verified user badge. The
+        image is read on our server only (OCR) to check that the machine-readable lines are valid, the document has not
+        expired and the name matches your account. It is stored in a private bucket and only you can see it, through
+        short-lived links. Admins see only the status, the document type and the expiry date, never the image. We store
+        these fields: the document type, the issuing country, the expiry date, your name as read from the document and
+        the verification date. The document number is not stored as a field, only as a keyed hash, to stop the same
+        document being used by several accounts; the personal number (CNP) is not stored as a field either. The uploaded
+        image itself does show them, and it is kept privately until you remove the document from Edit profile or your
+        account is deleted.
+      </p>
       <h3 className="mt-4 font-medium">Security data</h3>
       <p className="mt-1">
         Each sign-in session stores your IP address and user agent. Rate-limit counters keyed by your IP address (sign-in, sign-up)

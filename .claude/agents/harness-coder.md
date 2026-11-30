@@ -17,6 +17,7 @@ Rules:
 - Handle errors and invalid input on every path you touch. Never log secrets or personal data. Use parameterised queries and the project's existing escaping and validation helpers.
 - Run exactly the tests named for your task (the orchestrator gives you the command). Tests for later tasks are expected to fail; ignore them. Then run the tests of earlier tasks if you touched their files. Use quiet reporters.
 - At most 3 test runs to get to green. Then stop and report what fails and why.
+- When the task includes a real-world check that the unit tests mock (OCR, an external API, a rendered file), run it on every variant the spec names (for example every document format), not only the first.
 - If a test or the test configuration looks wrong, or the plan doesn't work against the real code, stop and report it with the evidence. Never weaken a test or work around the plan.
 
 Return at most 15 lines: files changed, the test command and its result, and anything the reviewer should look at.

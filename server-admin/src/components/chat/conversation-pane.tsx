@@ -21,6 +21,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { TripCover } from "@/components/trips/trip-cover";
 import { clientFetch } from "@/lib/client-api";
 import { mergeMessages, pollAfter, inboxHref } from "@/lib/chat";
+import { VerifiedBadge } from "@/components/verified-badge";
 import { formatDateRange } from "@/lib/format";
 import { useVisibleInterval } from "@/lib/use-visible-interval";
 
@@ -181,6 +182,7 @@ export function ConversationPane({ conversationId, draft, unreadHint, currentUse
               <div className="flex shrink-0 items-center gap-2 text-sm">
                 <PersonAvatar name={counterpart.name} image={counterpart.image} size="sm" />
                 <span className="hidden max-w-32 truncate sm:inline">{counterpart.name}</span>
+                <VerifiedBadge verified={counterpart.verified} className="hidden sm:inline-flex" />
               </div>
             ) : null}
           </>
@@ -202,7 +204,7 @@ export function ConversationPane({ conversationId, draft, unreadHint, currentUse
           </li>
         ) : null}
         {messages.map((message) => (
-          <MessageBubble key={message.id} message={message} mine={message.senderId === currentUserId} />
+          <MessageBubble key={message.id} message={message} mine={message.senderId === currentUserId} showBadge={header?.kind === "group"} />
         ))}
       </ul>
 

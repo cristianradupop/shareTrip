@@ -21,6 +21,7 @@ import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { UrlPagination } from "@/components/list-pagination";
 import { UserAvatar } from "@/components/user-menu";
+import { VerifiedBadge } from "@/components/verified-badge";
 import type { AdminUserRow, PageMeta } from "server-app/shared";
 import { clientFetch } from "@/lib/client-api";
 
@@ -100,13 +101,14 @@ export function UsersTable({
               <TableHead>Phone</TableHead>
               <TableHead>Role</TableHead>
               <TableHead>Status</TableHead>
+              <TableHead>Identity</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {users.length === 0 && (
               <TableRow>
-                <TableCell colSpan={6} className="py-10 text-center text-muted-foreground">
+                <TableCell colSpan={7} className="py-10 text-center text-muted-foreground">
                   No users found.
                 </TableCell>
               </TableRow>
@@ -137,6 +139,19 @@ export function UsersTable({
                   </TableCell>
                   <TableCell>
                     {u.banned ? <Badge variant="destructive">Banned</Badge> : <Badge variant="outline">Active</Badge>}
+                  </TableCell>
+                  <TableCell className="text-xs">
+                    {u.verification ? (
+                      <div className="space-y-0.5">
+                        <VerifiedBadge verified={u.verification.status === "verified"} />
+                        {u.verification.status === "expired" && <p className="font-medium text-muted-foreground">Expired</p>}
+                        <p className="text-muted-foreground">
+                          {u.verification.docType === "passport" ? "Passport" : "ID card"} · {u.verification.status === "expired" ? "expired" : "until"} {u.verification.expiresOn}
+                        </p>
+                      </div>
+                    ) : (
+                      <span className="text-muted-foreground">-</span>
+                    )}
                   </TableCell>
                   <TableCell>
                     <div className="flex justify-end gap-1">

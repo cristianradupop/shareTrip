@@ -97,6 +97,28 @@ describe("startDirect", () => {
   });
 });
 
+describe("verified badge flags", () => {
+  const withVerified = (v: unknown) => {
+    (ROW as Record<string, unknown>).verified = v;
+  };
+  beforeEach(() => withVerified(undefined));
+
+  it.each([[true], [false]])("a posted message carries senderVerified=%s from the sender row", async (v) => {
+    withVerified(v);
+    const msg = await postMessage(TRIP, "org-1", "hi");
+    expect(msg.senderVerified).toBe(v);
+  });
+
+  it("senderVerified is false (not undefined) when the row has no flag", async () => {
+    expect((await postMessage(TRIP, "org-1", "hi")).senderVerified).toBe(false);
+  });
+
+  it("a direct-chat first message carries senderVerified too", async () => {
+    withVerified(true);
+    expect((await startDirect(TRIP, JOINER, ACTOR, "hello")).message.senderVerified).toBe(true);
+  });
+});
+
 describe("postMessage", () => {
   it("upserts the group conversation with id = trip id, then stores the message from the sender", async () => {
     await postMessage(TRIP, "org-1", "Meet at gate 4");

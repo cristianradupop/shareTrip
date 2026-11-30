@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ConversationSummary } from "server-app/shared";
 import { TripCover } from "@/components/trips/trip-cover";
 import { ChatTime } from "@/components/chat/chat-time";
+import { VerifiedBadge } from "@/components/verified-badge";
 import { inboxHref } from "@/lib/chat";
 import { cn } from "@/lib/utils";
 
@@ -42,6 +43,7 @@ export function ConversationList({ conversations, selectedId, basePath }: { conv
               </span>
               <span className="block truncate text-xs text-muted-foreground">
                 {item.kind === "direct" && item.counterpart ? `Direct · ${item.counterpart.name}` : "Group chat"}
+                {item.kind === "direct" && item.counterpart?.verified ? <VerifiedBadge verified className="ml-2 align-middle" /> : null}
               </span>
               <span className="mt-0.5 flex items-center justify-between gap-2">
                 <span className={cn("truncate text-sm", item.unread > 0 ? "font-medium" : "text-muted-foreground")}>

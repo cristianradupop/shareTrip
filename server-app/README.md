@@ -18,9 +18,18 @@ Only server-app: `pnpm --filter server-app dev`. Tests: `pnpm test:file server-a
 
 Names only; see `.env.example` for what each one is. Secrets live in `server-app/.env.local` and in the Vercel project of this module.
 
-`DATABASE_URL`, `DIRECT_URL`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SUPABASE_PHOTOS_BUCKET`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `ADMIN_EMAIL`, `ADMIN_USERNAME`, `ADMIN_PASSWORD` (the last three only for `pnpm db:seed-admin`).
+`DATABASE_URL`, `DIRECT_URL`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SUPABASE_PHOTOS_BUCKET`, `SUPABASE_ID_BUCKET`, `IDENTITY_HASH_SECRET`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `ADMIN_EMAIL`, `ADMIN_USERNAME`, `ADMIN_PASSWORD` (the last three only for `pnpm db:seed-admin`).
 
 `BETTER_AUTH_URL` is the origin of the UI (`server-admin`), not of this module: the browser talks to the UI, which proxies `/api/*` here, and Better Auth checks the request origin against it.
+
+## Identity verification release
+
+Steps, in order (ADR 0009).
+
+1. Before the merge: set `IDENTITY_HASH_SECRET` (a long random string, never rotate it casually: it keys the document-number hashes) and optionally `SUPABASE_ID_BUCKET` (default `id-documents`) in the Vercel `server-app` project and in `.env.local`.
+2. Before the merge, after review and with the human's OK: `pnpm db:migrate` (applies `0007`, additive) and `pnpm db:setup-storage` (creates the private ID bucket). The feed, trip and chat queries read the new table, so applying it before the deploy avoids the window in which they would fail; `migrate.yml` then finds nothing left to apply.
+3. After the deploy, with the human's OK: `pnpm db:seed-verification`, which gives half of the non-admin accounts a verified demo document. Run it with `--dry-run` first (it only reports: `pnpm exec tsx --conditions=react-server --env-file=.env.local scripts/seed-verification.ts --dry-run` from `server-app/`; the first line says the mode). It skips users that already have a verification or removed theirs on purpose, so it can be repeated.
+4. Test set: `server-app/demo-ids/{valid,expired,name-mismatch}.png` belong to the invented holder Maria Popescu (use that name on the account to try them). Regenerate them with `pnpm exec tsx scripts/generate-id-specimens.ts` and prove the OCR still reads them with `DATABASE_URL=x pnpm exec tsx --conditions=react-server scripts/ocr-specimens.ts` (both from `server-app/`; no database or `.env.local` needed). Specimens are rendered with Playwright Chromium (`pnpm exec playwright install chromium` once).
 
 ## Authorization
 
@@ -38,7 +47,7 @@ Auth: public = no session needed, user = any signed-in account, admin = role `ad
 | GET | `/api/health` | public | none | `{ status: "ok" }` |
 | GET, POST | `/api/auth/[...all]` | public (Better Auth decides) | Better Auth routes (sign-in, sign-out, get-session; its own sign-up path is disabled, use `/api/signup`); DB rate limited | Better Auth responses |
 | GET | `/api/session` | public | none (reads the cookie) | `{ user: SessionUser \| null }`, `Cache-Control: private, no-store` |
-| POST | `/api/signup` | public | multipart: `username`, `password`, `firstName`, `lastName`, `email`, `phone`, `address`, `birthDate`, `photo` (JPG/PNG, max 2 MB) | `{ ok: true }` and the session cookie; 400 invalid data or photo, 409 username or email taken, 429 with `Retry-After` after 10 attempts per IP per hour (every attempt counts) |
+| POST | `/api/signup` | public | multipart: `username`, `password`, `firstName`, `lastName`, `email`, `phone`, `address`, `birthDate`, `photo` (JPG/PNG, max 2 MB), optional `document` (JPG/PNG photo of an ID card or passport) | `{ ok: true }` and the session cookie, plus `verified: true` or `idError` (a code such as `unreadable`, `expired`, `name_mismatch`, `already_used`) when the document was not accepted: the account is created unverified; 400 invalid data or photo, 409 username or email taken, 429 with `Retry-After` after 10 attempts per IP per hour (every attempt counts) |
 | POST | `/api/password/forgot` | public | JSON `email` | `{ ok: true }` for every well-formed email, known, unknown or over the per-IP / per-email limit (the mail is sent after the response, only for a known account); 400 invalid email, 403 foreign Origin, 415 not JSON |
 | POST | `/api/password/check` | public | JSON `token` | `{ ok: true, valid: boolean }` (does not consume the token; a malformed token is `valid: false`); 403 foreign Origin, 415 not JSON |
 | POST | `/api/password/reset` | public | JSON `token`, `newPassword`, `confirmPassword` | `{ ok: true }` (sets the password, revokes all sessions, logs `account.password_reset`); 400 invalid data or invalid/expired/used link, 403 foreign Origin, 415 not JSON, 500 failure |
@@ -55,7 +64,11 @@ Auth: public = no session needed, user = any signed-in account, admin = role `ad
 | GET | `/api/organizer/trips/[id]/requests` | user, the trip's organizer only (admins get no exception) | query `pendingPage`, `pendingSize`, `membersPage`, `membersSize` | `{ pending: Person[], members: Person[], pendingMeta, membersMeta }` (name, image, age, gender only; each section paged with `PageMeta`), `Cache-Control: private, no-store`; 404 unknown trip or not yours |
 | PATCH | `/api/organizer/trips/[id]/requests/[userId]` | user, the trip's organizer only | JSON `action`: `approve` or `decline` | `{ ok: true }`, approve also `autoDeclined` (other requests declined when the trip filled); 400 bad action, 404 unknown trip or not yours, 409 not pending, full, departed or gender mismatch |
 | POST | `/api/profile/password` | user | JSON `currentPassword`, `newPassword`, `confirmPassword` | `{ ok: true }`; 400 invalid or wrong current password, 401 not signed in, 403 foreign Origin, 415 wrong content type, 429 rate limited, 500 failure |
-| PATCH | `/api/profile` | user | JSON or multipart `firstName`, `lastName`, `phone`, `address`, `birthDate`, `gender`, `photo` | `{ ok: true }`; 400 invalid |
+| PATCH | `/api/profile` | user | JSON or multipart `firstName`, `lastName`, `phone`, `address`, `birthDate`, `gender`, `photo` | `{ ok: true }`, plus `verificationCleared: true` when a name change removed the identity verification; 400 invalid |
+| GET | `/api/profile/verification` | user | none | `{ verification }` (document type, issuing country, expiry, verification date) or `null` |
+| POST | `/api/profile/verification` | user | multipart `document` (JPG/PNG) | `{ ok: true, verification }`; 422 `{ error, idError }` when the document is rejected (also `already_used`), 400 no file, 429 rate limited, 500 failure |
+| DELETE | `/api/profile/verification` | user | none | `{ ok: true }`; 404 no document |
+| GET | `/api/profile/verification/image` | user | none | `{ url }`, a short-lived signed link to the caller's own private image; 404 no document |
 | GET | `/api/organizer/trips` | user | query `limit` (1 to 50, preview, no paging), or `page`, `size` | `{ trips: OrganizerTrip[] }` (own trips only); without `limit` also `page`, `size`, `total`, `pages` |
 | GET | `/api/joiner/trips` | user | query `list` = `trips` \| `requests` \| `suggested`; `page`, `size` (paged), or `limit` (1 to 50, preview); `when=upcoming` (trips preview) | paged: `{ trips: JoinerTrip[], page, size, total, pages }` or `{ requests: JoinerRequest[], page, size, total, pages }`; preview with `limit`: `{ trips }` (upcoming, `when=upcoming` required), `{ requests }` or `{ suggestedTrips }` (`limit` required), no paging fields; 400 "Unknown list" (also when `list` is missing), "Unknown filter", "Missing limit"; an invalid `limit` (0, negative, not a number) on `list=trips\|requests` falls back to the paged form, bounded by `size` |
 | GET | `/api/joiner/trips/[id]` | user | none | `{ trip: JoinerTripDetail }` (`Cache-Control: private, no-store`) for a trip the caller has requested or joined; 404 "Trip not found" for a malformed id, an unknown trip or one the caller has no request or membership for |

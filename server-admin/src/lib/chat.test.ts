@@ -5,7 +5,7 @@ import { inboxHref, mergeMessages, pollAfter } from "./chat";
 //   mergeMessages(current, incoming): ChatMessage[]            dedupe by id, sort by (createdAt, id)
 //   pollAfter(messages): string | null                          newest createdAt minus 10 s, ISO; null when empty
 //   inboxHref(base, { c?, trip?, with? }): string               base = "/joiner/messages" | "/organizer/messages"
-const m = (id: string, createdAt: string) => ({ id, conversationId: "c", senderId: "u", senderName: "U", senderImage: null, body: id, createdAt });
+const m = (id: string, createdAt: string) => ({ id, conversationId: "c", senderId: "u", senderName: "U", senderImage: null, senderVerified: false, body: id, createdAt });
 const ids = (xs: { id: string }[]) => xs.map((x) => x.id);
 
 describe("mergeMessages", () => {

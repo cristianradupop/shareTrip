@@ -8,6 +8,7 @@ const seen = vi.hoisted(() => ({
   offset: undefined as number | undefined,
   limit: undefined as number | undefined,
   total: 0,
+  extra: {} as Record<string, unknown>,
 }));
 
 vi.mock("server-only", () => ({}));
@@ -16,7 +17,7 @@ vi.mock("@/db/client", () => {
   const rows = (): unknown => {
     const p: unknown = new Proxy(function () {}, {
       get(_t, prop) {
-        if (prop === "then") return (res: (v: unknown) => unknown) => Promise.resolve([{ total: seen.total, createdAt: new Date(0) }]).then(res);
+        if (prop === "then") return (res: (v: unknown) => unknown) => Promise.resolve([{ total: seen.total, createdAt: new Date(0), ...seen.extra }]).then(res);
         if (prop === "where") return (w: unknown) => ((seen.where = w), p);
         if (prop === "offset") return (n: number) => ((seen.offset = n), p);
         if (prop === "limit") return (n: number) => ((seen.limit = n), p);
@@ -42,6 +43,7 @@ beforeEach(() => {
   seen.offset = undefined;
   seen.limit = undefined;
   seen.total = 0;
+  seen.extra = {};
 });
 
 describe("GET /api/admin/users paging", () => {
@@ -82,6 +84,30 @@ describe("GET /api/admin/users paging", () => {
     const body = await (await list("page=2&size=10")).json();
     expect(body).toMatchObject({ page: 2, size: 10, total: 25, pages: 3 });
     expect(Array.isArray(body.users)).toBe(true);
+  });
+});
+
+describe("GET /api/admin/users verification", () => {
+  it("gives every user a verification key, null when there is no document, and no image path or hash", async () => {
+    seen.total = 1;
+    const body = await (await list("")).json();
+    expect(body.users[0]).toHaveProperty("verification", null);
+    expect(JSON.stringify(body)).not.toMatch(/imagePath|docHash|doc_hash/);
+  });
+
+  it("a future expiry is verified, with type and expiry", async () => {
+    seen.total = 1;
+    seen.extra = { docType: "passport", docExpiresOn: "2999-12-31", imagePath: "private.jpg", docHash: "h" };
+    const body = await (await list("")).json();
+    expect(body.users[0].verification).toEqual({ status: "verified", docType: "passport", expiresOn: "2999-12-31" });
+    expect(JSON.stringify(body)).not.toMatch(/private\.jpg|imagePath|docHash|"h"/);
+  });
+
+  it("a past expiry is expired", async () => {
+    seen.total = 1;
+    seen.extra = { docType: "id_card", docExpiresOn: "2000-01-01" };
+    const body = await (await list("")).json();
+    expect(body.users[0].verification).toEqual({ status: "expired", docType: "id_card", expiresOn: "2000-01-01" });
   });
 });
 

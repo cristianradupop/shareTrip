@@ -5,3 +5,4 @@ export * from "./trips";
 export * from "./trip-members";
 export * from "./trip-requests";
 export * from "./chat";
+export * from "./identity";
