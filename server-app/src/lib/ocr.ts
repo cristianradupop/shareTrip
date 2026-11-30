@@ -41,28 +41,44 @@ export async function recognizeMrz(bytes: Uint8Array): Promise<string> {
   if (!size || size.width === 0 || size.height === 0) throw new Error("Unknown image size");
   const top = Math.floor(size.height * (1 - BAND_RATIO));
 
-  const worker = await createWorker("eng", undefined, {
-    langPath: path.join(process.cwd(), "ocr"),
-    gzip: false,
-    cacheMethod: "none",
-  });
+  // The timeout covers the whole run, starting the worker included: a worker that crashes while loading leaves
+  // createWorker pending forever, and the request must still end well inside the function's maxDuration.
+  let worker: Awaited<ReturnType<typeof createWorker>> | undefined;
   let timer: NodeJS.Timeout | undefined;
-  try {
+  let done = false;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error("OCR timeout")), OCR_TIMEOUT_MS);
+  });
+  const run = async () => {
+    const started = await createWorker("eng", undefined, {
+      langPath: path.join(process.cwd(), "ocr"),
+      gzip: false,
+      cacheMethod: "none",
+    });
+    // Started after the timeout already answered: shut it down instead of leaking it.
+    if (done) {
+      void started.terminate().catch(() => {});
+      throw new Error("OCR timeout");
+    }
+    worker = started;
     await worker.setParameters({
       tessedit_pageseg_mode: PSM.SINGLE_BLOCK,
       tessedit_char_whitelist: "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<",
       preserve_interword_spaces: "0",
     });
-    const timeout = new Promise<never>((_, reject) => {
-      timer = setTimeout(() => reject(new Error("OCR timeout")), OCR_TIMEOUT_MS);
+    const result = await worker.recognize(Buffer.from(bytes), {
+      rectangle: { left: 0, top, width: size.width, height: size.height - top },
     });
-    const result = await Promise.race([
-      worker.recognize(Buffer.from(bytes), { rectangle: { left: 0, top, width: size.width, height: size.height - top } }),
-      timeout,
-    ]);
     return result.data.text;
+  };
+  try {
+    const running = run();
+    running.catch(() => {}); // a late failure after the timeout must not become an unhandled rejection
+    return await Promise.race([running, timeout]);
   } finally {
+    done = true;
     clearTimeout(timer);
-    await worker.terminate();
+    // Never wait on terminate: a stuck worker must not hold the response.
+    void worker?.terminate().catch(() => {});
   }
 }
