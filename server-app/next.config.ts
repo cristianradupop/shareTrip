@@ -8,7 +8,9 @@ import type { NextConfig } from "next";
 const workerDeps = ["tesseract.js-core", "wasm-feature-detect", "bmp-js", "zlibjs", "idb-keyval"];
 const ocrFiles = [
   "./ocr/**/*",
-  "./node_modules/tesseract.js/src/worker-script/**/*",
+  // The worker script also requires files elsewhere in src/ (constants/, utils/) and the package.json.
+  "./node_modules/tesseract.js/src/**/*",
+  "./node_modules/tesseract.js/package.json",
   ...workerDeps.flatMap((dep) => [
     `../node_modules/.pnpm/${dep}@*/node_modules/${dep}/**/*`,
     `../node_modules/.pnpm/tesseract.js@*/node_modules/${dep}`,
