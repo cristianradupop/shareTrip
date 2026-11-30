@@ -3,7 +3,9 @@ import { count, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
 import { db } from "@/db/client";
 import { tripMembers, tripRequests, trips, user } from "@/db/schema";
 import { pageMeta } from "@/shared/pagination";
+import type { SortDir } from "@/shared/sort";
 import type { AdminStats, AdminTripRow } from "@/shared/types";
+import { textKeyOrder } from "./sort-order";
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
 // Postgres LIKE treats % and _ as wildcards and backslash as the escape character.
@@ -49,7 +51,7 @@ export async function getAdminStats(): Promise<AdminStats> {
   return { users: { ...u, active: u.total - u.banned }, trips: t, requests: r, members: m.members };
 }
 
-export async function listAllTrips(opts: { q?: string; status?: "active" | "full" | "cancelled"; page: number; size: number }) {
+export async function listAllTrips(opts: { q?: string; status?: "active" | "full" | "cancelled"; page: number; size: number; sort?: SortDir }) {
   const q = opts.q?.trim();
   const pattern = `%${escapeLike(q ?? "")}%`;
   const search = q
@@ -57,6 +59,11 @@ export async function listAllTrips(opts: { q?: string; status?: "active" | "full
     : undefined;
   const statusFilter = opts.status ? sql`${derivedStatus} = ${opts.status}` : undefined;
   const where = search && statusFilter ? sql`(${search}) and ${statusFilter}` : (search ?? statusFilter);
+
+  const d = opts.sort;
+  const order = d
+    ? [textKeyOrder(trips.destinationCity, d), textKeyOrder(trips.destinationCountry, d), desc(trips.createdAt), desc(trips.id)]
+    : [desc(trips.createdAt), desc(trips.id)];
 
   const readPage = (page: number) =>
     db
@@ -70,7 +77,7 @@ export async function listAllTrips(opts: { q?: string; status?: "active" | "full
       .from(trips)
       .innerJoin(user, eq(user.id, trips.organizerId))
       .where(where)
-      .orderBy(desc(trips.createdAt), desc(trips.id))
+      .orderBy(...order)
       .limit(opts.size)
       .offset((page - 1) * opts.size);
 

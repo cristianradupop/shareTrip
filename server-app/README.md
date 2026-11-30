@@ -81,11 +81,11 @@ Auth: public = no session needed, user = any signed-in account, admin = role `ad
 | GET | `/api/conversations/[id]/messages` | user, participants only | query `after` or `before` (ISO date, not both) | the newest page of messages, or those after or before the cursor, `no-store`; 400 bad cursor |
 | POST | `/api/conversations/[id]/messages` | user, participants only | JSON `body` (text, trimmed, 1 to 2000 chars) | `{ conversationId, message }`; 400 invalid, 404 unknown or not a participant, 409 trip cancelled, 429 with `Retry-After` (rate limited per user id) |
 | POST | `/api/conversations/[id]/read` | user, participants only | JSON (empty object) | marks the conversation read for the caller and answers the new unread counts |
-| GET | `/api/admin/users` | admin | query `q` (max 100 chars), `page`, `size` | `{ users: AdminUserRow[], page, size, total, pages }` |
+| GET | `/api/admin/users` | admin | query `q` (max 100 chars), `sort` = `asc`/`desc` (first, then last name; other values ignored), `page`, `size` | `{ users: AdminUserRow[], page, size, total, pages }` |
 | GET | `/api/admin/stats` | admin | none | `AdminStats` (users, trips, requests, members) |
 | GET | `/api/admin/analytics` | admin | query `range` = `today` \| `7d` \| `30d` | `AnalyticsReport` (visitors, daily, top pages, referrers, devices, browsers, clicks, interactions, API latency p50/p95, Web Vitals p75), `Cache-Control: private, no-store`; 400 unknown range |
-| GET | `/api/admin/trips` | admin | query `q` (max 100 chars, city or organizer name/email), `status` (`active`/`full`/`cancelled`), `page`, `size` | `{ trips: AdminTripRow[], page, size, total, pages }` |
-| GET | `/api/admin/events` | admin | query `view` = `account` \| `activity` \| `audit`, `page`, `size` | `{ events: AuditEventRow[], page, size, total, pages }` (newest first); 400 unknown view |
+| GET | `/api/admin/trips` | admin | query `q` (max 100 chars, city or organizer name/email), `status` (`active`/`full`/`cancelled`), `sort` = `asc`/`desc` (city, then country; other values ignored), `page`, `size` | `{ trips: AdminTripRow[], page, size, total, pages }` |
+| GET | `/api/admin/events` | admin | query `view` = `account` \| `activity` \| `audit`, `sort` = `asc`/`desc` (by subject label; other values ignored), `page`, `size` | `{ events: AuditEventRow[], page, size, total, pages }` (newest first without `sort`); 400 unknown view |
 | POST | `/api/admin/users` | admin | JSON `username`, `email`, `firstName`, `lastName`, `phone`, `address`, `birthDate`, `role`, `password` | `{ ok: true }`; 400 invalid data, 409 taken |
 | PATCH | `/api/admin/users/[id]` | admin | JSON as above; `password` optional (empty keeps it) | `{ ok: true }`; 400 invalid or removing your own admin role, 404 unknown user, 409 taken |
 | DELETE | `/api/admin/users/[id]` | admin | none | `{ ok: true }`; 400 when deleting yourself, 404 unknown user |

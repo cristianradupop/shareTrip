@@ -20,6 +20,7 @@ export default async function AdminTripsPage({ searchParams }: PageProps<"/admin
   if (status) query.set("status", status);
   if (typeof sp.page === "string") query.set("page", sp.page);
   if (typeof sp.size === "string") query.set("size", sp.size);
+  if (typeof sp.sort === "string") query.set("sort", sp.sort);
   const { trips, ...meta } = await apiGet<AdminTripsResponse>(`/api/admin/trips?${query}`);
 
   return (

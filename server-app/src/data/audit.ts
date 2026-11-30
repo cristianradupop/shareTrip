@@ -1,10 +1,12 @@
 import "server-only";
-import { count, desc, eq, sql } from "drizzle-orm";
+import { asc, count, desc, eq, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { auditEvents, trips, user } from "@/db/schema";
 import type { ActorRole, AuditAction, AuditEventRow, AuditView } from "@/shared/audit";
 import { pageMeta, type Paging } from "@/shared/pagination";
+import type { SortDir } from "@/shared/sort";
 import type { AdminEventsResponse } from "@/shared/types";
+import { textKeyOrder } from "./sort-order";
 
 const FILTERS = {
   account: eq(auditEvents.category, "account"),
@@ -12,7 +14,12 @@ const FILTERS = {
   audit: eq(auditEvents.actorRole, "admin"),
 };
 
-export async function listEvents(view: AuditView, paging: Paging): Promise<AdminEventsResponse> {
+export async function listEvents(view: AuditView, paging: Paging & { sort?: SortDir }): Promise<AdminEventsResponse> {
+  const d = paging.sort;
+  const order = d
+    ? [textKeyOrder(auditEvents.subjectLabel, d), asc(auditEvents.subjectId), desc(auditEvents.createdAt), desc(auditEvents.id)]
+    : [desc(auditEvents.createdAt), desc(auditEvents.id)];
+
   const readPage = (page: number) =>
     db
       .select({
@@ -25,7 +32,7 @@ export async function listEvents(view: AuditView, paging: Paging): Promise<Admin
       })
       .from(auditEvents)
       .where(FILTERS[view])
-      .orderBy(desc(auditEvents.createdAt), desc(auditEvents.id))
+      .orderBy(...order)
       .limit(paging.size)
       .offset((page - 1) * paging.size);
 
