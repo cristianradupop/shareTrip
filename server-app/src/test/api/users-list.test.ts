@@ -7,6 +7,7 @@ const seen = vi.hoisted(() => ({
   where: undefined as unknown,
   offset: undefined as number | undefined,
   limit: undefined as number | undefined,
+  orderBy: [] as unknown[],
   total: 0,
   extra: {} as Record<string, unknown>,
 }));
@@ -21,6 +22,7 @@ vi.mock("@/db/client", () => {
         if (prop === "where") return (w: unknown) => ((seen.where = w), p);
         if (prop === "offset") return (n: number) => ((seen.offset = n), p);
         if (prop === "limit") return (n: number) => ((seen.limit = n), p);
+        if (prop === "orderBy") return (...o: unknown[]) => ((seen.orderBy = o), p);
         return () => p;
       },
       apply: () => p,
@@ -42,6 +44,7 @@ beforeEach(() => {
   seen.where = undefined;
   seen.offset = undefined;
   seen.limit = undefined;
+  seen.orderBy = [];
   seen.total = 0;
   seen.extra = {};
 });
@@ -123,5 +126,23 @@ describe("GET /api/admin/users query hardening", () => {
     const { params } = new PgDialect().sqlToQuery(seen.where as never);
     expect(params).toContain("%50\\%\\_off%");
     expect(params).not.toContain("%50%_off%");
+  });
+});
+
+describe("GET /api/admin/users sort", () => {
+  const order = () => seen.orderBy.map((o) => new PgDialect().sqlToQuery(o as never).sql.replace(/\s+/g, " "));
+
+  it.each(["asc", "desc"])("sort=%s is accepted and orders by first name first", async (dir) => {
+    seen.total = 5;
+    const res = await list(`sort=${dir}`);
+    expect(res.status).toBe(200);
+    expect(order()[0]).toMatch(new RegExp(`"first_name".*${dir} nulls last`));
+  });
+
+  it.each(["x", "ASC", ""])("sort=%j is ignored: 200 and newest first", async (v) => {
+    seen.total = 5;
+    const res = await list(`sort=${v}`);
+    expect(res.status).toBe(200);
+    expect(order()[0]).toMatch(/"created_at" desc/);
   });
 });

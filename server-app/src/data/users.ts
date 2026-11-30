@@ -1,9 +1,11 @@
 import "server-only";
-import { asc, count, getTableColumns, desc, ilike, or, sql } from "drizzle-orm";
+import { count, getTableColumns, desc, ilike, or, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { identityVerifications, user } from "@/db/schema";
 import { isAccountGender } from "@/lib/validators";
 import { pageMeta } from "@/shared/pagination";
+import type { SortDir } from "@/shared/sort";
+import { textKeyOrder } from "./sort-order";
 import type { AdminUserRow } from "@/shared/types";
 
 // Postgres LIKE treats % and _ as wildcards and backslash as the escape character.
@@ -16,7 +18,7 @@ const toVerification = (docType: string | null, expiresOn: string | null, today:
 const docColumn = (column: typeof identityVerifications.docType | typeof identityVerifications.expiresOn) =>
   sql<string | null>`(select ${column} from ${identityVerifications} where ${identityVerifications.userId} = ${user.id})`;
 
-export async function listUsers(opts: { q?: string; page: number; size: number; sort?: "newest" | "name" }) {
+export async function listUsers(opts: { q?: string; page: number; size: number; sort?: SortDir }) {
   const q = opts.q?.trim();
   const pattern = `%${escapeLike(q ?? "")}%`;
   const where = q
@@ -28,7 +30,10 @@ export async function listUsers(opts: { q?: string; page: number; size: number; 
       )
     : undefined;
 
-  const order = opts.sort === "name" ? [asc(sql`lower(${user.lastName})`), asc(user.id)] : [desc(user.createdAt), desc(user.id)];
+  const d = opts.sort;
+  const order = d
+    ? [textKeyOrder(user.firstName, d), textKeyOrder(user.lastName, d), desc(user.createdAt), desc(user.id)]
+    : [desc(user.createdAt), desc(user.id)];
   const readPage = (page: number) =>
     db
       .select({ ...getTableColumns(user), docType: docColumn(identityVerifications.docType), docExpiresOn: docColumn(identityVerifications.expiresOn) })

@@ -3,6 +3,7 @@ import { checkSameOrigin, isUniqueViolation, jsonError, readJson, requireApiAdmi
 import { createCredentialUser } from "@/lib/user-service";
 import { adminCreateUserSchema } from "@/lib/validators";
 import { parsePaging } from "@/shared/pagination";
+import { parseSort } from "@/shared/sort";
 
 export async function GET(req: Request) {
   const guard = await requireApiAdmin(req);
@@ -11,7 +12,7 @@ export async function GET(req: Request) {
   const sp = new URL(req.url).searchParams;
   const { page, size } = parsePaging(sp.get("page"), sp.get("size"));
   const q = sp.get("q")?.slice(0, 100) || undefined;
-  return Response.json(await listUsers({ q, page, size }));
+  return Response.json(await listUsers({ q, page, size, sort: parseSort(sp.get("sort")) }));
 }
 
 export async function POST(req: Request) {

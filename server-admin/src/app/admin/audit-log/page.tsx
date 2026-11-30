@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { AdminEventsResponse } from "server-app/shared";
+import { SortArrows } from "@/components/admin/sort-arrows";
 import { EventTable } from "@/components/admin/event-table";
 import { UrlPagination } from "@/components/list-pagination";
 import { apiGet } from "@/lib/api";
@@ -14,6 +15,7 @@ export default async function AdminAuditLogPage({ searchParams }: PageProps<"/ad
   const query = new URLSearchParams({ view: "audit" });
   if (typeof sp.page === "string") query.set("page", sp.page);
   if (typeof sp.size === "string") query.set("size", sp.size);
+  if (typeof sp.sort === "string") query.set("sort", sp.sort);
   const { events, ...meta } = await apiGet<AdminEventsResponse>(`/api/admin/events?${query}`);
   return (
     <div className="space-y-6">
@@ -24,6 +26,9 @@ export default async function AdminAuditLogPage({ searchParams }: PageProps<"/ad
         </p>
       </div>
       <div className="space-y-4">
+        <div className="flex items-center">
+          <SortArrows />
+        </div>
         <div id="events-list">
           <EventTable events={events} subjectHeading="Account / Trip" />
         </div>

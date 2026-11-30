@@ -4,6 +4,7 @@ import { Ban, Pencil, Plus, Search, ShieldCheck, Trash2, Undo2 } from "lucide-re
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
+import { SortArrows } from "@/components/admin/sort-arrows";
 import { UserFormDialog } from "@/components/admin/user-form-dialog";
 import {
   AlertDialog,
@@ -80,6 +81,7 @@ export function UsersTable({
           <Search className="pointer-events-none absolute left-2.5 top-2 size-4 text-muted-foreground" />
           <Input name="q" defaultValue={q} placeholder="Search name, username or email…" className="w-72 pl-8" />
         </form>
+        <SortArrows />
         <span className="text-sm text-muted-foreground">{total} {total === 1 ? "user" : "users"}</span>
         <Button
           className="ml-auto"

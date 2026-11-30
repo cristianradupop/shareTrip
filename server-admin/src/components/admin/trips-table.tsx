@@ -3,6 +3,7 @@
 import { Search } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { AdminTripRow, PageMeta } from "server-app/shared";
+import { SortArrows } from "@/components/admin/sort-arrows";
 import { UrlPagination } from "@/components/list-pagination";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -61,6 +62,7 @@ export function TripsTable({
           <option value="full">Full</option>
           <option value="cancelled">Cancelled</option>
         </select>
+        <SortArrows />
         <span className="text-sm text-muted-foreground">{total} {total === 1 ? "trip" : "trips"}</span>
       </div>
 
