@@ -99,7 +99,7 @@ describe("getPublicTrip", () => {
     const res = await getPublicTrip("t1");
     expect(res?.organizerId).toBe("user-1");
     expect(res?.trip).toMatchObject({ id: "t1", city: "Lisbon", joined: 2, organizerName: "Ana P.", status: "active" });
-    expect(res?.trip).not.toHaveProperty("organizerId");
+    expect(res?.trip.organizerId).toBe("user-1");
     expect(res?.trip).not.toHaveProperty("email");
   });
 });

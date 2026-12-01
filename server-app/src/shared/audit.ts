@@ -21,6 +21,8 @@ export const AUDIT_ACTIONS = [
   "trip.approved",
   "trip.declined",
   "trip.chat_started",
+  "trip.rated",
+  "trip.rating_deleted",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

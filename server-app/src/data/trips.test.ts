@@ -24,6 +24,8 @@ const ALLOWED_KEYS = [
   "organizerName",
   "organizerImage",
   "organizerVerified",
+  "organizerId",
+  "organizerRating",
   "photoUrl",
 ].sort();
 
@@ -75,7 +77,7 @@ describe("toFeedTrip", () => {
     const out = toFeedTrip(row as Parameters<typeof toFeedTrip>[0]);
     expect(Object.keys(out).sort()).toEqual(ALLOWED_KEYS);
     expect(out).not.toHaveProperty("email");
-    expect(out).not.toHaveProperty("organizerId");
+    expect(out.organizerId).toBe(row.organizerId);
     expect(out).not.toHaveProperty("cursorKey");
   });
 

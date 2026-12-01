@@ -21,6 +21,8 @@ const LABELS: Record<AuditAction, string> = {
   "trip.approved": "Request approved",
   "trip.declined": "Request declined",
   "trip.chat_started": "Chat started",
+  "trip.rated": "Organizer rated",
+  "trip.rating_deleted": "Rating deleted",
 };
 
 export const actionLabel = (action: AuditAction): string => LABELS[action];

@@ -115,11 +115,24 @@ describe("GET /api/joiner/trips?list=", () => {
     expect(queries.getJoinerTripsPage).toHaveBeenCalledWith("session-user", { page: 1, size: 10 });
   });
 
-  it("the paged form ignores `when`", async () => {
-    const res = await call("trips", "?list=trips&when=past&page=1&size=10");
+  // Changed by specs/organizer-ratings: the paged form now honours `when=past` (it used to ignore `when`).
+  it("the paged form with when=past passes 'past' as the third argument", async () => {
+    const res = await call("trips", "?list=trips&when=past&page=2&size=15");
     expect(res.status).toBe(200);
-    expect(queries.getJoinerTripsPage).toHaveBeenCalledWith("session-user", { page: 1, size: 10 });
+    expect(await res.json()).toEqual({ trips: [TRIP], page: 1, size: 10, total: 1, pages: 1 });
+    expect(queries.getJoinerTripsPage).toHaveBeenCalledWith("session-user", { page: 2, size: 15 }, "past");
     expect(queries.getUpcomingJoinerTrips).not.toHaveBeenCalled();
+  });
+
+  it("the paged form without `when` passes no filter", async () => {
+    await call("trips", "?list=trips&page=1&size=10");
+    expect(queries.getJoinerTripsPage.mock.calls[0][2]).toBeUndefined();
+  });
+
+  it.each(["upcoming", "future", "PAST", ""])("the paged form with when=%j is a 400 and nothing is read", async (when) => {
+    const res = await call("trips", `?list=trips&when=${when}&page=1&size=10`);
+    expect(res.status).toBe(400);
+    noneRead();
   });
 
   it.each(["bogus", "", "TRIPS", "trips,requests"])("list=%j is a 400 and nothing is read", async (list) => {

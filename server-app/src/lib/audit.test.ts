@@ -38,6 +38,8 @@ describe("buildEvent category", () => {
     ["trip.approved", "trip"],
     ["trip.declined", "trip"],
     ["trip.chat_started", "trip"],
+    ["trip.rated", "trip"],
+    ["trip.rating_deleted", "trip"],
   ])("%s -> %s", (action, category) => {
     const subject = category === "account" ? account : trip;
     expect(buildEvent(action as never, admin, subject, {})).toMatchObject({ category, action });

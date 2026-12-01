@@ -2,8 +2,13 @@ import { describe, expect, it } from "vitest";
 import { ADMIN_TABS, activeAdminTab } from "./admin-tabs";
 
 describe("ADMIN_TABS", () => {
-  it("lists the seven tabs in spec order", () => {
-    expect(ADMIN_TABS.map((t) => [t.label, t.href])).toEqual([
+  it("has a Reviews tab at /admin/reviews", () => {
+    expect(ADMIN_TABS.map((t) => [t.label, t.href])).toContainEqual(["Reviews", "/admin/reviews"]);
+    expect(activeAdminTab("/admin/reviews")?.href).toBe("/admin/reviews");
+  });
+
+  it("lists the original seven tabs in spec order", () => {
+    expect(ADMIN_TABS.filter((t) => t.label !== "Reviews").map((t) => [t.label, t.href])).toEqual([
       ["Statistics", "/admin/statistics"],
       ["Analytics", "/admin/analytics"],
       ["Accounts", "/admin"],

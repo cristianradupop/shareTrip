@@ -2,6 +2,7 @@
 import Link from "next/link";
 import type { JoinerRequest } from "server-app/shared";
 import { CancelRequestButton } from "@/components/joiner/cancel-request-button";
+import { OrganizerRatingBadge } from "@/components/ratings/organizer-rating-badge";
 import { TripCover } from "@/components/trips/trip-cover";
 import { inboxHref } from "@/lib/chat";
 import { formatDateRange } from "@/lib/format";
@@ -34,7 +35,10 @@ export function JoinerRequestCard({ request }: { request: JoinerRequest }) {
             <span className="truncate">{formatDateRange(request.departureDate, request.returnDate)}</span>
           </p>
           {request.organizerName && (
-            <p className="mt-0.5 truncate text-xs text-muted-foreground">Organized by {request.organizerName}</p>
+            <p className="mt-0.5 flex items-center gap-2 text-xs text-muted-foreground">
+              <span className="truncate">Organized by {request.organizerName}</span>
+              <OrganizerRatingBadge {...request.organizerRating} organizerId={request.organizerId} />
+            </p>
           )}
         </div>
       </div>

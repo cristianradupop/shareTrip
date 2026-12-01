@@ -1,8 +1,10 @@
 ﻿import { CalendarDays, MapPin, MessageCircle, Users } from "lucide-react";
 import Link from "next/link";
 import type { JoinerTrip } from "server-app/shared";
+import { OrganizerRatingBadge } from "@/components/ratings/organizer-rating-badge";
 import { inboxHref } from "@/lib/chat";
 import { formatDateRange } from "@/lib/format";
+import { isTripFinished } from "@/lib/rating";
 
 const statusStyles: Record<JoinerTrip["status"], string> = {
   active: "bg-black/30 text-white backdrop-blur-sm",
@@ -12,6 +14,7 @@ const statusStyles: Record<JoinerTrip["status"], string> = {
 
 export function JoinerTripCard({ trip }: { trip: JoinerTrip }) {
   const departed = trip.departureDate < new Date().toISOString().slice(0, 10);
+  const finished = isTripFinished(trip, new Date().toISOString().slice(0, 10));
   const label = trip.status === "cancelled" ? "Cancelled" : departed ? "Completed" : trip.status === "full" ? "Full" : "Upcoming";
   return (
     <article className="overflow-hidden rounded-[1.5rem] bg-card ring-1 ring-border transition-shadow hover:shadow-lg hover:shadow-black/5">
@@ -34,11 +37,19 @@ export function JoinerTripCard({ trip }: { trip: JoinerTrip }) {
         </div>
         <div className="flex items-start gap-2">
           <Users className="mt-0.5 size-4 shrink-0 text-primary" />
-          <div><dt className="text-xs text-muted-foreground">Trip organizer</dt><dd className="mt-0.5 font-medium">{trip.organizerName}</dd></div>
+          <div><dt className="text-xs text-muted-foreground">Trip organizer</dt><dd className="mt-0.5 flex flex-wrap items-center gap-x-2 font-medium">{trip.organizerName}{trip.organizerRating && <OrganizerRatingBadge {...trip.organizerRating} organizerId={trip.organizerId} />}</dd></div>
         </div>
       </dl>
       {trip.status !== "cancelled" && (
         <div className="flex items-center gap-3 px-5 pb-5">
+          {finished && trip.organizerId && (
+            <Link
+              href={`/joiner/trips/${trip.id}`}
+              className="inline-flex h-11 items-center justify-center rounded-full border border-border bg-background px-6 text-sm font-medium transition-colors hover:bg-muted"
+            >
+              View trip
+            </Link>
+          )}
           <Link
             href={inboxHref("/joiner/messages", { c: trip.id })}
             className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"

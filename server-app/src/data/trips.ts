@@ -1,11 +1,13 @@
 ﻿import "server-only";
 import { and, asc, count, desc, eq, getTableColumns, gt, gte, inArray, ne, sql } from "drizzle-orm";
 import { db } from "@/db/client";
-import { tripMembers, tripRequests, trips, user } from "@/db/schema";
+import { organizerRatings, tripMembers, tripRequests, trips, user } from "@/db/schema";
 import { verifiedExpr } from "@/data/identity";
+import { ratingSummaryColumns, toRatingSummary } from "@/data/ratings";
 import { buildEvent, changedFields, recordEvent, tripSubject, type Actor } from "@/lib/audit";
 import { encodeFeedCursor } from "@/lib/feed-params";
 import { isTripFull, viewerJoinState, type AccountGender, type RequestStatus } from "@/lib/join-rules";
+import { checkCanRate } from "@/lib/rating-rules";
 import type { TripInput } from "@/lib/validators";
 import { DEFAULT_PAGE_SIZE, pageMeta, type Paging } from "@/shared/pagination";
 import type { FeedTrip, JoinerOverview, JoinerTrip, JoinerTripDetail, OrganizerStats, OrganizerTrip } from "@/shared/types";
@@ -162,11 +164,22 @@ const joinerTripColumns = {
   returnDate: trips.returnDate,
   organizerName: sql<string>`${user.firstName} || ' ' || left(${user.lastName}, 1) || '.'`,
   status: trips.status,
+  organizerId: trips.organizerId,
+  ...ratingSummaryColumns(trips.organizerId),
 };
+
+type JoinerTripRow = Omit<JoinerTrip, "organizerRating"> & {
+  organizerRatingAvg: string | number | null;
+  organizerRatingCount: number;
+};
+
+function toJoinerTrip({ organizerRatingAvg, organizerRatingCount, ...rest }: JoinerTripRow): JoinerTrip {
+  return { ...rest, organizerRating: toRatingSummary(organizerRatingAvg, organizerRatingCount) };
+}
 
 /** The joiner's next trips (not cancelled, departing today or later), soonest first. For previews: `limit` is the caller's bound. */
 export async function getUpcomingJoinerTrips(joinerId: string, limit: number): Promise<JoinerTrip[]> {
-  return db
+  const rows = await db
     .select(joinerTripColumns)
     .from(tripMembers)
     .innerJoin(trips, eq(trips.id, tripMembers.tripId))
@@ -174,17 +187,39 @@ export async function getUpcomingJoinerTrips(joinerId: string, limit: number): P
     .where(and(eq(tripMembers.userId, joinerId), ne(trips.status, "cancelled"), gte(trips.departureDate, todayIso())))
     .orderBy(asc(trips.departureDate), asc(trips.id))
     .limit(limit);
+  return rows.map(toJoinerTrip);
 }
 
-type JoinerTripDetailRow = Omit<JoinerTripDetail, "tripStatus" | "myStatus"> & {
+type JoinerTripDetailRow = Omit<JoinerTripDetail, "tripStatus" | "myStatus" | "organizerRating" | "canRate" | "myRating"> & {
   status: JoinerTrip["status"];
   isMember: boolean;
   requestStatus: RequestStatus | null;
+  organizerRatingAvg?: string | number | null;
+  organizerRatingCount?: number;
+  myRatingStars?: number | null;
+  myRatingComment?: string | null;
+  myRatingCreatedAt?: Date | null;
 };
 
 /** A request wins; a membership alone counts as approved. Null when the joiner has neither. */
-export function toJoinerTripDetail(r: JoinerTripDetailRow): JoinerTripDetail | null {
+export function toJoinerTripDetail(r: JoinerTripDetailRow, joinerId?: string, today: string = todayIso()): JoinerTripDetail | null {
   if (!r.requestStatus && !r.isMember) return null;
+  const myRating =
+    r.myRatingStars != null && r.myRatingCreatedAt
+      ? { stars: r.myRatingStars, comment: r.myRatingComment ?? null, createdAt: r.myRatingCreatedAt.toISOString() }
+      : null;
+  const canRate = checkCanRate(
+    {
+      organizerId: r.organizerId,
+      status: r.status,
+      departureDate: r.departureDate,
+      returnDate: r.returnDate,
+      isMember: r.isMember,
+      alreadyRated: myRating !== null,
+    },
+    joinerId ?? "",
+    today,
+  ).ok;
   return {
     id: r.id,
     destinationCity: r.destinationCity,
@@ -196,6 +231,10 @@ export function toJoinerTripDetail(r: JoinerTripDetailRow): JoinerTripDetail | n
     photoUrl: r.photoUrl,
     tripStatus: r.isMember ? r.status : null,
     myStatus: r.requestStatus ?? "approved",
+    organizerId: r.organizerId,
+    organizerRating: toRatingSummary(r.organizerRatingAvg ?? null, r.organizerRatingCount ?? 0),
+    canRate,
+    myRating,
   };
 }
 
@@ -212,30 +251,48 @@ export async function getJoinerTripDetail(tripId: string, joinerId: string): Pro
       organizerImage: user.image,
       photoUrl: trips.photoUrl,
       status: trips.status,
+      organizerId: trips.organizerId,
+      ...ratingSummaryColumns(trips.organizerId),
+      myRatingStars: organizerRatings.stars,
+      myRatingComment: organizerRatings.comment,
+      myRatingCreatedAt: organizerRatings.createdAt,
       ...viewerColumns({ id: joinerId, gender: null }),
     })
     .from(trips)
     .innerJoin(user, eq(user.id, trips.organizerId))
+    .leftJoin(organizerRatings, and(eq(organizerRatings.tripId, trips.id), eq(organizerRatings.reviewerId, joinerId)))
     .where(eq(trips.id, tripId))
     .limit(1);
-  return row ? toJoinerTripDetail(row) : null;
+  return row ? toJoinerTripDetail(row, joinerId) : null;
 }
 
-/** One page of the joiner's trips, soonest departure first. A page past the end gives the last page. */
-export async function getJoinerTripsPage(joinerId: string, paging: Paging) {
-  const readPage = (page: number): Promise<JoinerTrip[]> =>
-    db
-      .select(joinerTripColumns)
-      .from(tripMembers)
-      .innerJoin(trips, eq(trips.id, tripMembers.tripId))
-      .innerJoin(user, eq(user.id, trips.organizerId))
-      .where(eq(tripMembers.userId, joinerId))
-      .orderBy(asc(trips.departureDate), asc(trips.id))
-      .limit(paging.size)
-      .offset((page - 1) * paging.size);
+/**
+ * One page of the joiner's trips, soonest departure first. A page past the end gives the last page.
+ * With "past": only finished, not cancelled trips (last day before today), newest first.
+ */
+export async function getJoinerTripsPage(joinerId: string, paging: Paging, when?: "past") {
+  const lastDay = sql`coalesce(${trips.returnDate}, ${trips.departureDate})`;
+  const where =
+    when === "past"
+      ? and(eq(tripMembers.userId, joinerId), ne(trips.status, "cancelled"), sql`${lastDay} < ${todayIso()}`)
+      : eq(tripMembers.userId, joinerId);
+  const order = when === "past" ? [desc(lastDay), desc(trips.id)] : [asc(trips.departureDate), asc(trips.id)];
+
+  const readPage = async (page: number): Promise<JoinerTrip[]> =>
+    (
+      await db
+        .select(joinerTripColumns)
+        .from(tripMembers)
+        .innerJoin(trips, eq(trips.id, tripMembers.tripId))
+        .innerJoin(user, eq(user.id, trips.organizerId))
+        .where(where)
+        .orderBy(...order)
+        .limit(paging.size)
+        .offset((page - 1) * paging.size)
+    ).map(toJoinerTrip);
 
   const [[{ total }], firstRows] = await Promise.all([
-    db.select({ total: count() }).from(tripMembers).where(eq(tripMembers.userId, joinerId)),
+    db.select({ total: count() }).from(tripMembers).innerJoin(trips, eq(trips.id, tripMembers.tripId)).where(where),
     readPage(paging.page),
   ]);
   const meta = pageMeta(paging.page, paging.size, total);
@@ -266,6 +323,8 @@ const feedColumns = () => ({
   organizerName: sql<string>`${user.firstName} || ' ' || left(${user.lastName}, 1) || '.'`,
   organizerImage: user.image,
   organizerVerified: verifiedExpr(user.id),
+  organizerId: trips.organizerId,
+  ...ratingSummaryColumns(trips.organizerId),
   photoUrl: trips.photoUrl,
 });
 
@@ -288,6 +347,9 @@ type FeedRow = {
   organizerName: string;
   organizerImage: string | null;
   organizerVerified?: boolean;
+  organizerId: string;
+  organizerRatingAvg?: string | number | null;
+  organizerRatingCount?: number;
   photoUrl: string | null;
   // Present only when the query was run for a viewer.
   isMember?: boolean;
@@ -324,6 +386,8 @@ export const toFeedTrip = (r: FeedRow, viewer?: FeedViewer): FeedTrip => ({
   organizerName: r.organizerName,
   organizerImage: r.organizerImage,
   organizerVerified: Boolean(r.organizerVerified),
+  organizerId: r.organizerId,
+  organizerRating: toRatingSummary(r.organizerRatingAvg ?? null, r.organizerRatingCount ?? 0),
   photoUrl: r.photoUrl,
   ...(viewer && {
     viewerState: viewerJoinState({
@@ -386,10 +450,10 @@ export async function getTripsSince(since: Date, city?: string, scope: FeedScope
   return rows.map((r) => toFeedTrip(r, scope.viewer));
 }
 
-/** One visible trip for the public detail page; the organizer id lets the handler compute `isOwner` and is never sent. */
+/** One visible trip for the public detail page; the organizer id lets the handler compute `isOwner` (it is also in `trip`, for the badge link). */
 export async function getPublicTrip(id: string, viewer?: FeedViewer): Promise<{ trip: FeedTrip; organizerId: string } | null> {
   const [row] = await db
-    .select({ ...feedColumns(), ...viewerColumns(viewer), organizerId: trips.organizerId })
+    .select({ ...feedColumns(), ...viewerColumns(viewer) })
     .from(trips)
     .innerJoin(user, eq(user.id, trips.organizerId))
     .where(and(eq(trips.id, id), ...visibleConditions({})))

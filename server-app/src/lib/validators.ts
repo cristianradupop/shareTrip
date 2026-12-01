@@ -130,6 +130,18 @@ export const loginSchema = z.object({
 });
 export type LoginInput = z.infer<typeof loginSchema>;
 
+export const RATING_COMMENT_MAX = 500;
+export const ratingSchema = z.object({
+  stars: z.number("Pick 1 to 5 stars").int("Pick 1 to 5 stars").min(1, "Pick 1 to 5 stars").max(5, "Pick 1 to 5 stars"),
+  comment: z
+    .string()
+    .trim()
+    .max(RATING_COMMENT_MAX, `Keep the comment under ${RATING_COMMENT_MAX} characters`)
+    .transform((s) => (s === "" ? null : s))
+    .optional(),
+});
+export type RatingInput = z.infer<typeof ratingSchema>;
+
 // Profile photo rules (checked in the browser for UX and again on the server for safety).
 export const PHOTO_MAX_BYTES = 2 * 1024 * 1024;
 export const PHOTO_TYPES = ["image/jpeg", "image/png"] as const;

@@ -30,6 +30,8 @@ describe("actionLabel", () => {
     ["trip.approved", "Request approved"],
     ["trip.declined", "Request declined"],
     ["trip.chat_started", "Chat started"],
+    ["trip.rated", "Organizer rated"],
+    ["trip.rating_deleted", "Rating deleted"],
   ];
   it.each(cases)("%s -> %s", (action, label) => {
     expect(actionLabel(act(action))).toBe(label);
