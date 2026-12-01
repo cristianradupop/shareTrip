@@ -12,6 +12,7 @@ const base = {
   departureDate: "2027-03-05",
   returnDate: null,
   organizerName: "Ana P.",
+  organizerId: "user-1",
   organizerImage: "https://img.example/ana.jpg",
   photoUrl: "https://img.example/cover.jpg",
   status: "active" as const,

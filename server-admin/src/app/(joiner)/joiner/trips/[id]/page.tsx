@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { JoinerRequest, JoinerTripDetailResponse } from "server-app/shared";
+import { OrganizerRatingBadge } from "@/components/ratings/organizer-rating-badge";
+import { RateOrganizerForm } from "@/components/ratings/rate-organizer-form";
 import { TripCover } from "@/components/trips/trip-cover";
 import { apiFetch } from "@/lib/api";
 import { formatDateRange } from "@/lib/format";
@@ -49,11 +51,29 @@ export default async function JoinerTripDetailPage({ params }: PageProps<"/joine
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
             <UserRound className="size-4 shrink-0" />
             Organized by {trip.organizerName}
+            <OrganizerRatingBadge {...trip.organizerRating} organizerId={trip.organizerId} size="md" />
           </p>
           <div className="flex items-center gap-2 pt-2">
             <span className="text-sm font-medium text-foreground">Your status</span>
             <span className={`rounded-full px-3 py-1 text-xs font-semibold ${statusStyles[trip.myStatus]}`}>{statusLabels[trip.myStatus]}</span>
           </div>
+          {trip.myRating ? (
+            <div className="space-y-1 border-t border-border pt-4">
+              <h2 className="text-sm font-medium text-foreground">Your review</h2>
+              <p className="text-sm font-medium text-amber-600 dark:text-amber-400" aria-label={`${trip.myRating.stars} out of 5 stars`}>
+                {"★".repeat(trip.myRating.stars)}
+                <span className="text-muted-foreground">{"★".repeat(5 - trip.myRating.stars)}</span>
+              </p>
+              {trip.myRating.comment && <p className="whitespace-pre-line text-sm text-muted-foreground">{trip.myRating.comment}</p>}
+            </div>
+          ) : (
+            trip.canRate && (
+              <div className="border-t border-border pt-4">
+                <h2 className="mb-2 text-sm font-medium text-foreground">Rate the organizer</h2>
+                <RateOrganizerForm tripId={trip.id} organizerName={trip.organizerName} />
+              </div>
+            )
+          )}
         </div>
       </article>
     </div>

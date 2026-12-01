@@ -32,7 +32,10 @@ export async function GET(req: Request) {
 
   const paging = parsePaging(params.get("page"), params.get("size"));
   if (list === "trips") {
-    const { items, ...meta } = await getJoinerTripsPage(guard.user.id, paging);
+    if (params.has("when") && params.get("when") !== "past") return jsonError("Unknown filter", 400);
+    const { items, ...meta } = params.has("when")
+      ? await getJoinerTripsPage(guard.user.id, paging, "past")
+      : await getJoinerTripsPage(guard.user.id, paging);
     return Response.json({ trips: items, ...meta });
   }
   const { items, ...meta } = await getJoinerRequestsPage(guard.user.id, paging);

@@ -3,6 +3,7 @@ import { and, count, desc, eq, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { tripMembers, tripRequests, trips, user } from "@/db/schema";
 import { verifiedExpr } from "@/data/identity";
+import { ratingSummaryColumns, toRatingSummary } from "@/data/ratings";
 import { isUniqueViolation } from "@/lib/api-auth";
 import { buildEvent, recordEvent, tripSubject, type Actor } from "@/lib/audit";
 import {
@@ -32,11 +33,20 @@ const joinerRequestColumns = {
   photoUrl: trips.photoUrl,
   organizerImage: user.image,
   organizerName: sql<string>`${user.firstName} || ' ' || left(${user.lastName}, 1) || '.'`,
+  organizerId: trips.organizerId,
+  ...ratingSummaryColumns(trips.organizerId),
 };
+
+type JoinerRequestRow = Omit<JoinerRequest, "organizerRating"> & { organizerRatingAvg: string | null; organizerRatingCount: number };
+
+const toJoinerRequest = ({ organizerRatingAvg, organizerRatingCount, ...rest }: JoinerRequestRow): JoinerRequest => ({
+  ...rest,
+  organizerRating: toRatingSummary(organizerRatingAvg, organizerRatingCount),
+});
 
 /** The joiner's latest requests, newest first (trip id as tie-break). For previews: `limit` is the caller's bound. */
 export async function getRecentJoinerRequests(joinerId: string, limit: number): Promise<JoinerRequest[]> {
-  return db
+  const rows = await db
     .select(joinerRequestColumns)
     .from(tripRequests)
     .innerJoin(trips, eq(trips.id, tripRequests.tripId))
@@ -44,12 +54,13 @@ export async function getRecentJoinerRequests(joinerId: string, limit: number): 
     .where(eq(tripRequests.userId, joinerId))
     .orderBy(desc(tripRequests.createdAt), desc(tripRequests.tripId))
     .limit(limit);
+  return rows.map(toJoinerRequest);
 }
 
 /** One page of the joiner's requests, newest first (trip id as tie-break). A page past the end gives the last page. */
 export async function getJoinerRequestsPage(joinerId: string, paging: Paging) {
-  const readPage = (page: number): Promise<JoinerRequest[]> =>
-    db
+  const readPage = async (page: number): Promise<JoinerRequest[]> => {
+    const rows = await db
       .select(joinerRequestColumns)
       .from(tripRequests)
       .innerJoin(trips, eq(trips.id, tripRequests.tripId))
@@ -58,6 +69,8 @@ export async function getJoinerRequestsPage(joinerId: string, paging: Paging) {
       .orderBy(desc(tripRequests.createdAt), desc(tripRequests.tripId))
       .limit(paging.size)
       .offset((page - 1) * paging.size);
+    return rows.map(toJoinerRequest);
+  };
 
   const [[{ total }], firstRows] = await Promise.all([
     db.select({ total: count() }).from(tripRequests).where(eq(tripRequests.userId, joinerId)),

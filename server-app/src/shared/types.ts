@@ -26,6 +26,8 @@ export type FeedTrip = {
   organizerName: string;
   organizerImage: string | null;
   organizerVerified: boolean;
+  organizerId: string;
+  organizerRating: OrganizerRatingSummary;
   photoUrl: string | null;
   /** Only present when the request has a session. */
   viewerState?: JoinState;
@@ -75,6 +77,8 @@ export type JoinerTrip = {
   organizerName: string;
   status: "active" | "full" | "cancelled";
   photoUrl?: string | null;
+  organizerId?: string;
+  organizerRating?: OrganizerRatingSummary;
 };
 
 export type JoinerRequest = {
@@ -87,6 +91,8 @@ export type JoinerRequest = {
   photoUrl: string | null;
   organizerImage: string | null;
   organizerName: string;
+  organizerId: string;
+  organizerRating: OrganizerRatingSummary;
 };
 
 export type PublicTripResponse = { trip: FeedTrip; isOwner: boolean };
@@ -108,6 +114,10 @@ export type JoinerTripDetail = {
   photoUrl: string | null;
   tripStatus: JoinerTrip["status"] | null;
   myStatus: JoinerRequest["status"];
+  organizerId: string;
+  organizerRating: OrganizerRatingSummary;
+  canRate: boolean;
+  myRating: MyRating | null;
 };
 
 export type JoinerTripDetailResponse = { trip: JoinerTripDetail };
@@ -159,6 +169,42 @@ export type AdminTripRow = {
 export type AdminUsersResponse = { users: AdminUserRow[] } & PageMeta;
 export type AdminTripsResponse = { trips: AdminTripRow[] } & PageMeta;
 export type AdminEventsResponse = { events: AuditEventRow[] } & PageMeta;
+
+export type OrganizerRatingSummary = { averageRating: number | null; count: number };
+
+export type MyRating = { stars: number; comment: string | null; createdAt: string };
+
+export type OrganizerReview = {
+  id: string;
+  reviewerName: string;
+  createdAt: string;
+  destinationCity: string;
+  destinationCountry: string;
+  stars: number;
+  comment: string | null;
+};
+
+export type OrganizerPageResponse = {
+  organizer: { id: string; name: string; image: string | null; verified: boolean; hasOrganized: boolean; rating: OrganizerRatingSummary };
+  reviews: OrganizerReview[];
+} & PageMeta;
+
+export type AdminRatingRow = {
+  id: string;
+  createdAt: string;
+  stars: number;
+  comment: string | null;
+  reviewerName: string;
+  organizerId: string;
+  organizerName: string;
+  tripId: string;
+  destinationCity: string;
+  destinationCountry: string;
+};
+
+export type AdminRatingsResponse = { ratings: AdminRatingRow[] } & PageMeta;
+
+export type RateTripResponse = { ok: true; rating: MyRating };
 
 export type OrganizerTripsPage = { trips: OrganizerTrip[] } & PageMeta;
 export type JoinerTripsPage = { trips: JoinerTrip[] } & PageMeta;

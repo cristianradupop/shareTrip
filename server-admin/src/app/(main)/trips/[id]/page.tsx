@@ -12,6 +12,7 @@ import { apiFetch } from "@/lib/api";
 import { feedCardView } from "@/lib/feed-card";
 import { formatDateRange, formatDay, formatMoney, GENDER_LABEL, TRANSPORT_LABEL } from "@/lib/format";
 import { metaDescription, tripLengthDays, tripPageTitle } from "@/lib/trip-detail";
+import { OrganizerRatingBadge } from "@/components/ratings/organizer-rating-badge";
 import { VerifiedBadge } from "@/components/verified-badge";
 import { cn } from "@/lib/utils";
 import type { PublicTripResponse } from "server-app/shared";
@@ -87,6 +88,7 @@ export default async function TripDetailPage({ params }: PageProps<"/trips/[id]"
                 <p className="flex items-center gap-2 font-medium">
                   <span className="truncate">{trip.organizerName}</span>
                   <VerifiedBadge verified={trip.organizerVerified} />
+                  <OrganizerRatingBadge {...trip.organizerRating} organizerId={trip.organizerId} size="md" />
                 </p>
               </div>
             </div>

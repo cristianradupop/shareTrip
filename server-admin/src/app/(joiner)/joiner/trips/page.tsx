@@ -47,13 +47,17 @@ export default async function JoinerTripsPage({ searchParams }: PageProps<"/join
   await requireUser();
   const sp = await searchParams;
   // Paging is parsed and clamped by server-app; the page only forwards it.
+  const past = sp.when === "past";
   const query = new URLSearchParams({ list: "trips" });
+  if (past) query.set("when", "past");
   if (typeof sp.page === "string") query.set("page", sp.page);
   if (typeof sp.size === "string") query.set("size", sp.size);
   const { trips, ...meta } = await apiGet<JoinerTripsPage>(`/api/joiner/trips?${query}`);
 
-  // Show example trips if no real trips exist
-  const displayTrips = trips.length > 0 ? trips : EXAMPLE_TRIPS;
+  // Show example trips if no real trips exist (never in past mode: they are not finished trips)
+  const displayTrips = trips.length > 0 || past ? trips : EXAMPLE_TRIPS;
+  const filterClass = (active: boolean) =>
+    `rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${active ? "bg-primary text-primary-foreground" : "border border-border bg-background hover:bg-muted"}`;
 
   return (
     <div className="space-y-6">
@@ -61,10 +65,19 @@ export default async function JoinerTripsPage({ searchParams }: PageProps<"/join
         <div><p className="text-sm font-medium text-primary">Your travel plans</p><h1 className="mt-1 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">My Trips</h1><p className="mt-2 text-sm text-muted-foreground">Trips where the organizer has approved your request.</p></div>
         <Link href="/#trips" className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90">Find a trip</Link>
       </header>
+      <nav aria-label="Trip filter" className="flex gap-2">
+        <Link href="/joiner/trips" className={filterClass(!past)} aria-current={past ? undefined : "page"}>All</Link>
+        <Link href="/joiner/trips?when=past" className={filterClass(past)} aria-current={past ? "page" : undefined}>Past trips</Link>
+      </nav>
       {trips.length ? (
         <div className="space-y-4">
           <div id="joiner-trips-list" className="grid gap-4 xl:grid-cols-2">{trips.map((trip) => <JoinerTripCard key={trip.id} trip={trip} />)}</div>
           <UrlPagination meta={meta} listId="joiner-trips-list" />
+        </div>
+      ) : past ? (
+        <div className="rounded-[1.75rem] border border-border bg-muted/40 px-6 py-12 text-center sm:px-10">
+          <h2 className="text-xl font-semibold text-foreground">No past trips yet</h2>
+          <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">Trips you joined show up here once they are over, and you can rate their organizer.</p>
         </div>
       ) : (
         <>

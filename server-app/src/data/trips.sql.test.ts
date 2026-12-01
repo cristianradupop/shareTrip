@@ -14,6 +14,7 @@ import {
   getFeed,
   getJoinerOverview,
   getJoinerTripDetail,
+  getJoinerTripsPage,
   getOrganizerStats,
   getOrganizerTripForEdit,
   getOrganizerTrips,
@@ -22,7 +23,6 @@ import {
   getUpcomingJoinerTrips,
 } from "./trips";
 import { getRecentJoinerRequests } from "./requests";
-
 const JOINED = `(select count(*) from "trip_members" where "trip_members"."trip_id" = "trips"."id")`;
 const PENDING = `(select count(*) from "trip_requests" where "trip_requests"."trip_id" = "trips"."id" and "trip_requests"."status" = 'pending')`;
 
@@ -114,5 +114,82 @@ describe("joiner preview and detail SQL", () => {
     expect(memberQuery).toContain(`join "trips"`);
     expect(memberQuery).toContain(`"trips"."departure_date" >= $`);
     expect(memberQuery).toMatch(/"trips"\."status" (<>|!=) /);
+  });
+});
+
+// ---------------- Organizer ratings (specs/organizer-ratings) ----------------
+
+const RATING_JOIN = `"organizer_ratings"."organizer_id" = "trips"."organizer_id"`;
+
+describe("organizer rating summary in existing reads", () => {
+  const readCases: [string, () => Promise<unknown>][] = [
+    ["getFeed anon", () => getFeed({})],
+    ["getFeed viewer", () => getFeed({ viewer })],
+    ["getFeed cursor", () => getFeed({ cursor })],
+    ["getTripsSince", () => getTripsSince(new Date("2026-11-19T10:00:00Z"))],
+    ["getSuggestedTrips", () => getSuggestedTrips("u1")],
+    ["getJoinerTripDetail", () => getJoinerTripDetail("t1", "u1")],
+    ["getRecentJoinerRequests", () => getRecentJoinerRequests("u1", 3)],
+  ];
+
+  it.each(readCases)("%s selects the summary with correlated subqueries on the trip's organizer", async (_n, run) => {
+    const q = await sqlOf(run);
+    expect(q).toContain(RATING_JOIN);
+    expect(q).toContain(`from "organizer_ratings"`);
+    expect(q.toLowerCase()).not.toContain("group by");
+  });
+
+  it("getFeed still has no group by and one statement", async () => {
+    expect(await sqlOf(() => getFeed({}))).not.toMatch(/group by/i);
+  });
+});
+
+describe("joiner trip lists select the organizer id and rating summary", () => {
+  const listCases: [string, () => Promise<unknown>][] = [
+    ["getUpcomingJoinerTrips", () => getUpcomingJoinerTrips("u1", 2)],
+    ["getJoinerTripsPage", () => getJoinerTripsPage("u1", { page: 1, size: 10 })],
+    ["getJoinerTripsPage past", () => getJoinerTripsPage("u1", { page: 1, size: 10 }, "past")],
+  ];
+
+  it.each(listCases)("%s selects trips.organizer_id and the correlated rating subqueries", async (_n, run) => {
+    const qs = await sqlsOf(run);
+    const rows = qs.find((q) => q.includes("order by"));
+    expect(rows).toBeDefined();
+    expect(rows!.split(` from "trip_members"`)[0]).toContain(`"trips"."organizer_id"`);
+    expect(rows).toContain(RATING_JOIN);
+    expect(rows).toContain(`from "organizer_ratings"`);
+    expect(rows!.toLowerCase()).not.toContain("group by");
+  });
+});
+
+describe("joiner past trips and own rating SQL", () => {
+  it("getJoinerTripsPage(..., 'past') filters finished, not cancelled trips in every statement", async () => {
+    const qs = await sqlsOf(() => getJoinerTripsPage("u1", { page: 1, size: 10 }, "past"));
+    expect(qs.length).toBeGreaterThanOrEqual(1);
+    for (const q of qs) {
+      expect(q).toContain(`coalesce("trips"."return_date", "trips"."departure_date") < $`);
+      expect(q).toMatch(/"trips"\."status" (<>|!=) /);
+    }
+    expect(qs.some((q) => q.includes(`join "trips"`) && q.includes("count(*)"))).toBe(true);
+  });
+
+  it("orders past trips newest first with the trip id as tie-break", async () => {
+    const qs = await sqlsOf(() => getJoinerTripsPage("u1", { page: 1, size: 10 }, "past"));
+    const rows = qs.find((q) => q.includes("order by"));
+    expect(rows).toBeDefined();
+    expect(rows).toContain(`order by coalesce("trips"."return_date", "trips"."departure_date") desc, "trips"."id" desc`);
+  });
+
+  it("without `when`, getJoinerTripsPage keeps its order and has no finished filter", async () => {
+    const qs = await sqlsOf(() => getJoinerTripsPage("u1", { page: 1, size: 10 }));
+    expect(qs.join(" ")).not.toContain(`coalesce("trips"."return_date"`);
+    expect(qs.find((q) => q.includes("order by"))).toContain(`order by "trips"."departure_date" asc, "trips"."id" asc`);
+  });
+
+  it("getJoinerTripDetail left-joins the viewer's own rating on (trip_id, reviewer_id)", async () => {
+    const q = await sqlOf(() => getJoinerTripDetail("t1", "u1"));
+    expect(q).toContain(`left join "organizer_ratings"`);
+    expect(q).toContain(`"organizer_ratings"."trip_id" = "trips"."id"`);
+    expect(q).toContain(`"organizer_ratings"."reviewer_id" = $`);
   });
 });
