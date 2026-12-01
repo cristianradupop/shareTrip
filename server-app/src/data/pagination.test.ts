@@ -53,23 +53,36 @@ beforeEach(() => {
 describe("listUsers paging", () => {
   it("limit is size and offset follows the page", async () => {
     seen.total = 100;
-    const res = await listUsers({ page: 3, size: 15, sort: "newest" });
+    const res = await listUsers({ page: 3, size: 15, sort: "asc" });
     expect(lastRows()).toMatchObject({ limit: 15, offset: 30 });
     expect(res).toMatchObject({ page: 3, size: 15, total: 100, pages: 7 });
   });
 
   it("clamps a page past the end to the last page", async () => {
     seen.total = 25;
-    const res = await listUsers({ page: 99, size: 10, sort: "newest" });
+    const res = await listUsers({ page: 99, size: 10, sort: "desc" });
     expect(res.page).toBe(3);
     expect(lastRows().offset).toBe(20);
   });
 
-  it.each(["newest", "name"] as const)("sort %s ends with the id tie-break", async (sort) => {
+  it("without sort the order is created_at desc, id desc", async () => {
     seen.total = 5;
-    await listUsers({ page: 1, size: 10, sort });
-    expect(lastRows().orderBy.at(-1)).toMatch(/"id"( desc| asc)?$/);
-    expect(lastRows().orderBy.length).toBeGreaterThanOrEqual(2);
+    await listUsers({ page: 1, size: 10 });
+    const order = lastRows().orderBy;
+    expect(order).toHaveLength(2);
+    expect(order[0]).toMatch(/"created_at" desc/);
+    expect(order[1]).toMatch(/"id" desc/);
+  });
+
+  it.each(["asc", "desc"] as const)("sort %s orders by first_name, last_name, created_at, then id desc", async (dir) => {
+    seen.total = 5;
+    await listUsers({ page: 1, size: 10, sort: dir });
+    const order = lastRows().orderBy;
+    expect(order).toHaveLength(4);
+    expect(order[0]).toMatch(new RegExp(`"first_name".*${dir} nulls last$`));
+    expect(order[1]).toMatch(new RegExp(`"last_name".*${dir} nulls last$`));
+    expect(order[2]).toMatch(/"created_at" desc/);
+    expect(order[3]).toMatch(/"id" desc$/);
   });
 });
 

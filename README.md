@@ -29,6 +29,8 @@ All secrets live in `server-app/.env.local`. `server-admin/.env.local` needs onl
 
 Demo login: `alex.popescu@demo.test` (or username `alex`) / `Demo-Pass-123!`. Admin: the `ADMIN_*` values, then open `/admin`.
 
+Password reset: demo accounts use `@demo.test` addresses that cannot receive mail. To demo "Forgot password", sign up an account with a real inbox. Sending needs `SMTP_USER` and `SMTP_PASS` (a Gmail app password) in `server-app/.env.local` and in the server-app Vercel project (then Redeploy).
+
 | Script | What it does |
 |---|---|
 | `pnpm db:generate` | create a SQL migration after changing `server-app/src/db/schema` (commit the file in `server-app/drizzle/`) |
@@ -68,7 +70,7 @@ Rules: edit your own zone; changes to shared files (schema, `server-app/src/lib/
 - **Photos:** JPG/PNG, max 2 MB, checked in the browser and again on the server (file signature).
 - **Deploy:** two Vercel Hobby projects from this repo, both in `fra1` (pinned by `vercel.json` in each module):
   - `share-trip` (https://share-trip-inky.vercel.app, auto-deploys on push to `main`): Root Directory `server-admin`, "Include files outside Root Directory" on, env `SERVER_APP_URL` = the production URL of the server-app project (required for the build).
-  - A second project (for example `share-trip-server-app`): Root Directory `server-app`, env `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SUPABASE_PHOTOS_BUCKET`, `BETTER_AUTH_SECRET`, and `BETTER_AUTH_URL` = `https://share-trip-inky.vercel.app` (the UI origin, not the server-app one).
+  - A second project (for example `share-trip-server-app`): Root Directory `server-app`, env `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SUPABASE_PHOTOS_BUCKET`, `BETTER_AUTH_SECRET`, `SMTP_USER`, `SMTP_PASS` (Gmail address and app password, for password reset emails; after adding them, Redeploy), and `BETTER_AUTH_URL` = `https://share-trip-inky.vercel.app` (the UI origin, not the server-app one).
 - **Preview logins fail by design:** the preview origin differs from `BETTER_AUTH_URL`, Better Auth's origin check rejects it, and the login form shows one generic error ("Wrong username/email or password"). Test login on production or locally.
 
 ## Workflow and CI/CD

@@ -16,6 +16,7 @@ export default async function AdminUsersPage({ searchParams }: PageProps<"/admin
   if (q) query.set("q", q);
   if (typeof sp.page === "string") query.set("page", sp.page);
   if (typeof sp.size === "string") query.set("size", sp.size);
+  if (typeof sp.sort === "string") query.set("sort", sp.sort);
   const { users, ...meta } = await apiGet<AdminUsersResponse>(`/api/admin/users?${query}`);
 
   return (

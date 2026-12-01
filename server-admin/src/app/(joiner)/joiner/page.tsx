@@ -33,7 +33,7 @@ export default async function JoinerPage() {
 
   return (
     <div className="space-y-8">
-      <section className="relative overflow-hidden rounded-[2rem] bg-white p-6 ring-1 ring-border sm:p-8 lg:p-10">
+      <section className="relative overflow-hidden rounded-[2rem] bg-card p-6 ring-1 ring-border sm:p-8 lg:p-10">
         <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-br from-primary/15 via-primary/5 to-transparent" />
         <p className="relative text-sm font-medium">Your traveler dashboard</p>
         <h1 className="relative mt-2 max-w-2xl text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">Ready for your next adventure, {user.firstName}?</h1>

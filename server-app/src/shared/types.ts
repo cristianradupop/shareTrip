@@ -3,6 +3,7 @@
 
 import type { AuditEventRow } from "./audit";
 import type { PageMeta } from "./pagination";
+import type { AccountGender } from "../lib/validators";
 
 /** What the signed-in viewer can do with a feed trip. */
 export type JoinState = "join" | "requested" | "declined" | "joined" | "full" | "wrong_gender";
@@ -24,6 +25,7 @@ export type FeedTrip = {
   joined: number;
   organizerName: string;
   organizerImage: string | null;
+  organizerVerified: boolean;
   photoUrl: string | null;
   /** Only present when the request has a session. */
   viewerState?: JoinState;
@@ -119,11 +121,13 @@ export type AdminUserRow = {
   phone: string;
   address: string;
   birthDate: string;
-  gender: "male" | "female" | null;
+  gender: AccountGender | null;
   role: "user" | "admin";
   banned: boolean;
   image: string | null;
   createdAt: string;
+  /** Null when the user has no document. Never the image path or the hash. */
+  verification: { status: "verified" | "expired"; docType: string; expiresOn: string } | null;
 };
 
 export type AdminStats = {
@@ -160,7 +164,7 @@ export type OrganizerTripsPage = { trips: OrganizerTrip[] } & PageMeta;
 export type JoinerTripsPage = { trips: JoinerTrip[] } & PageMeta;
 export type JoinerRequestsPage = { requests: JoinerRequest[] } & PageMeta;
 
-export type TripPerson = { userId: string; name: string; image: string | null; age: number; gender: string | null };
+export type TripPerson = { userId: string; name: string; image: string | null; age: number; gender: string | null; verified: boolean };
 
 export type TripPeopleResponse = {
   pending: TripPerson[];
@@ -178,7 +182,7 @@ export type SessionUser = {
   phone: string;
   address: string;
   birthDate: string;
-  gender: "male" | "female" | null;
+  gender: AccountGender | null;
   image: string | null;
   role: "user" | "admin";
 };

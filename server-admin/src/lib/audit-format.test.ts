@@ -16,6 +16,12 @@ describe("actionLabel", () => {
     ["account.unbanned", "Account unbanned"],
     ["account.role_changed", "Role changed"],
     ["account.deleted", "Account deleted"],
+    ["account.password_changed", "Password changed"],
+    ["account.password_reset", "Password reset"],
+    ["account.id_verified", "ID verified"],
+    ["account.id_replaced", "ID replaced"],
+    ["account.id_removed", "ID removed"],
+    ["account.id_cleared", "ID verification cleared"],
     ["trip.created", "Trip created"],
     ["trip.edited", "Trip edited"],
     ["trip.requested", "Requested to join"],
@@ -59,6 +65,10 @@ describe("describeChange", () => {
     expect(describeChange({ ...base, action: act("account.edited") })).toBe("");
   });
 
+  it("returns an empty string for a password change", () => {
+    expect(describeChange({ ...base, action: act("account.password_changed") })).toBe("");
+  });
+
   it("handles an unban without a reason", () => {
     expect(describeChange({ ...base, action: act("account.unbanned") })).toBe("");
   });
@@ -71,6 +81,10 @@ describe("actorBadge", () => {
 
   it("labels an administrator with their name", () => {
     expect(actorBadge({ actorRole: "admin", actorName: "Root" })).toEqual({ label: "administrator", name: "Root" });
+  });
+
+  it("labels the system actor without a name", () => {
+    expect(actorBadge({ actorRole: "system", actorName: "System" })).toEqual({ label: "system", name: null });
   });
 
   it("labels a regular user", () => {

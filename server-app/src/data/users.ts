@@ -1,14 +1,24 @@
 import "server-only";
-import { asc, count, desc, ilike, or, sql } from "drizzle-orm";
+import { count, getTableColumns, desc, ilike, or, sql } from "drizzle-orm";
 import { db } from "@/db/client";
-import { user } from "@/db/schema";
+import { identityVerifications, user } from "@/db/schema";
+import { isAccountGender } from "@/lib/validators";
 import { pageMeta } from "@/shared/pagination";
+import type { SortDir } from "@/shared/sort";
+import { textKeyOrder } from "./sort-order";
 import type { AdminUserRow } from "@/shared/types";
 
 // Postgres LIKE treats % and _ as wildcards and backslash as the escape character.
 const escapeLike = (s: string) => s.replace(/[\\%_]/g, "\\$&");
 
-export async function listUsers(opts: { q?: string; page: number; size: number; sort?: "newest" | "name" }) {
+// Only the badge facts leave this layer: never the image path or the hash.
+const toVerification = (docType: string | null, expiresOn: string | null, today: string): AdminUserRow["verification"] =>
+  docType && expiresOn ? { status: expiresOn >= today ? "verified" : "expired", docType, expiresOn } : null;
+
+const docColumn = (column: typeof identityVerifications.docType | typeof identityVerifications.expiresOn) =>
+  sql<string | null>`(select ${column} from ${identityVerifications} where ${identityVerifications.userId} = ${user.id})`;
+
+export async function listUsers(opts: { q?: string; page: number; size: number; sort?: SortDir }) {
   const q = opts.q?.trim();
   const pattern = `%${escapeLike(q ?? "")}%`;
   const where = q
@@ -20,10 +30,13 @@ export async function listUsers(opts: { q?: string; page: number; size: number; 
       )
     : undefined;
 
-  const order = opts.sort === "name" ? [asc(sql`lower(${user.lastName})`), asc(user.id)] : [desc(user.createdAt), desc(user.id)];
+  const d = opts.sort;
+  const order = d
+    ? [textKeyOrder(user.firstName, d), textKeyOrder(user.lastName, d), desc(user.createdAt), desc(user.id)]
+    : [desc(user.createdAt), desc(user.id)];
   const readPage = (page: number) =>
     db
-      .select()
+      .select({ ...getTableColumns(user), docType: docColumn(identityVerifications.docType), docExpiresOn: docColumn(identityVerifications.expiresOn) })
       .from(user)
       .where(where)
       .orderBy(...order)
@@ -37,6 +50,8 @@ export async function listUsers(opts: { q?: string; page: number; size: number; 
   const meta = pageMeta(opts.page, opts.size, total);
   const rows = meta.page === opts.page ? firstRows : await readPage(meta.page);
 
+  const today = new Date().toISOString().slice(0, 10);
+
   const users: AdminUserRow[] = rows.map((u) => ({
     id: u.id,
     username: u.username,
@@ -46,11 +61,12 @@ export async function listUsers(opts: { q?: string; page: number; size: number; 
     phone: u.phone,
     address: u.address,
     birthDate: u.birthDate,
-    gender: u.gender === "male" || u.gender === "female" ? u.gender : null,
+    gender: isAccountGender(u.gender) ? u.gender : null,
     role: u.role === "admin" ? "admin" : "user",
     banned: Boolean(u.banned),
     image: u.image,
     createdAt: u.createdAt.toISOString(),
+    verification: toVerification(u.docType, u.docExpiresOn, today),
   }));
   return { users, ...meta };
 }

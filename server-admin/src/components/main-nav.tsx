@@ -53,7 +53,9 @@ export async function MainNav() {
                   Admin
                 </Link>
               )}
-              <UserAvatar name={user.name} image={user.image} className="size-9 ring-2 ring-white/70" />
+              <Link href="/joiner/profile" aria-label="My Profile">
+                <UserAvatar name={user.name} image={user.image} className="size-9 ring-2 ring-white/70" />
+              </Link>
               <LogoutButton className="rounded-full text-white hover:bg-white/15 hover:text-white max-sm:px-2.5">
                 <LogOut className="size-4" />
                 <span className="max-sm:sr-only">Logout</span>

@@ -23,6 +23,7 @@ const ALLOWED_KEYS = [
   "joined",
   "organizerName",
   "organizerImage",
+  "organizerVerified",
   "photoUrl",
 ].sort();
 
@@ -44,6 +45,7 @@ const row = {
   joined: 2,
   organizerName: "Ana P.",
   organizerImage: null,
+  organizerVerified: false,
   photoUrl: null as string | null,
   email: "ana@test.dev",
   organizerId: "user-1",
@@ -54,6 +56,18 @@ const row = {
 
 type Row = Parameters<typeof toFeedTrip>[0];
 const viewer = { id: "user-9", gender: "female" as "male" | "female" | null };
+
+describe("toFeedTrip organizerVerified", () => {
+  it("is a boolean copied from the row", () => {
+    expect(toFeedTrip({ ...row, organizerVerified: true } as Parameters<typeof toFeedTrip>[0]).organizerVerified).toBe(true);
+    expect(toFeedTrip({ ...row, organizerVerified: false } as Parameters<typeof toFeedTrip>[0]).organizerVerified).toBe(false);
+  });
+
+  it("is false (not undefined) when the row has no value", () => {
+    const { organizerVerified: _drop, ...rest } = row;
+    expect(toFeedTrip(rest as unknown as Parameters<typeof toFeedTrip>[0]).organizerVerified).toBe(false);
+  });
+});
 
 describe("toFeedTrip", () => {
   it("returns exactly the allowed FeedTrip keys, dropping extra columns", () => {

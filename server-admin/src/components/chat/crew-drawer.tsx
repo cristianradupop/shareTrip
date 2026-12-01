@@ -2,6 +2,7 @@ import { ChevronDown, Users } from "lucide-react";
 import type { ChatPerson } from "server-app/shared";
 import { PersonAvatar } from "@/components/chat/message-bubble";
 import { Badge } from "@/components/ui/badge";
+import { VerifiedBadge } from "@/components/verified-badge";
 
 /** Collapsible list of the people in a group chat, with an Organizer / Joiner label each. */
 export function CrewDrawer({ crew }: { crew: ChatPerson[] }) {
@@ -17,6 +18,7 @@ export function CrewDrawer({ crew }: { crew: ChatPerson[] }) {
           <li key={person.userId} className="flex items-center gap-2">
             <PersonAvatar name={person.name} image={person.image} size="sm" />
             <span className="min-w-0 flex-1 truncate">{person.name}</span>
+            <VerifiedBadge verified={person.verified} />
             <Badge variant={person.role === "organizer" ? "default" : "secondary"}>{person.role === "organizer" ? "Organizer" : "Joiner"}</Badge>
           </li>
         ))}

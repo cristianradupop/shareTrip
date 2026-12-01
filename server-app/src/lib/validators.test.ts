@@ -1,11 +1,25 @@
 import { describe, expect, it } from "vitest";
 import {
   ACCOUNT_GENDERS,
+  ACCOUNT_GENDER_OPTIONS,
+  PHONE_FORMAT_MESSAGE,
+  RETURN_BEFORE_DEPARTURE,
+  isAccountGender,
+  returnBeforeDeparture,
   adminCreateUserSchema,
   adminUserSchema,
   canEditTrip,
+  changePasswordSchema,
   loginSchema,
+  PASSWORD_RESET_DONE,
+  RESET_LINK_INVALID,
+  RESET_REQUEST_SENT,
+  forgotPasswordSchema,
+  resetPasswordFormSchema,
+  resetPasswordSchema,
+  resetTokenSchema,
   profileSchema,
+  signUpFormSchema,
   signUpSchema,
   tripSchema,
 } from "./validators";
@@ -18,7 +32,7 @@ const validSignUp = {
   firstName: "Alex",
   lastName: "Popescu",
   email: "alex@demo.test",
-  phone: "+40 721 000 111",
+  phone: "+40721000111",
   address: "Str. Exemplu 1, Cluj",
   birthDate: "1995-04-12",
   gender: "male",
@@ -76,7 +90,7 @@ describe("signUpSchema", () => {
     expect(signUpSchema.safeParse({ ...validSignUp, phone: "abc" }).success).toBe(false);
   });
 
-  it.each(["male", "female"])("accepts gender %s", (gender) => {
+  it.each(["male", "female", "unspecified"])("accepts gender %s", (gender) => {
     const r = signUpSchema.safeParse({ ...validSignUp, gender });
     expect(r.success && r.data.gender).toBe(gender);
   });
@@ -92,13 +106,26 @@ describe("signUpSchema", () => {
 });
 
 describe("ACCOUNT_GENDERS", () => {
-  it("is exactly male and female (no 'mixed')", () => {
-    expect([...ACCOUNT_GENDERS]).toEqual(["male", "female"]);
+  it("is male, female and unspecified (no 'mixed')", () => {
+    expect([...ACCOUNT_GENDERS]).toEqual(["male", "female", "unspecified"]);
+  });
+
+  it("has labelled options, 'Prefer not to say' for unspecified", () => {
+    expect(ACCOUNT_GENDER_OPTIONS.map((o) => [o.value, o.label])).toEqual([
+      ["male", "Male"],
+      ["female", "Female"],
+      ["unspecified", "Prefer not to say"],
+    ]);
+  });
+
+  it("isAccountGender guards the three values only", () => {
+    expect(["male", "female", "unspecified"].every(isAccountGender)).toBe(true);
+    for (const g of ["mixed", "", "Male", null, undefined, 1]) expect(isAccountGender(g)).toBe(false);
   });
 });
 
 describe("profileSchema", () => {
-  it.each(["male", "female"])("accepts { gender: %s }", (gender) => {
+  it.each(["male", "female", "unspecified"])("accepts { gender: %s }", (gender) => {
     expect(profileSchema.safeParse({ gender }).success).toBe(true);
   });
 
@@ -126,8 +153,9 @@ describe("profileSchema", () => {
 describe("adminUserSchema gender", () => {
   const body: Record<string, unknown> = { ...validSignUp, role: "user" };
   delete body.password;
-  it("accepts male and female", () => {
+  it("accepts male, female and unspecified", () => {
     expect(adminUserSchema.safeParse({ ...body, gender: "female" }).success).toBe(true);
+    expect(adminUserSchema.safeParse({ ...body, gender: "unspecified" }).success).toBe(true);
   });
   it("requires a valid gender", () => {
     const noGender = { ...body };
@@ -166,7 +194,11 @@ describe("tripSchema", () => {
   it("rejects a return date before departure, reported on returnDate", () => {
     const r = tripSchema.safeParse({ ...validTrip, returnDate: iso(20) });
     expect(r.success).toBe(false);
-    expect(issues(r)).toContain("returnDate: Return must be on or after departure");
+    expect(issues(r)).toContain(`returnDate: ${RETURN_BEFORE_DEPARTURE}`);
+  });
+
+  it("accepts a return on the departure day", () => {
+    expect(tripSchema.safeParse({ ...validTrip, returnDate: validTrip.departureDate }).success).toBe(true);
   });
 
   it.each(["1", "51", "2.5", "abc"])("rejects maxTravelers = %s", (maxTravelers) => {
@@ -209,5 +241,188 @@ describe("canEditTrip", () => {
 
   it("is false when the departure has passed", () => {
     expect(canEditTrip({ status: "active", departureDate: iso(-1) })).toBe(false);
+  });
+});
+
+describe("profileSchema birthDate", () => {
+  it("accepts a past birth date", () => {
+    const result = profileSchema.safeParse({ birthDate: "1990-01-31" });
+    expect(result.success && result.data).toEqual({ birthDate: "1990-01-31" });
+  });
+
+  it.each([iso(1), "2999-01-01", "not-a-date", "1990-13-45", ""])("rejects birth date %j", (birthDate) => {
+    expect(profileSchema.safeParse({ birthDate }).success).toBe(false);
+  });
+});
+
+describe("changePasswordSchema", () => {
+  const valid = { currentPassword: "Old-Pass-123", newPassword: "New-Pass-456", confirmPassword: "New-Pass-456" };
+
+  it("accepts a valid change", () => {
+    expect(changePasswordSchema.safeParse(valid).success).toBe(true);
+  });
+
+  it("requires the current password", () => {
+    const r = changePasswordSchema.safeParse({ ...valid, currentPassword: "" });
+    expect(issues(r)).toContain("currentPassword: Enter your current password");
+  });
+
+  it.each([
+    ["too short", "Aa1"],
+    ["no uppercase", "lowercase-only-1"],
+    ["no lowercase", "UPPERCASE-ONLY-1"],
+    ["no digit", "No-Digits-Here-Ever"],
+  ])("rejects a new password that is %s", (_label, newPassword) => {
+    const r = changePasswordSchema.safeParse({ ...valid, newPassword, confirmPassword: newPassword });
+    expect(r.success).toBe(false);
+    expect(issues(r).some((m) => m.startsWith("newPassword"))).toBe(true);
+  });
+
+  it("rejects a confirmation that differs", () => {
+    const r = changePasswordSchema.safeParse({ ...valid, confirmPassword: "Other-Pass-789" });
+    expect(issues(r)).toContain("confirmPassword: Passwords do not match");
+  });
+
+  it("rejects a new password equal to the current one", () => {
+    const same = "Same-Pass-123";
+    const r = changePasswordSchema.safeParse({ currentPassword: same, newPassword: same, confirmPassword: same });
+    expect(issues(r)).toContain("newPassword: Choose a password different from the current one");
+  });
+});
+
+describe("signUpFormSchema", () => {
+  it("accepts a matching confirmation", () => {
+    expect(signUpFormSchema.safeParse({ ...validSignUp, confirmPassword: validSignUp.password }).success).toBe(true);
+  });
+
+  it("rejects a mismatched confirmation on confirmPassword", () => {
+    const r = signUpFormSchema.safeParse({ ...validSignUp, confirmPassword: "Different-Pass-1" });
+    expect(issues(r)).toContain("confirmPassword: Passwords do not match");
+  });
+
+  it("leaves signUpSchema accepting a body without confirmPassword", () => {
+    expect(signUpSchema.safeParse(validSignUp).success).toBe(true);
+  });
+});
+
+describe("phone rule", () => {
+  it.each(["+40712345678", "+12025550101", "+12345678", "+123456789012345"])("accepts %s on every schema", (phone) => {
+    expect(signUpSchema.safeParse({ ...validSignUp, phone }).success).toBe(true);
+    expect(profileSchema.safeParse({ phone }).success).toBe(true);
+    const { password: _password, ...noPassword } = validSignUp;
+    expect(adminUserSchema.safeParse({ ...noPassword, role: "user", phone }).success).toBe(true);
+  });
+
+  it.each(["+40 721 000 111", "0712345678", "+0123456789", "+1234567", "+1234567890123456", "abc"])(
+    "rejects %j with the format message",
+    (phone) => {
+      expect(issues(signUpSchema.safeParse({ ...validSignUp, phone }))).toContain(`phone: ${PHONE_FORMAT_MESSAGE}`);
+      expect(issues(profileSchema.safeParse({ phone }))).toContain(`phone: ${PHONE_FORMAT_MESSAGE}`);
+    },
+  );
+
+  it("trims surrounding whitespace before checking", () => {
+    const r = signUpSchema.safeParse({ ...validSignUp, phone: " +40712345678 " });
+    expect(r.success && r.data.phone).toBe("+40712345678");
+  });
+});
+
+describe("returnBeforeDeparture", () => {
+  it("is true only when the return is earlier", () => {
+    expect(returnBeforeDeparture("2027-03-05", "2027-03-04")).toBe(true);
+    expect(returnBeforeDeparture("2027-03-05", "2027-03-05")).toBe(false);
+    expect(returnBeforeDeparture("2027-03-05", "2027-03-06")).toBe(false);
+  });
+
+  it("is false when either date is empty or missing", () => {
+    expect(returnBeforeDeparture("", "2027-03-04")).toBe(false);
+    expect(returnBeforeDeparture("2027-03-05", "")).toBe(false);
+    expect(returnBeforeDeparture(undefined, undefined)).toBe(false);
+  });
+
+  it("has the agreed message", () => {
+    expect(RETURN_BEFORE_DEPARTURE).toBe("Return date can't be before the departure date");
+  });
+});
+
+describe("password reset vocabulary", () => {
+  it("has the agreed messages", () => {
+    expect(RESET_LINK_INVALID).toBe("This link is invalid or has expired");
+    expect(RESET_REQUEST_SENT).toBe("If an account exists for this email, we sent a reset link");
+    expect(PASSWORD_RESET_DONE).toBe("Password changed, please sign in");
+  });
+});
+
+describe("forgotPasswordSchema", () => {
+  it("accepts an email", () => {
+    expect(forgotPasswordSchema.safeParse({ email: "alex@example.test" }).success).toBe(true);
+  });
+
+  it.each([
+    ["empty", ""],
+    ["not an email", "not-an-email"],
+  ])("rejects %s", (_l, email) => {
+    expect(forgotPasswordSchema.safeParse({ email }).success).toBe(false);
+  });
+
+  it("rejects a missing email", () => {
+    expect(forgotPasswordSchema.safeParse({}).success).toBe(false);
+  });
+});
+
+describe("resetTokenSchema", () => {
+  it("accepts a 43-char base64url token", () => {
+    expect(resetTokenSchema.safeParse("A".repeat(43)).success).toBe(true);
+    expect(resetTokenSchema.safeParse("aB3_-".repeat(8) + "xyz").success).toBe(true);
+  });
+
+  it.each([
+    ["too short", "A".repeat(42)],
+    ["too long", "A".repeat(44)],
+    ["bad characters", "A".repeat(42) + "+"],
+    ["padding", "A".repeat(42) + "="],
+    ["empty", ""],
+  ])("rejects %s with RESET_LINK_INVALID", (_l, token) => {
+    const r = resetTokenSchema.safeParse(token);
+    expect(r.success).toBe(false);
+    expect(r.error?.issues[0]?.message).toBe(RESET_LINK_INVALID);
+  });
+
+  it("rejects a non-string", () => {
+    expect(resetTokenSchema.safeParse(123).success).toBe(false);
+  });
+});
+
+describe("resetPasswordFormSchema and resetPasswordSchema", () => {
+  const form = { newPassword: "New-Pass-456", confirmPassword: "New-Pass-456" };
+  const full = { token: "A".repeat(43), ...form };
+
+  it("accepts a valid form and a valid request", () => {
+    expect(resetPasswordFormSchema.safeParse(form).success).toBe(true);
+    expect(resetPasswordSchema.safeParse(full).success).toBe(true);
+  });
+
+  it.each([
+    ["too short", "Aa1"],
+    ["no uppercase", "lowercase-only-1"],
+    ["no lowercase", "UPPERCASE-ONLY-1"],
+    ["no digit", "No-Digits-Here-Ever"],
+  ])("refuses a weak password: %s", (_l, p) => {
+    const bad = { newPassword: p, confirmPassword: p };
+    expect(issues(resetPasswordFormSchema.safeParse(bad)).some((m) => m.startsWith("newPassword"))).toBe(true);
+    expect(resetPasswordSchema.safeParse({ token: full.token, ...bad }).success).toBe(false);
+  });
+
+  it("refuses a mismatched confirmation", () => {
+    const bad = { ...form, confirmPassword: "Other-Pass-789" };
+    expect(issues(resetPasswordFormSchema.safeParse(bad))).toContain("confirmPassword: Passwords do not match");
+    expect(issues(resetPasswordSchema.safeParse({ token: full.token, ...bad }))).toContain(
+      "confirmPassword: Passwords do not match",
+    );
+  });
+
+  it("refuses a malformed token with RESET_LINK_INVALID", () => {
+    const r = resetPasswordSchema.safeParse({ ...full, token: "short" });
+    expect(issues(r)).toContain(`token: ${RESET_LINK_INVALID}`);
   });
 });

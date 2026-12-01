@@ -178,6 +178,18 @@ describe("POST /api/trips/[id]/request", () => {
     noWrites();
   });
 
+  it("refuses an unspecified-gender user on a female trip", async () => {
+    signIn("u-1", "unspecified");
+    reqs.loadJoinContext.mockResolvedValue(joinCtx({ tripGender: "female" }));
+    expect((await post()).status).toBe(409);
+    noWrites();
+  });
+
+  it("accepts an unspecified-gender user on a mixed trip", async () => {
+    signIn("u-1", "unspecified");
+    expect((await post()).status).toBe(200);
+  });
+
   it("accepts a user with no gender on a mixed trip", async () => {
     signIn("u-1", null);
     expect((await post()).status).toBe(200);

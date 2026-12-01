@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { OrganizerTrip } from "server-app/shared";
-import { photoFileError, toTripFormData, toTripFormValues } from "./trip-form";
+import { returnDateError, photoFileError, toTripFormData, toTripFormValues } from "./trip-form";
 
 const trip: OrganizerTrip = {
   id: "t1",
@@ -101,5 +101,19 @@ describe("photoFileError", () => {
 
   it("returns a message for a file over 2 MB", () => {
     expect(photoFileError({ type: "image/jpeg", size: 2 * 1024 * 1024 + 1 })).toEqual(expect.any(String));
+  });
+});
+
+describe("returnDateError", () => {
+  it("gives the message when the return is before the departure", () => {
+    expect(returnDateError("2027-03-05", "2027-03-04")).toBe("Return date can't be before the departure date");
+  });
+
+  it("is undefined for the same day, a later return, or an empty date", () => {
+    expect(returnDateError("2027-03-05", "2027-03-05")).toBeUndefined();
+    expect(returnDateError("2027-03-05", "2027-03-09")).toBeUndefined();
+    expect(returnDateError("", "2027-03-04")).toBeUndefined();
+    expect(returnDateError("2027-03-05", "")).toBeUndefined();
+    expect(returnDateError(undefined, undefined)).toBeUndefined();
   });
 });

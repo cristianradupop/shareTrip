@@ -15,6 +15,32 @@ vi.mock("@/lib/signup-limit", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/signup-limit")>()),
   consumeSignupAttempt: consumeLimit,
 }));
+vi.mock("@/lib/password-limit", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/password-limit")>()),
+  consumePasswordAttempt: vi.fn(async () => ({ allowed: true as const })),
+  clearPasswordAttempts: vi.fn(async () => undefined),
+}));
+// Password reset: mail and the data layer are mocked; after() callbacks are collected and never run.
+const reset_ = vi.hoisted(() => ({
+  consume: vi.fn(async () => true),
+  deliver: vi.fn(async () => undefined),
+  resetWithToken: vi.fn(async () => ({ id: "u-1", name: "Jamie", email: "jamie@example.test" })),
+  isValid: vi.fn(async () => true),
+}));
+vi.mock("next/server", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/server")>()),
+  after: () => undefined,
+}));
+vi.mock("nodemailer", () => ({ default: { createTransport: vi.fn() }, createTransport: vi.fn() }));
+vi.mock("@/lib/reset-limit", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/reset-limit")>()),
+  consumeResetAttempt: reset_.consume,
+}));
+vi.mock("@/lib/password-reset", () => ({ deliverResetLink: reset_.deliver }));
+vi.mock("@/data/password-reset", () => ({
+  resetPasswordWithToken: reset_.resetWithToken,
+  isResetTokenValid: reset_.isValid,
+}));
 vi.mock("@/lib/storage", () => ({
   uploadProfilePhoto: upload,
   deleteProfilePhoto: vi.fn(async () => undefined),
@@ -45,9 +71,13 @@ const adminUsers = await import("../../app/api/admin/users/route");
 const adminUser = await import("../../app/api/admin/users/[id]/route");
 const adminBan = await import("../../app/api/admin/users/[id]/ban/route");
 const profile = await import("../../app/api/profile/route");
+const profilePassword = await import("../../app/api/profile/password/route");
 const tripRequest = await import("../../app/api/trips/[id]/request/route");
 const tripMembership = await import("../../app/api/trips/[id]/membership/route");
 const orgDecide = await import("../../app/api/organizer/trips/[id]/requests/[userId]/route");
+const pwForgot = await import("../../app/api/password/forgot/route");
+const pwReset = await import("../../app/api/password/reset/route");
+const pwCheck = await import("../../app/api/password/check/route");
 
 type Handler = (req: Request, c?: unknown) => Promise<Response>;
 
@@ -174,6 +204,50 @@ const cases: Case[] = [
     ok: true,
   },
   {
+    name: "POST /api/profile/password",
+    call: (h = {}) => {
+      state.result = [{ id: "admin-1", userId: "admin-1", providerId: "credential", password: "hashed:Old-Pass-123" }];
+      return (profilePassword.POST as Handler)(
+        withHeaders(
+          send("POST", "/api/profile/password", {
+            currentPassword: "Old-Pass-123",
+            newPassword: "New-Pass-456",
+            confirmPassword: "New-Pass-456",
+          }),
+          h,
+        ),
+      );
+    },
+    ok: true,
+  },
+  {
+    name: "POST /api/password/forgot",
+    call: (h = {}) =>
+      (pwForgot.POST as Handler)(withHeaders(send("POST", "/api/password/forgot", { email: "alex@example.test" }), h)),
+    ok: true,
+  },
+  {
+    name: "POST /api/password/reset",
+    call: (h = {}) =>
+      (pwReset.POST as Handler)(
+        withHeaders(
+          send("POST", "/api/password/reset", {
+            token: "A".repeat(43),
+            newPassword: "New-Pass-456",
+            confirmPassword: "New-Pass-456",
+          }),
+          h,
+        ),
+      ),
+    ok: true,
+  },
+  {
+    name: "POST /api/password/check",
+    call: (h = {}) =>
+      (pwCheck.POST as Handler)(withHeaders(send("POST", "/api/password/check", { token: "A".repeat(43) }), h)),
+    ok: true,
+  },
+  {
     name: "POST /api/trips/[id]/request",
     call: (h = {}) =>
       withJoinCtx({}, () =>
@@ -218,6 +292,8 @@ beforeEach(() => {
   deleteTrip.mockClear();
   createUser.mockClear();
   consumeLimit.mockClear();
+  reset_.consume.mockClear();
+  reset_.resetWithToken.mockClear();
   for (const fn of Object.values(reqs)) fn.mockReset();
   reqs.loadJoinContext.mockResolvedValue(joinCtx());
   reqs.createJoinRequest.mockResolvedValue({ ok: true });
@@ -253,6 +329,8 @@ describe("same-origin check on mutating handlers", () => {
     expect(signUpEmail).not.toHaveBeenCalled();
     expect(createUser).not.toHaveBeenCalled();
     expect(consumeLimit).not.toHaveBeenCalled();
+    expect(reset_.consume).not.toHaveBeenCalled();
+    expect(reset_.resetWithToken).not.toHaveBeenCalled();
     for (const name of ["createJoinRequest", "withdrawRequest", "leaveTrip", "approveRequest", "declineRequest"] as const) {
       expect(reqs[name]).not.toHaveBeenCalled();
     }

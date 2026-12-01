@@ -22,7 +22,9 @@
     "db:seed-demo": "pnpm --filter server-app db:seed-demo",
     "db:setup-storage": "pnpm --filter server-app db:setup-storage",
     "db:backfill-gender": "pnpm --filter server-app db:backfill-gender",
-    "db:backfill-audit": "pnpm --filter server-app db:backfill-audit"
+    "db:backfill-audit": "pnpm --filter server-app db:backfill-audit",
+    "db:normalize-phones": "pnpm --filter server-app db:normalize-phones",
+    "db:seed-verification": "pnpm --filter server-app db:seed-verification"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",

@@ -22,7 +22,9 @@
     "db:seed-demo": "tsx --env-file=.env.local scripts/seed-demo.ts",
     "db:setup-storage": "tsx --env-file=.env.local scripts/setup-storage.ts",
     "db:backfill-gender": "tsx --env-file=.env.local scripts/backfill-gender.ts",
-    "db:backfill-audit": "tsx --env-file=.env.local scripts/backfill-audit.ts"
+    "db:backfill-audit": "tsx --env-file=.env.local scripts/backfill-audit.ts",
+    "db:normalize-phones": "tsx --env-file=.env.local scripts/normalize-phones.ts",
+    "db:seed-verification": "tsx --conditions=react-server --env-file=.env.local scripts/seed-verification.ts"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "1.7.25",
@@ -30,14 +32,17 @@
     "better-auth": "1.7.25",
     "drizzle-orm": "0.45.4",
     "next": "16.4.6",
+    "nodemailer": "10.6.1",
     "postgres": "4.1.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "0.0.1",
+    "tesseract.js": "^7.0.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/node": "^20",
+    "@types/nodemailer": "8.0.2",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "dotenv": "18.0.10",

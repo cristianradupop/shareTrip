@@ -73,6 +73,30 @@ describe("listAllTrips paging", () => {
   });
 });
 
+describe("listAllTrips sort", () => {
+  const orderOf = () => seen.orderBy.map((o) => squash(render(o).sql));
+
+  it.each(["asc", "desc"] as const)("sort %s orders by destination_city, destination_country, created_at, then id desc", async (dir) => {
+    seen.total = 5;
+    await listAllTrips({ page: 1, size: 10, sort: dir });
+    const order = orderOf();
+    expect(order).toHaveLength(4);
+    expect(order[0]).toMatch(new RegExp(`"destination_city".*${dir} nulls last$`));
+    expect(order[1]).toMatch(new RegExp(`"destination_country".*${dir} nulls last$`));
+    expect(order[2]).toMatch(/"created_at" desc/);
+    expect(order[3]).toMatch(/"id" desc$/);
+  });
+
+  it("without sort the order stays created_at desc, id desc", async () => {
+    seen.total = 5;
+    await listAllTrips({ page: 1, size: 10 });
+    const order = orderOf();
+    expect(order).toHaveLength(2);
+    expect(order[0]).toMatch(/"created_at" desc/);
+    expect(order[1]).toMatch(/"id" desc/);
+  });
+});
+
 describe("derived trip status in listAllTrips", () => {
   it("status=full filters on cancelled-excluded (stored 'full' OR members + 1 >= max_travelers)", async () => {
     await listAllTrips({ status: "full", page: 1, size: 10 });

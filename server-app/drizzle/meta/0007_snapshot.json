@@ -1,5 +1,5 @@
 {
-  "id": "2d125ddf-1eac-408b-9ff9-4afdd0cd38ce",
+  "id": "e7f22c69-fbfe-4eb1-a86b-ff00dbfc6a6a",
   "prevId": "01633fcc-b690-441b-b0ee-8172850c9e0d",
   "version": "7",
   "dialect": "postgresql",
@@ -1494,21 +1494,6 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "messages_sender_idx": {
-          "name": "messages_sender_idx",
-          "columns": [
-            {
-              "expression": "sender_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -1531,6 +1516,110 @@
           "tableTo": "user",
           "columnsFrom": [
             "sender_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.identity_verifications": {
+      "name": "identity_verifications",
+      "schema": "",
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "doc_type": {
+          "name": "doc_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "mrz_format": {
+          "name": "mrz_format",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "issuing_country": {
+          "name": "issuing_country",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "expires_on": {
+          "name": "expires_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "mrz_surname": {
+          "name": "mrz_surname",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "mrz_given_names": {
+          "name": "mrz_given_names",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "doc_hash": {
+          "name": "doc_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "image_path": {
+          "name": "image_path",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "verified_at": {
+          "name": "verified_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "identity_verifications_doc_hash_idx": {
+          "name": "identity_verifications_doc_hash_idx",
+          "columns": [
+            {
+              "expression": "doc_hash",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "identity_verifications_user_id_user_id_fk": {
+          "name": "identity_verifications_user_id_user_id_fk",
+          "tableFrom": "identity_verifications",
+          "tableTo": "user",
+          "columnsFrom": [
+            "user_id"
           ],
           "columnsTo": [
             "id"

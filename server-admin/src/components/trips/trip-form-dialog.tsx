@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ImagePlus, TriangleAlert } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { FormField } from "@/components/form-field";
 import {
   AlertDialog,
@@ -29,7 +29,7 @@ import {
   type TripFormInput,
   type TripInput,
 } from "server-app/shared";
-import { photoFileError } from "@/lib/trip-form";
+import { photoFileError, returnDateError } from "@/lib/trip-form";
 
 export type TripFormDialogProps = {
   open: boolean;
@@ -97,6 +97,9 @@ function TripForm({
     defaultValues: initialValues,
   });
 
+  const [departureValue, returnValue] = useWatch({ control, name: ["departureDate", "returnDate"] });
+  const dateError = returnDateError(departureValue, returnValue);
+
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
 
   function onPhotoChange(file: File | undefined) {
@@ -126,7 +129,7 @@ function TripForm({
     else onClose();
   }
 
-  const canSubmit = isValid && (!photoRequired || photo !== null) && (!requireChanges || isDirty || photo !== null);
+  const canSubmit = isValid && !dateError && (!photoRequired || photo !== null) && (!requireChanges || isDirty || photo !== null);
   const shownPhoto = preview ?? currentPhotoUrl;
 
   const selectField = (
@@ -216,8 +219,8 @@ function TripForm({
               <FormField label="Departure date" htmlFor="departureDate" error={err("departureDate")} invalid={invalid("departureDate")}>
                 <Input id="departureDate" type="date" aria-invalid={invalid("departureDate")} {...register("departureDate")} />
               </FormField>
-              <FormField label="Return date (optional)" htmlFor="returnDate" error={err("returnDate")} invalid={invalid("returnDate")} hint="Leave empty for a one-day trip">
-                <Input id="returnDate" type="date" aria-invalid={invalid("returnDate")} {...register("returnDate")} />
+              <FormField label="Return date (optional)" htmlFor="returnDate" error={dateError ?? err("returnDate")} invalid={Boolean(dateError) || invalid("returnDate")} hint="Leave empty for a one-day trip">
+                <Input id="returnDate" type="date" aria-invalid={Boolean(dateError) || invalid("returnDate")} {...register("returnDate")} />
               </FormField>
               <FormField label="Number of travelers" htmlFor="maxTravelers" error={err("maxTravelers")} invalid={invalid("maxTravelers")}>
                 <Input id="maxTravelers" type="number" inputMode="numeric" min={2} max={50} aria-invalid={invalid("maxTravelers")} {...register("maxTravelers")} />

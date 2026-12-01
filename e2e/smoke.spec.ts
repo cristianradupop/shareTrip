@@ -13,7 +13,86 @@ test("login page renders the form", async ({ page }) => {
   await page.goto("/login");
   await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
   await expect(page.getByLabel("Username or email")).toBeVisible();
-  await expect(page.getByLabel("Password")).toBeVisible();
+  await expect(page.getByLabel("Password", { exact: true })).toBeVisible();
+});
+
+test("the eye button on the login form shows and hides the password", async ({ page }) => {
+  await page.goto("/login");
+  const input = page.getByLabel("Password", { exact: true });
+  await expect(input).toHaveAttribute("type", "password");
+  await page.getByRole("button", { name: "Show password" }).click();
+  await expect(input).toHaveAttribute("type", "text");
+  await page.getByRole("button", { name: "Hide password" }).click();
+  await expect(input).toHaveAttribute("type", "password");
+});
+
+test("signup has a Confirm password field", async ({ page }) => {
+  await page.goto("/signup");
+  await expect(page.getByLabel("Confirm password", { exact: true })).toBeVisible();
+});
+
+test("POST /api/profile/password with a foreign Origin is refused with 403", async ({ request }) => {
+  const res = await request.post("/api/profile/password", {
+    headers: { origin: "https://evil.example" },
+    data: { currentPassword: "x", newPassword: "New-Pass-456", confirmPassword: "New-Pass-456" },
+  });
+  expect(res.status()).toBe(403);
+});
+
+test("POST /api/auth/change-password stays disabled (404)", async ({ request }) => {
+  const res = await request.post("/api/auth/change-password", {
+    data: { currentPassword: "x", newPassword: "New-Pass-456" },
+  });
+  expect(res.status()).toBe(404);
+});
+
+test("login offers a Forgot password? link to /forgot-password", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByRole("link", { name: "Forgot password?" }).click();
+  await expect(page).toHaveURL(/\/forgot-password$/);
+});
+
+test("/forgot-password renders the email form", async ({ page }) => {
+  const res = await page.goto("/forgot-password");
+  expect(res?.status()).toBe(200);
+  await expect(page.getByRole("heading", { name: /forgot.*password/i })).toBeVisible();
+  await expect(page.getByLabel("Email")).toBeVisible();
+});
+
+test("/reset-password without a token shows the invalid-link view, with a way back (no API call)", async ({ page }) => {
+  const res = await page.goto("/reset-password");
+  expect(res?.status()).toBe(200);
+  await expect(page.getByText("This link is invalid or has expired")).toBeVisible();
+  await expect(page.getByRole("link", { name: /forgot-password|request a new link|forgot/i })).toHaveAttribute(
+    "href",
+    "/forgot-password",
+  );
+});
+
+test("/reset-password with a malformed token shows the invalid-link view", async ({ page }) => {
+  await page.goto("/reset-password?token=not-a-real-token");
+  await expect(page.getByText("This link is invalid or has expired")).toBeVisible();
+});
+
+test("POST /api/password/forgot with a foreign Origin is refused with 403", async ({ request }) => {
+  const res = await request.post("/api/password/forgot", {
+    headers: { origin: "https://evil.example" },
+    data: { email: "someone@example.test" },
+  });
+  expect(res.status()).toBe(403);
+});
+
+test("POST /api/password/reset with a foreign Origin is refused with 403", async ({ request }) => {
+  const res = await request.post("/api/password/reset", {
+    headers: { origin: "https://evil.example" },
+    data: { token: "A".repeat(43), newPassword: "New-Pass-456", confirmPassword: "New-Pass-456" },
+  });
+  expect(res.status()).toBe(403);
+});
+
+test("POST /api/auth/request-password-reset stays closed (404)", async ({ request }) => {
+  const res = await request.post("/api/auth/request-password-reset", { data: { email: "someone@example.test" } });
+  expect(res.status()).toBe(404);
 });
 
 test("signup page renders", async ({ page }) => {
@@ -24,6 +103,7 @@ test("signup page renders", async ({ page }) => {
 for (const path of [
   "/admin",
   "/organizer",
+  "/joiner/settings",
   "/admin/statistics",
   "/admin/analytics",
   "/admin/trips",

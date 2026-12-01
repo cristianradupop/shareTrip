@@ -2,6 +2,7 @@ import "server-only";
 import { and, asc, count, desc, eq, gt, inArray, isNotNull, isNull, lt, ne, or, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { conversationReads, conversations, messages, tripMembers, tripRequests, trips, user } from "@/db/schema";
+import { verifiedExpr } from "@/data/identity";
 import { isUniqueViolation } from "@/lib/api-auth";
 import { buildEvent, recordEvent, tripSubject, type Actor } from "@/lib/audit";
 import type { ConversationAccess, DirectStartContext } from "@/lib/chat-rules";
@@ -53,18 +54,18 @@ type TripRow = {
   participants: number;
 };
 
-type PersonInfo = { name: string; image: string | null };
+type PersonInfo = { name: string; image: string | null; verified: boolean };
 
 async function loadPeople(ids: string[]): Promise<Map<string, PersonInfo>> {
   const unique = [...new Set(ids)];
   if (unique.length === 0) return new Map();
-  const rows = await db.select({ id: user.id, name: personName, image: user.image }).from(user).where(inArray(user.id, unique));
-  return new Map(rows.map((r) => [r.id, { name: r.name, image: r.image }]));
+  const rows = await db.select({ id: user.id, name: personName, image: user.image, verified: verifiedExpr(user.id) }).from(user).where(inArray(user.id, unique));
+  return new Map(rows.map((r) => [r.id, { name: r.name, image: r.image, verified: r.verified }]));
 }
 
 const person = (people: Map<string, PersonInfo>, userId: string, role: ChatPerson["role"]): ChatPerson => {
   const p = people.get(userId);
-  return { userId, name: p?.name ?? "", image: p?.image ?? null, role };
+  return { userId, name: p?.name ?? "", image: p?.image ?? null, verified: p?.verified ?? false, role };
 };
 
 function toHeader(t: TripRow, kind: ConversationKind, counterpart: ChatPerson | null): ConversationHeader {
@@ -298,6 +299,7 @@ export async function listMessages(
       senderId: messages.senderId,
       senderName: personName,
       senderImage: user.image,
+      senderVerified: verifiedExpr(user.id),
       body: messages.body,
       createdAt: messages.createdAt,
     })
@@ -320,13 +322,14 @@ export async function listMessages(
 
 async function insertMessage(runner: Runner, conversationId: string, senderId: string, body: string): Promise<ChatMessage> {
   const [row] = await runner.insert(messages).values({ conversationId, senderId, body }).returning({ id: messages.id, createdAt: messages.createdAt });
-  const [sender] = await runner.select({ name: personName, image: user.image }).from(user).where(eq(user.id, senderId)).limit(1);
+  const [sender] = await runner.select({ name: personName, image: user.image, verified: verifiedExpr(user.id) }).from(user).where(eq(user.id, senderId)).limit(1);
   return {
     id: row.id,
     conversationId,
     senderId,
     senderName: sender?.name ?? "",
     senderImage: sender?.image ?? null,
+    senderVerified: sender?.verified ?? false,
     body,
     createdAt: row.createdAt.toISOString(),
   };

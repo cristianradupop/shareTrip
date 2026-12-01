@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/db/client";
-import { auditEvents } from "@/db/schema";
+import { auditEvents, tripMembers, tripRequests } from "@/db/schema";
 import { jpgFile, reset, send, sendForm, state } from "../helpers";
 
 const storage = vi.hoisted(() => ({
@@ -9,6 +9,8 @@ const storage = vi.hoisted(() => ({
     url: "https://abc.supabase.co/storage/v1/object/public/profile-photos/new.jpg",
   })),
   remove: vi.fn(async () => undefined),
+  removeId: vi.fn(async (_p: string) => undefined),
+  clear: vi.fn(async (..._a: unknown[]) => undefined),
 }));
 
 vi.mock("server-only", () => ({}));
@@ -17,6 +19,11 @@ vi.mock("@/lib/auth", async () => (await import("../helpers")).authModule());
 vi.mock("@/lib/storage", () => ({
   uploadProfilePhoto: storage.upload,
   deleteProfilePhoto: storage.remove,
+  deleteIdDocument: storage.removeId,
+}));
+vi.mock("@/data/identity", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/data/identity")>()),
+  deleteVerification: storage.clear,
 }));
 
 const profile = await import("../../app/api/profile/route");
@@ -111,6 +118,34 @@ describe("PATCH /api/profile", () => {
     expect(state.sets[0]).not.toHaveProperty("email");
   });
 
+  it("saves birthDate from multipart and lists it in changedFields", async () => {
+    const res = await patch(sendForm("PATCH", "/api/profile", { birthDate: "1990-01-31" }));
+    expect(res.status).toBe(200);
+    expect(state.sets).toContainEqual({ birthDate: "1990-01-31" });
+    expect(events()[0]).toMatchObject({ action: "account.edited", changedFields: ["birthDate"] });
+  });
+
+  it.each(["2999-01-01", "not-a-date"])("rejects birthDate %j with 400 and no writes", async (birthDate) => {
+    const res = await patch(sendForm("PATCH", "/api/profile", { birthDate }));
+    expect(res.status).toBe(400);
+    expect(state.updates).toHaveLength(0);
+    expect(events()).toHaveLength(0);
+  });
+
+  it("ignores username and email together with a birthDate change", async () => {
+    await patch(sendForm("PATCH", "/api/profile", { birthDate: "1990-01-31", username: "x", email: "x@test.dev" }));
+    expect(state.sets[0]).toMatchObject({ birthDate: "1990-01-31" });
+    expect(state.sets[0]).not.toHaveProperty("username");
+    expect(state.sets[0]).not.toHaveProperty("email");
+  });
+
+  it("does not write to tripMembers or tripRequests on a gender change", async () => {
+    await patch(send("PATCH", "/api/profile", { gender: "male" }));
+    const tables = [...state.updates, ...state.deletes, ...state.inserts.map((i) => i.table)];
+    expect(tables).not.toContain(tripMembers);
+    expect(tables).not.toContain(tripRequests);
+  });
+
   it("rejects invalid profile fields without uploading or writing", async () => {
     const res = await patch(sendForm("PATCH", "/api/profile", { phone: "not a phone" }, jpgFile()));
     expect(res.status).toBe(400);
@@ -153,6 +188,44 @@ describe("PATCH /api/profile", () => {
     expect(storage.remove).toHaveBeenCalledWith("https://abc.supabase.co/storage/v1/object/public/profile-photos/new.jpg");
   });
 
+  it("logs only the error name and code when the update fails, never the message or params", async () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const failure = new Error("Failed query: update user ... params: +40721000111, Sample City", { cause: { code: "23505" } });
+    vi.spyOn(db, "transaction").mockRejectedValue(failure);
+    const res = await patch(sendForm("PATCH", "/api/profile", { phone: "+40721000111" }));
+    expect(res.status).toBe(500);
+    expect(spy).toHaveBeenCalled();
+    for (const call of spy.mock.calls) {
+      expect(call.some((arg) => arg instanceof Error)).toBe(false);
+      const text = JSON.stringify(call);
+      expect(text).not.toContain("params");
+      expect(text).not.toContain("+40721000111");
+    }
+    expect(spy.mock.calls.some((c) => JSON.stringify(c).includes("23505"))).toBe(true);
+  });
+
+  it("logs only a summary when the new upload throws", async () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    storage.upload.mockRejectedValue(new Error("upload failed params: +40721000111"));
+    await patch(sendForm("PATCH", "/api/profile", {}, jpgFile()));
+    expect(spy).toHaveBeenCalled();
+    for (const call of spy.mock.calls) {
+      expect(call.some((arg) => arg instanceof Error)).toBe(false);
+      expect(JSON.stringify(call)).not.toContain("+40721000111");
+    }
+  });
+
+  it("logs only a summary when the old-photo cleanup fails", async () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    storage.remove.mockRejectedValue(new Error("cleanup failed params: +40721000111"));
+    await patch(sendForm("PATCH", "/api/profile", {}, jpgFile()));
+    expect(spy).toHaveBeenCalled();
+    for (const call of spy.mock.calls) {
+      expect(call.some((arg) => arg instanceof Error)).toBe(false);
+      expect(JSON.stringify(call)).not.toContain("+40721000111");
+    }
+  });
+
   it("keeps a successful update successful if old-photo cleanup fails", async () => {
     storage.remove.mockRejectedValue(new Error("storage unavailable"));
     const res = await patch(sendForm("PATCH", "/api/profile", {}, jpgFile()));
@@ -171,5 +244,53 @@ describe("PATCH /api/profile", () => {
     expect((await patch(foreign)).status).toBe(403);
     expect(storage.upload).not.toHaveBeenCalled();
     expect(state.updates).toHaveLength(0);
+  });
+});
+
+describe("PATCH /api/profile with an ID verification", () => {
+  // The fake db answers every select with state.result: the profile row plus the stored MRZ name and image path.
+  const verified = (over: object = {}) => row({ mrzSurname: "TRAVELER", mrzGivenNames: "JAMIE", imagePath: "id-old.jpg", ...over });
+  const rename = (firstName: string, lastName: string) => patch(sendForm("PATCH", "/api/profile", { firstName, lastName }));
+
+  beforeEach(() => {
+    storage.removeId.mockClear();
+    storage.clear.mockClear();
+    state.result = [verified()];
+  });
+
+  it("clears the verification, deletes the image, audits id_cleared and warns when the name no longer matches", async () => {
+    const res = await rename("Ion", "Ionescu");
+    expect(res.status).toBe(200);
+    expect((await res.json()).verificationCleared).toBe(true);
+    expect(storage.clear).toHaveBeenCalledTimes(1);
+    expect(storage.removeId).toHaveBeenCalledWith("id-old.jpg");
+    expect(events().some((e) => e.action === "account.id_cleared")).toBe(true);
+    expect(JSON.stringify(events())).not.toContain("TRAVELER");
+  });
+
+  it.each([
+    ["a typo fix", "Jamie", "Travelor"],
+    ["swapped order", "Traveler", "Jamie"],
+    ["a case change", "JAMIE", "traveler"],
+  ])("keeps the verification on %s", async (_n, first, last) => {
+    const res = await rename(first, last);
+    expect(res.status).toBe(200);
+    expect((await res.json()).verificationCleared).toBeUndefined();
+    expect(storage.clear).not.toHaveBeenCalled();
+    expect(storage.removeId).not.toHaveBeenCalled();
+    expect(events().some((e) => e.action === "account.id_cleared")).toBe(false);
+  });
+
+  it("does nothing about verification for a user without a document", async () => {
+    state.result = [row()];
+    const res = await rename("Ion", "Ionescu");
+    expect(res.status).toBe(200);
+    expect((await res.json()).verificationCleared).toBeUndefined();
+    expect(storage.clear).not.toHaveBeenCalled();
+  });
+
+  it("does not touch verification when the name is not part of the update", async () => {
+    await patch(sendForm("PATCH", "/api/profile", { address: "Cluj" }));
+    expect(storage.clear).not.toHaveBeenCalled();
   });
 });

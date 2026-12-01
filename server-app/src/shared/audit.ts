@@ -7,6 +7,12 @@ export const AUDIT_ACTIONS = [
   "account.unbanned",
   "account.role_changed",
   "account.deleted",
+  "account.password_changed",
+  "account.password_reset",
+  "account.id_verified",
+  "account.id_replaced",
+  "account.id_removed",
+  "account.id_cleared",
   "trip.created",
   "trip.edited",
   "trip.requested",
@@ -20,7 +26,7 @@ export const AUDIT_ACTIONS = [
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 
 /** holder = the account owner acting on their own account. */
-export type ActorRole = "holder" | "admin" | "user";
+export type ActorRole = "holder" | "admin" | "user" | "system";
 
 export type AuditView = "account" | "activity" | "audit";
 

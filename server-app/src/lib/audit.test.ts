@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { auditEvents } from "@/db/schema";
-import { accountSubject, buildEvent, changedFields, recordEvent, tripSubject } from "./audit";
+import { SYSTEM_ACTOR, accountSubject, buildEvent, changedFields, recordEvent, tripSubject } from "./audit";
 
 // Assumed API (server-app/src/lib/audit.ts, the plan leaves the shapes open):
 //   type Actor = { id: string; name: string; role: "holder" | "admin" | "user" }
@@ -24,6 +24,12 @@ describe("buildEvent category", () => {
     ["account.unbanned", "account"],
     ["account.role_changed", "account"],
     ["account.deleted", "account"],
+    ["account.password_changed", "account"],
+    ["account.password_reset", "account"],
+    ["account.id_verified", "account"],
+    ["account.id_replaced", "account"],
+    ["account.id_removed", "account"],
+    ["account.id_cleared", "account"],
     ["trip.created", "trip"],
     ["trip.edited", "trip"],
     ["trip.requested", "trip"],
@@ -35,6 +41,18 @@ describe("buildEvent category", () => {
   ])("%s -> %s", (action, category) => {
     const subject = category === "account" ? account : trip;
     expect(buildEvent(action as never, admin, subject, {})).toMatchObject({ category, action });
+  });
+});
+
+describe("SYSTEM_ACTOR", () => {
+  it("is a system actor and builds an event with actorRole system", () => {
+    expect(SYSTEM_ACTOR).toEqual({ id: "system", name: "System", role: "system" });
+    expect(buildEvent("account.edited", SYSTEM_ACTOR, account, { changedFields: ["phone"] })).toMatchObject({
+      actorId: "system",
+      actorRole: "system",
+      actorName: "System",
+      changedFields: ["phone"],
+    });
   });
 });
 

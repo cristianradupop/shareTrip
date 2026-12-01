@@ -71,6 +71,17 @@ describe("listEvents", () => {
     expect(order[1]).toMatch(/"id" desc/);
   });
 
+  it.each(["asc", "desc"] as const)("sort %s orders by subject_label, subject_id asc, created_at desc, id desc", async (dir) => {
+    seen.total = 5;
+    await listEvents("audit", { page: 1, size: 10, sort: dir });
+    const order = seen.orderBy.map((o) => sqlOf(o).sql.replace(/\s+/g, " "));
+    expect(order).toHaveLength(4);
+    expect(order[0]).toMatch(new RegExp(`"subject_label".*${dir} nulls last$`));
+    expect(order[1]).toMatch(/"subject_id"( asc)?$/);
+    expect(order[2]).toMatch(/"created_at" desc/);
+    expect(order[3]).toMatch(/"id" desc$/);
+  });
+
   it("is not capped at 300: page 31 of size 10 reads offset 300", async () => {
     seen.total = 5000;
     await listEvents("audit", { page: 31, size: 10 });

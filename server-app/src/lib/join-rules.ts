@@ -2,9 +2,10 @@
 // "joined" counts approved members only; the organizer takes one seat, so a trip is full at joined + 1 >= max.
 
 import type { JoinState } from "@/shared/types";
+import type { AccountGender } from "@/lib/validators";
 
+export type { AccountGender };
 export type TripGender = "male" | "female" | "mixed";
-export type AccountGender = "male" | "female";
 export type RequestStatus = "pending" | "approved" | "declined";
 export type ViewerJoinState = JoinState;
 

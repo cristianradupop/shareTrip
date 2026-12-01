@@ -9,8 +9,24 @@ const today = () => new Date().toISOString().slice(0, 10);
 
 // ---------- Account ----------
 
-export const ACCOUNT_GENDERS = ["male", "female"] as const;
+export const ACCOUNT_GENDERS = ["male", "female", "unspecified"] as const;
+export type AccountGender = (typeof ACCOUNT_GENDERS)[number];
+export const isAccountGender = (g: unknown): g is AccountGender =>
+  ACCOUNT_GENDERS.some((value) => value === g);
+export const ACCOUNT_GENDER_OPTIONS = [
+  { value: "male", label: "Male" },
+  { value: "female", label: "Female" },
+  { value: "unspecified", label: "Prefer not to say" },
+] as const;
 const accountGender = z.enum(ACCOUNT_GENDERS, "Choose your gender");
+
+export const PHONE_PATTERN = /^\+[1-9][0-9]{7,14}$/;
+export const PHONE_FORMAT_MESSAGE =
+  "Enter the country prefix followed by the number, digits only, e.g. +40712345678";
+
+export const RETURN_BEFORE_DEPARTURE = "Return date can't be before the departure date";
+export const returnBeforeDeparture = (departure?: string, ret?: string): boolean =>
+  Boolean(departure) && Boolean(ret) && (ret as string) < (departure as string);
 
 export const signUpSchema = z.object({
   username: z
@@ -29,15 +45,72 @@ export const signUpSchema = z.object({
   firstName: requiredText("First name", 50),
   lastName: requiredText("Last name", 50),
   email: z.email("Enter a valid email address").max(254),
-  phone: z
-    .string()
-    .trim()
-    .regex(/^\+?[0-9 ()-]{7,20}$/, "Enter a valid phone number"),
+  phone: z.string().trim().regex(PHONE_PATTERN, PHONE_FORMAT_MESSAGE),
   address: requiredText("Address", 200),
   birthDate: isoDate.refine((d) => d < today(), "Birth date must be in the past"),
   gender: accountGender,
 });
 export type SignUpInput = z.infer<typeof signUpSchema>;
+
+export const PASSWORDS_DIFFER = "Passwords do not match";
+
+// Browser-only: the confirmation never reaches /api/signup, which keeps signUpSchema.
+export const signUpFormSchema = signUpSchema
+  .extend({ confirmPassword: z.string() })
+  .refine((v) => v.confirmPassword === v.password, {
+    message: PASSWORDS_DIFFER,
+    path: ["confirmPassword"],
+  });
+export type SignUpFormInput = z.infer<typeof signUpFormSchema>;
+
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, "Enter your current password").max(128),
+    newPassword: signUpSchema.shape.password,
+    confirmPassword: z.string(),
+  })
+  .refine((v) => v.confirmPassword === v.newPassword, {
+    message: PASSWORDS_DIFFER,
+    path: ["confirmPassword"],
+  })
+  .refine((v) => v.newPassword !== v.currentPassword, {
+    message: "Choose a password different from the current one",
+    path: ["newPassword"],
+  });
+export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
+
+export const RESET_LINK_INVALID = "This link is invalid or has expired";
+export const RESET_REQUEST_SENT = "If an account exists for this email, we sent a reset link";
+export const PASSWORD_RESET_DONE = "Password changed, please sign in";
+
+export const forgotPasswordSchema = z.object({ email: signUpSchema.shape.email });
+export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
+
+// 32 random bytes as unpadded base64url.
+export const resetTokenSchema = z.string(RESET_LINK_INVALID).regex(/^[A-Za-z0-9_-]{43}$/, RESET_LINK_INVALID);
+
+export const resetPasswordFormSchema = z
+  .object({
+    newPassword: signUpSchema.shape.password,
+    confirmPassword: z.string(),
+  })
+  .refine((v) => v.confirmPassword === v.newPassword, {
+    message: PASSWORDS_DIFFER,
+    path: ["confirmPassword"],
+  });
+export type ResetPasswordFormInput = z.infer<typeof resetPasswordFormSchema>;
+
+export const resetPasswordSchema = z
+  .object({
+    token: resetTokenSchema,
+    newPassword: signUpSchema.shape.password,
+    confirmPassword: z.string(),
+  })
+  .refine((v) => v.confirmPassword === v.newPassword, {
+    message: PASSWORDS_DIFFER,
+    path: ["confirmPassword"],
+  });
+export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
 
 export const profileSchema = z
   .object({
@@ -45,6 +118,7 @@ export const profileSchema = z
     lastName: signUpSchema.shape.lastName.optional(),
     phone: signUpSchema.shape.phone.optional(),
     address: signUpSchema.shape.address.optional(),
+    birthDate: signUpSchema.shape.birthDate.optional(),
     gender: accountGender.optional(),
   })
   .refine((profile) => Object.keys(profile).length > 0, "Provide at least one profile field");
@@ -100,9 +174,9 @@ export const tripSchema = z
     transport: z.enum(["plane", "car", "bus", "train", "ship", "other"], "Choose an option"),
     theme: z.string().trim().min(10, "Describe the trip in at least 10 characters").max(1000),
   })
-  .refine((t) => !t.returnDate || t.returnDate >= t.departureDate, {
+  .refine((t) => !returnBeforeDeparture(t.departureDate, t.returnDate), {
     path: ["returnDate"],
-    message: "Return must be on or after departure",
+    message: RETURN_BEFORE_DEPARTURE,
   });
 export const TRIP_FIELDS = [
   "destinationCity",

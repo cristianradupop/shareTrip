@@ -2,6 +2,7 @@
 import { and, count, desc, eq, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { tripMembers, tripRequests, trips, user } from "@/db/schema";
+import { verifiedExpr } from "@/data/identity";
 import { isUniqueViolation } from "@/lib/api-auth";
 import { buildEvent, recordEvent, tripSubject, type Actor } from "@/lib/audit";
 import {
@@ -13,12 +14,13 @@ import {
   type RequestStatus,
   type RuleResult,
 } from "@/lib/join-rules";
+import { isAccountGender } from "@/lib/validators";
 import { pageMeta, type PageMeta, type Paging } from "@/shared/pagination";
 import type { JoinerRequest } from "@/shared/types";
 
-const asGender = (g: string | null): AccountGender | null => (g === "male" || g === "female" ? g : null);
+const asGender = (g: string | null): AccountGender | null => (isAccountGender(g) ? g : null);
 
-export type Person = { userId: string; name: string; image: string | null; age: number; gender: AccountGender | null };
+export type Person = { userId: string; name: string; image: string | null; age: number; gender: AccountGender | null; verified: boolean };
 
 const joinerRequestColumns = {
   tripId: tripRequests.tripId,
@@ -145,21 +147,23 @@ export async function getTripOwner(tripId: string): Promise<string | null> {
 }
 
 // Only what the organizer needs to decide: no email, phone or birth date leave the server.
-const personColumns = {
+const personColumns = () => ({
   userId: user.id,
   name: sql<string>`${user.firstName} || ' ' || left(${user.lastName}, 1) || '.'`,
   image: user.image,
   birthDate: user.birthDate,
   gender: user.gender,
-};
+  verified: verifiedExpr(user.id),
+});
 
-type PersonRow = { userId: string; name: string; image: string | null; birthDate: string; gender: string | null };
+type PersonRow = { userId: string; name: string; image: string | null; birthDate: string; gender: string | null; verified?: boolean };
 const toPerson = (r: PersonRow, today: string): Person => ({
   userId: r.userId,
   name: r.name,
   image: r.image,
   age: ageOn(r.birthDate, today),
   gender: asGender(r.gender),
+  verified: Boolean(r.verified),
 });
 
 /** Pending requests and members of a trip, each section paged on its own (oldest first, user id as tie-break). */
@@ -172,7 +176,7 @@ export async function listTripPeople(
   const membersWhere = eq(tripMembers.tripId, tripId);
   const readPending = (page: number) =>
     db
-      .select(personColumns)
+      .select(personColumns())
       .from(tripRequests)
       .innerJoin(user, eq(user.id, tripRequests.userId))
       .where(pendingWhere)
@@ -181,7 +185,7 @@ export async function listTripPeople(
       .offset((page - 1) * paging.pending.size);
   const readMembers = (page: number) =>
     db
-      .select(personColumns)
+      .select(personColumns())
       .from(tripMembers)
       .innerJoin(user, eq(user.id, tripMembers.userId))
       .where(membersWhere)

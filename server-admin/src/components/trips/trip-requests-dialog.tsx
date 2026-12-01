@@ -10,8 +10,10 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { UserAvatar } from "@/components/user-menu";
 import { inboxHref } from "@/lib/chat";
 import { clientFetch } from "@/lib/client-api";
+import { accountGenderLabel } from "@/lib/format";
 import { DEFAULT_PAGE_SIZE, type OrganizerTrip, type PageMeta, type TripPeopleResponse, type TripPerson } from "server-app/shared";
 import { ListPagination } from "@/components/list-pagination";
+import { VerifiedBadge } from "@/components/verified-badge";
 
 type Paging = { pending: { page: number; size: number }; members: { page: number; size: number } };
 
@@ -177,13 +179,17 @@ function MessageLink({ tripId, person }: { tripId: string; person: TripPerson })
 }
 
 function PersonInfo({ person }: { person: TripPerson }) {
+  const genderLabel = accountGenderLabel(person.gender);
   return (
     <div className="flex min-w-0 flex-1 items-center gap-3">
       <UserAvatar name={person.name} image={person.image} className="size-9" />
       <div className="min-w-0">
-        <p className="truncate text-sm font-medium">{person.name}</p>
+        <p className="flex items-center gap-2 text-sm font-medium">
+          <span className="truncate">{person.name}</span>
+          <VerifiedBadge verified={person.verified} />
+        </p>
         <p className="text-xs text-muted-foreground">
-          {person.age} years{person.gender ? `, ${person.gender === "female" ? "Female" : "Male"}` : ""}
+          {person.age} years{genderLabel ? `, ${genderLabel}` : ""}
         </p>
       </div>
     </div>

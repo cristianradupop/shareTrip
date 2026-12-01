@@ -91,6 +91,17 @@ describe("GET /api/admin/trips", () => {
     expect(data.listAllTrips.mock.calls.at(-1)![0].page).toBeLessThanOrEqual(10_000);
   });
 
+  it.each(["asc", "desc"])("passes sort=%s to listAllTrips", async (dir) => {
+    await list(`?sort=${dir}&q=x`);
+    expect(data.listAllTrips).toHaveBeenLastCalledWith(expect.objectContaining({ q: "x", sort: dir }));
+  });
+
+  it.each(["bogus", "ASC", ""])("sort=%j becomes undefined and the answer is 200", async (v) => {
+    const res = await list(`?sort=${v}`);
+    expect(res.status).toBe(200);
+    expect(data.listAllTrips.mock.calls.at(-1)![0].sort).toBeUndefined();
+  });
+
   it("401 without a session, 403 for a non-admin", async () => {
     state.session = null;
     expect((await list()).status).toBe(401);
@@ -113,6 +124,17 @@ describe("GET /api/admin/events", () => {
   it("passes page and size to listEvents, so history is no longer capped at 300", async () => {
     await list("?view=audit&page=31&size=50");
     expect(data.listEvents).toHaveBeenCalledWith("audit", { page: 31, size: 50 });
+  });
+
+  it.each(["asc", "desc"])("sort=%s reaches listEvents next to the paging", async (dir) => {
+    await list(`?view=audit&page=2&size=20&sort=${dir}`);
+    expect(data.listEvents).toHaveBeenCalledWith("audit", { page: 2, size: 20, sort: dir });
+  });
+
+  it("sort=bogus gives sort undefined and a 200", async () => {
+    const res = await list("?view=activity&sort=bogus");
+    expect(res.status).toBe(200);
+    expect(data.listEvents.mock.calls.at(-1)![1].sort).toBeUndefined();
   });
 
   it("clamps a bad size to 10 and a bad page to 1", async () => {
