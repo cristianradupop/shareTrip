@@ -7,8 +7,9 @@ import { QuickGuide } from "@/components/joiner/quick-guide";
 import { FeedTripCard } from "@/components/trips/feed-trip-card";
 import { apiGet } from "@/lib/api";
 import { profileStrength } from "@/lib/joiner";
-import type { JoinerOverviewResponse, JoinerRequestsPreview, JoinerTripsPreview, SuggestedTripsResponse, UnreadResponse } from "server-app/shared";
+import type { JoinerOverviewResponse, JoinerRequestsPreview, JoinerTripsPreview, SuggestedTripsResponse } from "server-app/shared";
 import { requireUser } from "@/lib/session";
+import { getUnread } from "@/lib/unread";
 
 export const metadata: Metadata = { title: "Joiner Dashboard" };
 
@@ -18,7 +19,7 @@ export default async function JoinerPage() {
     apiGet<JoinerOverviewResponse>("/api/joiner/overview"),
     apiGet<JoinerTripsPreview>("/api/joiner/trips?list=trips&when=upcoming&limit=2"),
     apiGet<JoinerRequestsPreview>("/api/joiner/trips?list=requests&limit=3"),
-    apiGet<UnreadResponse>("/api/conversations/unread").catch(() => ({ unreadTotal: 0, hasSent: false })),
+    getUnread().catch(() => ({ unreadTotal: 0, hasSent: false })),
   ]);
   const upcomingTrips = upcomingPreview.trips;
   const recentRequests = requestsPreview.requests;

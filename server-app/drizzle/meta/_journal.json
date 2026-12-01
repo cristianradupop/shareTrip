@@ -50,6 +50,13 @@
       "when": 1795941554318,
       "tag": "0006_steady_electro",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795971386658,
+      "tag": "0007_silly_jasper_sitwell",
+      "breakpoints": true
     }
   ]
 }

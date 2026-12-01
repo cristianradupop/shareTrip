@@ -34,7 +34,10 @@ export const messages = pgTable(
     body: text("body").notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
-  (t) => [index("messages_conversation_created_idx").on(t.conversationId, t.createdAt)],
+  (t) => [
+    index("messages_conversation_created_idx").on(t.conversationId, t.createdAt),
+    index("messages_sender_idx").on(t.senderId),
+  ],
 );
 
 export const conversationReads = pgTable(

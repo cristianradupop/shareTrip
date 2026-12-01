@@ -232,30 +232,34 @@ export async function listInbox(userId: string): Promise<InboxResponse> {
 
 /** Unread messages across every conversation the user can read, and whether they ever posted. */
 export async function countUnread(userId: string): Promise<UnreadResponse> {
-  const [[unread], [sent]] = await Promise.all([
-    db
-      .select({ n: count() })
-      .from(messages)
-      .innerJoin(conversations, eq(conversations.id, messages.conversationId))
-      .innerJoin(trips, eq(trips.id, conversations.tripId))
-      .leftJoin(
-        conversationReads,
-        and(eq(conversationReads.conversationId, messages.conversationId), eq(conversationReads.userId, userId)),
+  // UNION (not UNION ALL) so a conversation reachable two ways counts once. The lateral count probes the
+  // (conversation_id, created_at) index per conversation; coalesce keeps the read marker an index condition.
+  const [unread, [sent]] = await Promise.all([
+    db.execute<{ n: string | number }>(sql`
+      with visible as (
+        select ${conversations.id} as id from ${conversations}
+          join ${trips} on ${trips.id} = ${conversations.tripId}
+          where ${trips.organizerId} = ${userId}
+        union
+        select ${conversations.id} as id from ${conversations}
+          where ${conversations.joinerId} = ${userId}
+        union
+        select ${conversations.id} as id from ${conversations}
+          join ${tripMembers} on ${tripMembers.tripId} = ${conversations.tripId}
+          where ${tripMembers.userId} = ${userId} and ${conversations.joinerId} is null
       )
-      .where(
-        and(
-          ne(messages.senderId, userId),
-          or(isNull(conversationReads.lastReadAt), gt(messages.createdAt, conversationReads.lastReadAt)),
-          or(
-            eq(trips.organizerId, userId),
-            eq(conversations.joinerId, userId),
-            and(isNull(conversations.joinerId), memberOf(userId)),
-          ),
-        ),
-      ),
+      select coalesce(sum(x.n), 0) as n from visible v
+      left join ${conversationReads}
+        on ${conversationReads.conversationId} = v.id and ${conversationReads.userId} = ${userId}
+      cross join lateral (
+        select count(*) as n from ${messages}
+          where ${messages.conversationId} = v.id
+            and ${messages.createdAt} > coalesce(${conversationReads.lastReadAt}, '-infinity'::timestamp)
+            and ${messages.senderId} <> ${userId}
+      ) x`),
     db.select({ id: messages.id }).from(messages).where(eq(messages.senderId, userId)).limit(1),
   ]);
-  return { unreadTotal: unread?.n ?? 0, hasSent: sent !== undefined };
+  return { unreadTotal: Number(unread[0]?.n ?? 0), hasSent: sent !== undefined };
 }
 
 export async function getConversationDetail(id: string, userId: string): Promise<ConversationDetail | null> {

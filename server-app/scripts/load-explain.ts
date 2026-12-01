@@ -30,6 +30,7 @@ async function main() {
   const [me] = await explainer`select id, gender from "user" where username = 'load0'`;
   const [conv] = await explainer`select c.id from conversations c join trip_members m on m.trip_id = c.trip_id where m.user_id = ${me.id} limit 1`;
   const [trip] = await explainer`select t.id from trips t join trip_requests r on r.trip_id = t.id where t.organizer_id = ${me.id} and r.status = 'pending' limit 1`;
+  const [heavy] = await explainer`select user_id as id from trip_members group by user_id order by count(*) desc limit 1`;
   const today = new Date().toISOString().slice(0, 10);
   const viewer = feedViewer({ id: me.id, gender: me.gender });
 
@@ -70,6 +71,7 @@ async function main() {
     ["getOrganizerStats (/organizer layout)", () => trips.getOrganizerStats(me.id)],
     ["listTripPeople (requests dialog)", () => requests.listTripPeople(trip.id, today, { pending: { page: 1, size: 10 }, members: { page: 1, size: 10 }})],
     ["countUnread (every signed-in layout)", () => chat.countUnread(me.id)],
+    ["countUnread (heaviest user)", () => chat.countUnread(heavy.id)],
     ["listInbox (/joiner/messages)", () => chat.listInbox(me.id)],
     ["listMessages after (chat poll)", () => chat.listMessages(conv.id, { after: new Date(Date.now() - 86_400_000) })],
   ];

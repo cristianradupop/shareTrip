@@ -1,7 +1,8 @@
 import { OrganizerShell } from "@/components/organizer/organizer-nav";
 import { apiGet } from "@/lib/api";
 import { requireUser } from "@/lib/session";
-import type { OrganizerStats, UnreadResponse } from "server-app/shared";
+import { getUnread } from "@/lib/unread";
+import type { OrganizerStats } from "server-app/shared";
 
 export default async function OrganizerLayout({ children }: LayoutProps<"/organizer">) {
   const user = await requireUser();
@@ -9,7 +10,7 @@ export default async function OrganizerLayout({ children }: LayoutProps<"/organi
   const pendingRequests = await apiGet<{ stats: OrganizerStats }>("/api/organizer/stats")
     .then((r) => r.stats.pendingRequests)
     .catch(() => 0);
-  const unreadMessages = await apiGet<UnreadResponse>("/api/conversations/unread")
+  const unreadMessages = await getUnread()
     .then((r) => r.unreadTotal)
     .catch(() => 0);
   return (
