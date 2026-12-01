@@ -22,6 +22,7 @@ pnpm db:backfill-audit            # creation events for existing accounts and tr
 pnpm db:setup-storage             # public bucket for profile photos
 pnpm db:seed-admin                # first administrator (ADMIN_* in server-app/.env.local, password >= 10 chars)
 pnpm db:seed-demo                 # fictional users + trips for the demo
+pnpm db:seed-ratings              # finished trips + organizer reviews (after seed-demo; --dry-run to preview)
 pnpm dev                          # server-admin http://localhost:3000, server-app http://localhost:3001
 ```
 
