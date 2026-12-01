@@ -197,3 +197,62 @@ Niciun Seq Scan pe `trip_members` / `trip_requests`.
 **Ținta din spec, p95 < 1 s pentru `/joiner` și pentru detalii, NU e atinsă** (2,2 s). Un eșantion `pg_stat_activity` de 90 s, cu aceeași încărcare, arată cauza: pool-ul de 3 conexiuni e plin (în medie 3,0 active), iar interogarea dominantă e **`countUnread`**, prinsă de 92 de ori, cu maxim 209 ms. Ea rulează în layout-ul fiecărei pagini autentificate, iar dashboard-ul o mai cheamă o dată. Pe locul doi e lista paginată `getJoinerTripsPage` (24×, maxim 149 ms; Seq Scan pe `trips`, vezi §5). Interogările acestei schimbări apar doar marginal, la 1–15 ms. Următorul pas e deci **optimizarea 3 (mesaje necitite)**, nu altceva în această schimbare.
 
 Fișiere brute (ne-commitate): `load/results/explain-44.txt`, `pages-idle-44-*.json`, `base-joiner-44-console.txt`, `spike-joiner-44-console.txt`.
+
+## 10. După optimizarea 3: mesaje necitite (2026-11-29)
+
+Schimbarea: `specs/unread-count/`. `countUnread` (`server-app/src/data/chat.ts`), apelat de `GET /api/conversations/unread` și de fiecare mark-read, pornește acum de la conversațiile vizibile ale userului: un CTE cu `UNION` din trei ramuri (organizator, DM ca joiner, membru), apoi câte o numărătoare `LATERAL` pe conversație prin `messages_conversation_created_idx`. Partea `hasSent` folosește noul index `messages_sender_idx` (migrația 0007, doar `CREATE INDEX`). În server-admin, `getUnread` (`src/lib/unread.ts`, React `cache()`) e folosit de layout-ul Joiner, de layout-ul Organizer și de dashboard-ul `/joiner`, deci endpoint-ul se cheamă o singură dată pe pagină. Contractul API e neschimbat.
+
+**Echivalență pe date reale:** 164 de comparații vechi/nou (`tripshare_load`: cei mai „grei” useri, doar organizatori, doar membri, DM-uri, fără marcaje de citire, fără mesaje trimise, 50 aleatori; `tripshare`: toți userii), **0 diferențe**. În plus, `unreadTotal` nou = totalul de necitite din `listInbox` pentru fiecare user.
+
+### SQL (`load-explain.ts`, un apel, baza liberă)
+
+| Interogare | Înainte | După | Plan după |
+|---|---|---|---|
+| `countUnread`, user oarecare | 69,0 ms | **3,6 ms** | `messages_conversation_created_idx` per conversație |
+| `countUnread`, userul cu cei mai mulți membri | 66,1 ms | **4,0 ms** | idem |
+| `hasSent` | Seq Scan pe `messages` (oprit la primul rând) | **Index Scan** `messages_sender_idx` | — |
+
+Nu mai apare niciun Seq Scan pe `messages` (~113.000 de rânduri). Rămâne un Seq Scan pe `conversations` (5.641 de rânduri, sub 0,3 ms), în ramura de organizator; spec-ul cere doar eliminarea celui pe `messages`, deci îl lăsăm.
+
+### Paginile, server liber (4G lent, CPU 4×, mediane din 5 rulări)
+
+| Pagină | TTFB | LCP | Total |
+|---|---|---|---|
+| `/joiner` (§9) | 184 ms | 1,3 s | 391 KB |
+| `/joiner` (acum) | **154 ms** | **1,2 s** | 526 KB |
+
+Diferența de KB (391 → 526) nu a fost analizată. Schimbarea nu atinge ce trimite pagina (doar câte apeluri face serverul), dar datele userului s-au schimbat între rulări.
+
+### k6, doar scenariul Joiner (`PROFILE=base SCENARIOS=joiner`, 90 de useri, 21 de minute)
+
+| | §9 | Acum |
+|---|---|---|
+| Cereri totale / eșuate | 24.611 / 0,00% | **31.122 (+26%) / 0,00%** |
+| `page /joiner` p50 / p95 | 1,43 s / 2,18 s | **0,15 s / 0,46 s** |
+| `page /joiner/trips/[id]` p50 / p95 | 1,44 s / 2,19 s | **0,11 s / 0,40 s** |
+| `page /joiner/trips` p50 / p95 | — | 0,13 s / 0,42 s |
+| `page /joiner/requests` p50 / p95 | — | 0,15 s / 0,44 s |
+| `GET /api/joiner/trips?list=requests&limit` p50 / p95 | 0,73 / 1,32 s | **0,03 / 0,16 s** |
+| `GET /api/joiner/trips?list=trips` p50 / p95 | 0,87 / 1,46 s | **0,19 / 0,33 s** |
+
+**Ținta p95 < 1 s pentru `/joiner` și pentru detalii e atinsă** (0,46 s și 0,40 s; în §9 era 2,2 s).
+
+Două observații despre rulare:
+- Rularea din 2026-11-29 (`base-joiner-unread-console.txt`) a durat 70 de minute în loc de 21, la doar 4,3 cereri/s (calculatorul a fost probabil suspendat), deci nu e folosită aici. Rularea de mai sus e din 2026-12-01.
+- Baza `tripshare_load` nu a fost regenerată între cele două rulări, așa că în rularea de mai sus userii nu mai aveau excursii noi la care să ceară alăturarea: `POST /api/trips/[id]/request` are n = 0. Restul fluxului Joiner (doar citiri) e complet.
+
+### Baza de date sub încărcare (eșantion `pg_stat_activity`, 90 s, după urcarea la 90 de useri)
+
+Conexiuni active: medie **1,6**, maxim 5 (în §9 pool-ul era mereu plin, 3,0 / 3).
+
+| Interogare | Apariții | Maxim |
+|---|---|---|
+| `getJoinerTripsPage` (`?list=trips`, paginat) | 51 | 191 ms |
+| sesiunea Better Auth (`session.token`) | 6 | 7 ms |
+| **`countUnread`** (CTE `visible`) | **4** | **6 ms** |
+| user Better Auth | 2 | 7 ms |
+| `hasSent` (`messages.sender_id`) | 2 | 3 ms |
+
+În §9, `countUnread` era prima, cu 92 de apariții și maxim 209 ms; acum e pe locul 3, cu maxim 6 ms. Interogarea dominantă e lista paginată de excursii a joiner-ului (Seq Scan pe `trips`, vezi §5 și §9), care e candidatul pentru o optimizare următoare.
+
+Fișiere brute (ne-commitate): `load/results/explain-unread-before.txt`, `explain-unread-after.txt`, `pages-idle-unread-2026-12-01T16-26-29.json`, `base-joiner-unread2-console.txt`, `db-sample-unread-base.txt` (plus rularea anulată `base-joiner-unread-console.txt` și eșantionul anterior `db-sample-unread.txt`).
