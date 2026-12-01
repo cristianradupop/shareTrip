@@ -80,7 +80,13 @@ export default function OpenSourcePage() {
         <section key={group.title}>
           <h2 className="mt-8 text-xl font-semibold">{group.title}</h2>
           <div className="mt-2 overflow-x-auto">
-            <table className="w-full border-collapse text-left">
+            {/* Fixed layout and the same column widths in every group, so the columns line up across tables. */}
+            <table className="w-full table-fixed border-collapse text-left">
+              <colgroup>
+                <col className="w-[32%]" />
+                <col className="w-[43%]" />
+                <col className="w-[25%]" />
+              </colgroup>
               <thead>
                 <tr className="border-b">
                   <th className="py-2 pr-4 font-medium">Library</th>
@@ -90,8 +96,8 @@ export default function OpenSourcePage() {
               </thead>
               <tbody>
                 {group.libraries.map((lib) => (
-                  <tr key={lib.name} className="border-b align-top">
-                    <td className="py-2 pr-4">
+                  <tr key={lib.name} className="border-b align-middle">
+                    <td className="py-2 pr-4 break-words">
                       <a
                         href={lib.url}
                         target="_blank"
@@ -102,7 +108,7 @@ export default function OpenSourcePage() {
                       </a>
                     </td>
                     <td className="py-2 pr-4">{lib.use}</td>
-                    <td className="py-2 font-mono text-xs">{lib.license}</td>
+                    <td className="py-2 font-mono text-xs whitespace-nowrap">{lib.license}</td>
                   </tr>
                 ))}
               </tbody>
