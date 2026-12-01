@@ -52,6 +52,11 @@ export function SiteFooter() {
                   Cookie settings
                 </button>
               </li>
+              <li>
+                <Link href="/open-source" className="hover:text-ink-foreground">
+                  Open source
+                </Link>
+              </li>
             </ul>
           </nav>
         </div>
