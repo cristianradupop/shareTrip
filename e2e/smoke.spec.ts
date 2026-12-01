@@ -183,6 +183,19 @@ test("the footer offers a Privacy link and a Cookie settings button", async ({ p
   await expect(footer.getByRole("button", { name: "Cookie settings" })).toBeVisible();
 });
 
+test("the footer links to /open-source, which lists libraries without versions", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("contentinfo").getByRole("link", { name: "Open source" })).toHaveAttribute(
+    "href",
+    "/open-source",
+  );
+  const res = await page.goto("/open-source");
+  expect(res?.status()).toBe(200);
+  await expect(page.getByRole("heading", { level: 1, name: "Open source" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Next.js" })).toBeVisible();
+  await expect(page.getByRole("main")).not.toContainText(/\bv?\d+\.\d+\.\d+\b/);
+});
+
 test("Accept, then Cookie settings with Analytics off and Save leaves no tt_vid or tt_sid cookie", async ({ page, context }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Accept", exact: true }).click();
