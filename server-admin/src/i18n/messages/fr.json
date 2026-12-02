@@ -433,7 +433,7 @@
       "all": "Tous",
       "past": "Voyages passés",
       "noPast": "Aucun voyage passé pour le moment",
-      "noPastBody": "Les voyages auxquels vous avez participé apparaissent ici une fois terminés, et vous pouvez alors noter leur organisateur.",
+      "noPastBody": "Les voyages que vous avez rejoints apparaissent ici une fois commencés, et vous pouvez noter leur organisateur.",
       "readyTitle": "Prêt à rejoindre un voyage ?",
       "readyBody": "Explorez les voyages disponibles et envoyez une demande. Dès qu’un organisateur approuve votre demande, le voyage apparaît dans vos voyages.",
       "explore": "Explorer les voyages de la communauté"
@@ -585,7 +585,7 @@
     "ctaSelf": "Organisez votre premier voyage",
     "ctaVisitor": "Découvrir les voyages ouverts",
     "reviews": "Avis",
-    "noReviews": "Pas encore d’avis. Les avis apparaissent une fois que les voyageurs ont terminé un voyage."
+    "noReviews": "Pas encore d’avis. Les voyageurs peuvent laisser un avis une fois leur voyage commencé."
   },
   "privacy": {
     "metaTitle": "Confidentialité",

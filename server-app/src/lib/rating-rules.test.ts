@@ -15,15 +15,15 @@ const ctx = (over: object = {}) => ({
 });
 
 describe("isTripFinished", () => {
-  it("is true once the return date is before today", () => {
+  // Rule changed by the human on 2026-12-02: a trip can be rated once it has started ("Completed" badge,
+  // departure before today), no longer only after the return date.
+  it("is true once the departure date is before today, even if the return date is still ahead", () => {
     expect(isTripFinished({ departureDate: "2026-10-01", returnDate: "2026-11-30" }, TODAY)).toBe(true);
+    expect(isTripFinished({ departureDate: "2026-10-01", returnDate: TODAY }, TODAY)).toBe(true);
+    expect(isTripFinished({ departureDate: "2026-10-01", returnDate: "2027-12-02" }, TODAY)).toBe(true);
   });
-  it("is false on the return date itself and before it", () => {
-    expect(isTripFinished({ departureDate: "2026-10-01", returnDate: TODAY }, TODAY)).toBe(false);
-    expect(isTripFinished({ departureDate: "2026-10-01", returnDate: "2026-12-02" }, TODAY)).toBe(false);
-  });
-  it("treats a null return date as a single-day trip ending on the departure date", () => {
-    expect(isTripFinished({ departureDate: "2026-11-30", returnDate: null }, TODAY)).toBe(true);
+  it("is false on the departure day itself and before it", () => {
+    expect(isTripFinished({ departureDate: TODAY, returnDate: "2027-01-05" }, TODAY)).toBe(false);
     expect(isTripFinished({ departureDate: TODAY, returnDate: null }, TODAY)).toBe(false);
     expect(isTripFinished({ departureDate: "2027-01-01", returnDate: null }, TODAY)).toBe(false);
   });
@@ -55,9 +55,13 @@ describe("checkCanRate", () => {
     expect(checkCanRate(ctx({ status: "cancelled" }), "joiner-1", TODAY)).toMatchObject({ ok: false, status: 409 });
   });
 
-  it("refuses a trip that has not returned yet with 409", () => {
-    expect(checkCanRate(ctx({ returnDate: "2026-12-05" }), "joiner-1", TODAY)).toMatchObject({ ok: false, status: 409 });
-    expect(checkCanRate(ctx({ returnDate: TODAY }), "joiner-1", TODAY)).toMatchObject({ ok: false, status: 409 });
+  it("allows a trip that has started but not returned yet (rule since 2026-12-02)", () => {
+    expect(checkCanRate(ctx({ returnDate: "2026-12-05" }), "joiner-1", TODAY)).toEqual({ ok: true });
+    expect(checkCanRate(ctx({ returnDate: TODAY }), "joiner-1", TODAY)).toEqual({ ok: true });
+  });
+  it("refuses a trip that has not started yet with 409", () => {
+    expect(checkCanRate(ctx({ departureDate: TODAY, returnDate: "2026-12-05" }), "joiner-1", TODAY)).toMatchObject({ ok: false, status: 409 });
+    expect(checkCanRate(ctx({ departureDate: "2027-01-01", returnDate: null }), "joiner-1", TODAY)).toMatchObject({ ok: false, status: 409 });
   });
 
   it("refuses a no-return-date trip departing today or later with 409", () => {

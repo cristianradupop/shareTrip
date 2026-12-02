@@ -1,5 +1,5 @@
 ﻿import "server-only";
-import { and, asc, count, desc, eq, getTableColumns, gt, gte, inArray, ne, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, getTableColumns, gt, gte, inArray, lt, ne, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { organizerRatings, tripMembers, tripRequests, trips, user } from "@/db/schema";
 import { verifiedExpr } from "@/data/identity";
@@ -7,7 +7,7 @@ import { ratingSummaryColumns, toRatingSummary } from "@/data/ratings";
 import { buildEvent, changedFields, recordEvent, tripSubject, type Actor } from "@/lib/audit";
 import { encodeFeedCursor } from "@/lib/feed-params";
 import { isTripFull, viewerJoinState, type AccountGender, type RequestStatus } from "@/lib/join-rules";
-import { checkCanRate } from "@/lib/rating-rules";
+import { checkCanRate, isTripFinished } from "@/lib/rating-rules";
 import type { TripInput } from "@/lib/validators";
 import { DEFAULT_PAGE_SIZE, pageMeta, type Paging } from "@/shared/pagination";
 import type { FeedTrip, JoinerOverview, JoinerTrip, JoinerTripDetail, OrganizerStats, OrganizerTrip } from "@/shared/types";
@@ -181,7 +181,7 @@ type JoinerTripRow = Omit<JoinerTrip, "organizerRating" | "canRate" | "myRatingS
  * not cancelled, and only while they have not rated it yet — the same rule as checkCanRate.
  */
 export function toJoinerTrip({ organizerRatingAvg, organizerRatingCount, ...rest }: JoinerTripRow, today: string = todayIso()): JoinerTrip {
-  const finished = (rest.returnDate ?? rest.departureDate) < today;
+  const finished = isTripFinished(rest, today);
   return {
     ...rest,
     organizerRating: toRatingSummary(organizerRatingAvg, organizerRatingCount),
@@ -287,12 +287,12 @@ export async function getJoinerTripDetail(tripId: string, joinerId: string): Pro
  * With "past": only finished, not cancelled trips (last day before today), newest first.
  */
 export async function getJoinerTripsPage(joinerId: string, paging: Paging, when?: "past") {
-  const lastDay = sql`coalesce(${trips.returnDate}, ${trips.departureDate})`;
+  // "Past" = started trips (departure before today), the ones the joiner can rate (see isTripFinished).
   const where =
     when === "past"
-      ? and(eq(tripMembers.userId, joinerId), ne(trips.status, "cancelled"), sql`${lastDay} < ${todayIso()}`)
+      ? and(eq(tripMembers.userId, joinerId), ne(trips.status, "cancelled"), lt(trips.departureDate, todayIso()))
       : eq(tripMembers.userId, joinerId);
-  const order = when === "past" ? [desc(lastDay), desc(trips.id)] : [asc(trips.departureDate), asc(trips.id)];
+  const order = when === "past" ? [desc(trips.departureDate), desc(trips.id)] : [asc(trips.departureDate), asc(trips.id)];
 
   const readPage = async (page: number): Promise<JoinerTrip[]> =>
     (

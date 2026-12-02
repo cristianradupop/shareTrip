@@ -433,7 +433,7 @@
       "all": "Alle",
       "past": "Vergangene Reisen",
       "noPast": "Noch keine vergangenen Reisen",
-      "noPastBody": "Reisen, an denen du teilgenommen hast, erscheinen hier, sobald sie vorbei sind. Dann kannst du den Organisator bewerten.",
+      "noPastBody": "Reisen, bei denen du dabei bist, erscheinen hier, sobald sie begonnen haben, und du kannst ihren Organisator bewerten.",
       "readyTitle": "Bereit, bei einer Reise dabei zu sein?",
       "readyBody": "Erkunde verfügbare Reisen und sende eine Anfrage. Sobald ein Organisator deine Anfrage annimmt, erscheint die Reise unter deinen Reisen.",
       "explore": "Reisen der Community erkunden"
@@ -585,7 +585,7 @@
     "ctaSelf": "Organisiere deine erste Reise",
     "ctaVisitor": "Offene Reisen entdecken",
     "reviews": "Bewertungen",
-    "noReviews": "Noch keine Bewertungen. Bewertungen erscheinen, nachdem Reisende eine Reise beendet haben."
+    "noReviews": "Noch keine Bewertungen. Reisende können eine Bewertung abgeben, sobald ihre Reise begonnen hat."
   },
   "privacy": {
     "metaTitle": "Datenschutz",

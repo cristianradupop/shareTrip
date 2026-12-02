@@ -433,7 +433,7 @@
       "all": "Toate",
       "past": "Excursii trecute",
       "noPast": "Nicio excursie trecută încă",
-      "noPastBody": "Excursiile la care ai participat apar aici după ce se termină, iar atunci îți poți evalua organizatorul.",
+      "noPastBody": "Excursiile la care participi apar aici după ce au început și îi poți evalua organizatorul.",
       "readyTitle": "Ești gata să te alături unei excursii?",
       "readyBody": "Explorează excursiile disponibile și trimite o cerere. Imediat ce un organizator îți aprobă cererea, excursia va apărea în excursiile tale.",
       "explore": "Explorează excursiile comunității"
@@ -585,7 +585,7 @@
     "ctaSelf": "Organizează prima ta excursie",
     "ctaVisitor": "Explorează excursiile deschise",
     "reviews": "Recenzii",
-    "noReviews": "Încă nu există recenzii. Recenziile apar după ce călătorii termină o excursie."
+    "noReviews": "Încă nu există recenzii. Participanții pot lăsa o recenzie după ce a început excursia."
   },
   "privacy": {
     "metaTitle": "Confidențialitate",
