@@ -70,6 +70,7 @@
     "tripsHeading": "Trips looking for travelers",
     "tripsBody": "Pick a destination, check the dates and the budget, and ask the organizer for a seat.",
     "destinations": "{count, plural, one {destination} other {destinations}} on the feed today",
+    "tripsMatch": "{count, plural, one {trip matches} other {trips match}}",
     "bridgeAlt": "A traveler crossing a suspension bridge in a forest at sunrise",
     "aboutLabel": "About TripTogether",
     "aboutLead": "For people who want to travel but have nobody to do it with.",
@@ -130,8 +131,18 @@
     "error": "Sorry, but for the moment we don't have information for you",
     "retry": "Retry",
     "empty": "No active trips right now.",
-    "emptyCity": "No active trips for {city} right now.",
-    "loading": "Loading trips…"
+    "loading": "Loading trips…",
+    "allCountries": "All countries",
+    "countryLabel": "Filter by country",
+    "monthLabel": "Filter by month",
+    "anyMonth": "Any month",
+    "allMonths": "All months",
+    "prevYear": "Previous year",
+    "nextYear": "Next year",
+    "searchCities": "Search cities",
+    "clearFilters": "Clear filters",
+    "emptyFiltered": "No trips match your selected filters",
+    "resetFilters": "Reset filters"
   },
   "card": {
     "new": "New",

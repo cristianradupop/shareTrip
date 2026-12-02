@@ -70,6 +70,7 @@
     "tripsHeading": "Reisen, die Mitreisende suchen",
     "tripsBody": "Wähle ein Ziel, prüfe Termine und Budget und frage den Organisator nach einem Platz.",
     "destinations": "{count, plural, one {Reiseziel} other {Reiseziele}} heute im Feed",
+    "tripsMatch": "{count, plural, one {Reise passt} other {Reisen passen}}",
     "bridgeAlt": "Ein Reisender überquert bei Sonnenaufgang eine Hängebrücke im Wald",
     "aboutLabel": "Über TripTogether",
     "aboutLead": "Für Menschen, die reisen möchten, aber niemanden zum Mitreisen haben.",
@@ -130,8 +131,18 @@
     "error": "Leider haben wir im Moment keine Informationen für dich",
     "retry": "Erneut versuchen",
     "empty": "Derzeit keine aktiven Reisen.",
-    "emptyCity": "Derzeit keine aktiven Reisen für {city}.",
-    "loading": "Reisen werden geladen…"
+    "loading": "Reisen werden geladen…",
+    "allCountries": "Alle Länder",
+    "countryLabel": "Nach Land filtern",
+    "monthLabel": "Nach Monat filtern",
+    "anyMonth": "Beliebiger Monat",
+    "allMonths": "Alle Monate",
+    "prevYear": "Vorheriges Jahr",
+    "nextYear": "Nächstes Jahr",
+    "searchCities": "Städte suchen",
+    "clearFilters": "Filter löschen",
+    "emptyFiltered": "Keine Reisen passen zu deinen Filtern",
+    "resetFilters": "Filter zurücksetzen"
   },
   "card": {
     "new": "Neu",

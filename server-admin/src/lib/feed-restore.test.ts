@@ -72,3 +72,19 @@ describe("isPlainClick", () => {
     expect(isPlainClick(ev({ defaultPrevented: true }))).toBe(false);
   });
 });
+
+describe("snapshot filters", () => {
+  it("round-trips country, month and total", () => {
+    const filtered = { ...good, country: "Italy", month: "2027-03", total: 5 };
+    expect(parseSnapshot(JSON.stringify(filtered), NOW)).toEqual(filtered);
+    const state = { trips: [], nextCursor: null, gen: 1, error: false, ...filtered } as unknown as FeedState;
+    expect(snapshotOf(state, NOW)).toMatchObject({ country: "Italy", month: "2027-03", total: 5 });
+  });
+
+  it("rejects non-string country or month and a bad total", () => {
+    expect(parseSnapshot(raw({ country: 3 }), NOW)).toBeNull();
+    expect(parseSnapshot(raw({ month: ["2027-03"] }), NOW)).toBeNull();
+    expect(parseSnapshot(raw({ total: "5" }), NOW)).toBeNull();
+    expect(parseSnapshot(raw({ total: -1 }), NOW)).toBeNull();
+  });
+});

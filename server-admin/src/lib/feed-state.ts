@@ -11,14 +11,19 @@ export type FeedState = {
   size: number;
   gen: number;
   city: string | undefined;
+  country?: string;
+  /** `YYYY-MM`. */
+  month?: string;
+  /** Matching trips, from the first page of the current generation (undefined until it arrives). */
+  total?: number;
   since: string;
   error: boolean;
 };
 
-export type FeedPage = { trips: FeedTrip[]; nextCursor: string | null; now?: string };
+export type FeedPage = { trips: FeedTrip[]; nextCursor: string | null; now?: string; total?: number };
 
 export type FeedAction =
-  | { type: "reset"; city: string | undefined }
+  | { type: "reset"; city: string | undefined; country?: string; month?: string }
   | { type: "sizeChanged"; size: number }
   | { type: "next" }
   | { type: "prev" }
@@ -28,7 +33,14 @@ export type FeedAction =
   | { type: "failed"; gen: number }
   | { type: "tripPatched"; id: string; patch: Partial<FeedTrip> };
 
-export function feedQuery(params: { city?: string; cursor?: string; since?: string; size?: number }) {
+export function feedQuery(params: {
+  city?: string;
+  country?: string;
+  month?: string;
+  cursor?: string;
+  since?: string;
+  size?: number;
+}) {
   const q = new URLSearchParams();
   for (const [k, v] of Object.entries(params)) if (v) q.set(k, String(v));
   return q.toString();
@@ -53,14 +65,15 @@ const firstPage = (state: FeedState): FeedState => ({
 export function feedReducer(state: FeedState, action: FeedAction): FeedState {
   switch (action.type) {
     case "reset":
-      return { ...firstPage(state), city: action.city };
+      return { ...firstPage(state), city: action.city, country: action.country, month: action.month, total: undefined };
     case "sizeChanged":
       return { ...firstPage(state), size: action.size };
     case "toFirstPage":
       return { ...state, pageCursor: null, prevCursors: [], gen: state.gen + 1, error: false };
     case "restore": {
-      const { city, size, pageCursor, prevCursors, since } = action.snapshot;
-      return { ...firstPage(state), city, size, pageCursor, prevCursors, since };
+      // The count belongs to the snapshot's filters (a later page carries none), never to the state it replaces.
+      const { city, country, month, total, size, pageCursor, prevCursors, since } = action.snapshot;
+      return { ...firstPage(state), city, country, month, total, size, pageCursor, prevCursors, since };
     }
     case "next":
       if (!state.nextCursor) return state;
@@ -88,6 +101,7 @@ export function feedReducer(state: FeedState, action: FeedAction): FeedState {
         nextCursor: action.page.nextCursor,
         // Only a page-1 response moves the baseline; later pages were read at a different time.
         since: state.pageCursor === null ? (action.page.now ?? state.since) : state.since,
+        total: state.pageCursor === null && action.page.total !== undefined ? action.page.total : state.total,
         error: false,
       };
     case "tripPatched":

@@ -296,3 +296,27 @@ describe("feedReducer restore", () => {
     expect(loaded.since).toBe("2026-12-02T00:00:00.000Z");
   });
 });
+
+describe("feedReducer filters and total", () => {
+  it("reset sets country and month and clears total", () => {
+    const s = feedReducer(state({ total: 7 }), { type: "reset", city: undefined, country: "Italy", month: "2027-03" });
+    expect(s.country).toBe("Italy");
+    expect(s.month).toBe("2027-03");
+    expect(s.total).toBeUndefined();
+  });
+
+  it("pageLoaded takes total from page 1 only and keeps it on later pages", () => {
+    let s = feedReducer(state({ gen: 1, pageCursor: null }), { type: "pageLoaded", gen: 1, page: { trips: [t("a")], nextCursor: "c1", total: 12 } });
+    expect(s.total).toBe(12);
+    s = feedReducer({ ...s, gen: 2, pageCursor: "c1" }, { type: "pageLoaded", gen: 2, page: { trips: [t("b")], nextCursor: null, total: 99 } });
+    expect(s.total).toBe(12);
+  });
+
+  it("restore carries the snapshot's filters and its total, never the replaced state's total", () => {
+    const snapshot = { city: undefined, country: "Italy", month: "2027-03", total: 3, size: 10, pageCursor: "c1", prevCursors: [null], since: "2026-11-19T09:00:00.000Z", savedAt: 0 };
+    const s = feedReducer(state({ total: 40 }), { type: "restore", snapshot });
+    expect(s).toMatchObject({ country: "Italy", month: "2027-03", total: 3, pageCursor: "c1" });
+    const unfiltered = feedReducer(state({ total: 40 }), { type: "restore", snapshot: { ...snapshot, country: undefined, month: undefined, total: undefined } });
+    expect(unfiltered.total).toBeUndefined();
+  });
+});

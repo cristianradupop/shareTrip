@@ -70,6 +70,7 @@
     "tripsHeading": "正在寻找旅伴的旅行",
     "tripsBody": "选好目的地，看看日期和预算，然后向组织者申请一个名额。",
     "destinations": "{count, plural, other {个目的地，今日上线}}",
+    "tripsMatch": "{count, plural, other {个旅行符合条件}}",
     "bridgeAlt": "日出时分，一位旅行者走过森林中的吊桥",
     "aboutLabel": "关于 TripTogether",
     "aboutLead": "写给想旅行却没有人同行的你。",
@@ -130,8 +131,18 @@
     "error": "抱歉，暂时没有适合你的信息",
     "retry": "重试",
     "empty": "目前没有进行中的旅行。",
-    "emptyCity": "目前没有前往 {city} 的旅行。",
-    "loading": "正在加载旅行…"
+    "loading": "正在加载旅行…",
+    "allCountries": "所有国家",
+    "countryLabel": "按国家筛选",
+    "monthLabel": "按月份筛选",
+    "anyMonth": "任意月份",
+    "allMonths": "所有月份",
+    "prevYear": "上一年",
+    "nextYear": "下一年",
+    "searchCities": "搜索城市",
+    "clearFilters": "清除筛选",
+    "emptyFiltered": "没有符合所选筛选条件的旅行",
+    "resetFilters": "重置筛选"
   },
   "card": {
     "new": "新",

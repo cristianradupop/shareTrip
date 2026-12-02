@@ -99,6 +99,15 @@ export type JoinerRequest = {
   organizerRating: OrganizerRatingSummary;
 };
 
+/** A distinct city + country of the visible upcoming trips, for the dependent feed filters. */
+export type FeedPlace = { city: string; country: string };
+
+/** `GET /api/feed`; `total` (trips matching the filters) is only on a filtered first page (no cursor, at least one filter). */
+export type FeedPage = { trips: FeedTrip[]; nextCursor: string | null; now: string; total?: number };
+
+/** `GET /api/feed/cities`. */
+export type FeedCitiesResponse = { cities: string[]; places: FeedPlace[] };
+
 export type PublicTripResponse = { trip: FeedTrip; isOwner: boolean };
 
 export type JoinerTripsPreview ={ trips: JoinerTrip[] };

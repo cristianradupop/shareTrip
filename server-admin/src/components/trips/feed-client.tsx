@@ -1,32 +1,44 @@
 "use client";
 
-import { Filter, Loader2, MapPinned, RefreshCw } from "lucide-react";
+import { Loader2, MapPinned, RefreshCw } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ListPagination } from "@/components/list-pagination";
+import { usePublishFeedCounter } from "@/components/trips/feed-counter";
+import { FeedFiltersBar } from "@/components/trips/feed-filters-bar";
 import { FeedTripCard } from "@/components/trips/feed-trip-card";
 import { JoinAction } from "@/components/trips/join-action";
-import { DEFAULT_PAGE_SIZE, type FeedTrip } from "server-app/shared";
+import { DEFAULT_PAGE_SIZE, type FeedPage, type FeedTrip } from "server-app/shared";
 import { clientFetch } from "@/lib/client-api";
+import { filtersToSearch, hasFilters, parseFilters, type FeedFilters, type FeedPlace } from "@/lib/feed-filters";
 import { FEED_RESTORE_KEY, parseSnapshot, snapshotOf } from "@/lib/feed-restore";
 import { feedQuery, feedReducer, type FeedState } from "@/lib/feed-state";
 
-const ALL = "__all__";
+const sameFilters = (a: FeedFilters, b: FeedFilters) => a.city === b.city && a.country === b.country && a.month === b.month;
+
+/** Writes the filters into the address bar without a server render: Next keeps `useSearchParams` in sync. */
+function writeFiltersToUrl(search: string) {
+  window.history.replaceState(null, "", search ? `?${search}` : window.location.pathname);
+}
 
 export function FeedClient({
   initialTrips,
   initialCursor,
-  cities,
+  initialTotal,
+  initialFilters,
+  places,
   serverNow,
   initialError = false,
   citiesError = false,
 }: {
   initialTrips: FeedTrip[];
   initialCursor: string | null;
-  cities: string[];
+  initialTotal?: number;
+  initialFilters: FeedFilters;
+  places: FeedPlace[];
   serverNow: string;
   initialError?: boolean;
   citiesError?: boolean;
@@ -42,7 +54,10 @@ export function FeedClient({
       nextCursor: initialCursor,
       size: DEFAULT_PAGE_SIZE,
       gen: 0,
-      city: undefined,
+      city: initialFilters.city,
+      country: initialFilters.country,
+      month: initialFilters.month,
+      total: initialTotal,
       since: serverNow,
       error: initialError,
     }),
@@ -56,15 +71,21 @@ export function FeedClient({
   const inFlight = useRef<number | null>(null); // generation of the request in flight
   const currentGen = useRef(0);
   const citiesPending = useRef(initialError || citiesError); // the city list is empty when its first load failed
-  const [cityList, setCityList] = useState(cities);
+  const [placeList, setPlaceList] = useState(places);
+  // The query string this component last wrote; any other URL change (a link to `/#trips`, back/forward) is external.
+  const writtenSearch = useRef(filtersToSearch(initialFilters));
+  const urlSearch = filtersToSearch(parseFilters(Object.fromEntries(useSearchParams())));
 
-  const { gen, city, pageCursor, size, error } = state;
+  const { gen, city, country, month, pageCursor, size, error } = state;
+  const filters: FeedFilters = { country, city, month };
+  const filtered = hasFilters(filters);
+  usePublishFeedCounter({ filtered, total: state.total });
 
   const loadCities = useCallback(async () => {
     if (!citiesPending.current) return;
     citiesPending.current = false;
-    const citiesRes = await clientFetch<{ cities: string[] }>("/api/feed/cities");
-    if (citiesRes.ok) setCityList(citiesRes.cities);
+    const citiesRes = await clientFetch<{ places?: FeedPlace[] }>("/api/feed/cities");
+    if (citiesRes.ok) setPlaceList(citiesRes.places ?? []);
     else citiesPending.current = true;
   }, []);
 
@@ -72,8 +93,8 @@ export function FeedClient({
     if (inFlight.current === gen) return;
     inFlight.current = gen;
     setLoading(true);
-    const res = await clientFetch<{ trips: FeedTrip[]; nextCursor: string | null; now: string }>(
-      `/api/feed?${feedQuery({ city, cursor: pageCursor ?? undefined, size })}`,
+    const res = await clientFetch<FeedPage>(
+      `/api/feed?${feedQuery({ city, country, month, cursor: pageCursor ?? undefined, size })}`,
     );
     if (inFlight.current === gen) {
       inFlight.current = null;
@@ -83,10 +104,10 @@ export function FeedClient({
       dispatch({ type: "failed", gen });
       return;
     }
-    dispatch({ type: "pageLoaded", gen, page: { trips: res.trips, nextCursor: res.nextCursor, now: res.now } });
+    dispatch({ type: "pageLoaded", gen, page: { trips: res.trips, nextCursor: res.nextCursor, now: res.now, total: res.total } });
     if (currentGen.current === gen) setSettledGen(gen);
     await loadCities();
-  }, [gen, city, pageCursor, size, loadCities]);
+  }, [gen, city, country, month, pageCursor, size, loadCities]);
 
   useEffect(() => {
     currentGen.current = gen;
@@ -113,9 +134,25 @@ export function FeedClient({
     }
     const snapshot = parseSnapshot(raw, Date.now());
     if (!snapshot) return;
-    if (snapshot.pageCursor === null && snapshot.city === undefined && snapshot.size === DEFAULT_PAGE_SIZE) return;
+    const urlFilters = { city: initialFilters.city, country: initialFilters.country, month: initialFilters.month };
+    const same = sameFilters(snapshot, urlFilters);
+    // Filters in the URL win (a shared or edited link); the trip page's plain `/#trips` link brings the snapshot's back.
+    if (!same && hasFilters(urlFilters)) return;
+    if (same && snapshot.pageCursor === null && snapshot.size === DEFAULT_PAGE_SIZE) return;
     dispatch({ type: "restore", snapshot });
-  }, []);
+    if (!same) {
+      writtenSearch.current = filtersToSearch(snapshot);
+      writeFiltersToUrl(writtenSearch.current);
+    }
+  }, [initialFilters.city, initialFilters.country, initialFilters.month]);
+
+  // The URL changed from outside (a soft navigation to `/#trips`, back/forward): follow it.
+  useEffect(() => {
+    if (urlSearch === writtenSearch.current) return;
+    writtenSearch.current = urlSearch;
+    const next = parseFilters(Object.fromEntries(new URLSearchParams(urlSearch)));
+    dispatch({ type: "reset", city: next.city, country: next.country, month: next.month });
+  }, [urlSearch]);
 
   function rememberFeed() {
     try {
@@ -128,8 +165,8 @@ export function FeedClient({
   useEffect(() => {
     if (!citiesError || initialError) return;
     citiesPending.current = false;
-    void clientFetch<{ cities: string[] }>("/api/feed/cities").then((res) => {
-      if (res.ok) setCityList(res.cities);
+    void clientFetch<{ places?: FeedPlace[] }>("/api/feed/cities").then((res) => {
+      if (res.ok) setPlaceList(res.places ?? []);
       else citiesPending.current = true;
     });
   }, [citiesError, initialError]);
@@ -139,7 +176,7 @@ export function FeedClient({
     setRefreshing(true);
     try {
       const res = await clientFetch<{ trips: FeedTrip[]; now: string }>(
-        `/api/feed/since?${feedQuery({ since: state.since, city })}`,
+        `/api/feed/since?${feedQuery({ since: state.since, city, country, month })}`,
       );
       if (!res.ok) throw new Error(res.error);
       if (startGen !== currentGen.current) return; // the filter changed while refreshing
@@ -158,9 +195,11 @@ export function FeedClient({
     }
   }
 
-  function changeCity(value: string | null) {
+  function changeFilters(next: FeedFilters) {
     setNewIds(new Set());
-    dispatch({ type: "reset", city: value && value !== ALL ? value : undefined });
+    dispatch({ type: "reset", city: next.city, country: next.country, month: next.month });
+    writtenSearch.current = filtersToSearch(next);
+    writeFiltersToUrl(writtenSearch.current);
   }
 
   function turn(action: "next" | "prev") {
@@ -168,41 +207,31 @@ export function FeedClient({
     rootRef.current?.scrollIntoView({ block: "start" });
   }
 
-  const cityItems = [{ value: ALL, label: t("allCities") }, ...cityList.map((c) => ({ value: c, label: c }))];
   const empty = settledGen === gen && state.trips.length === 0 && !error;
   const hasPrev = state.prevCursors.length > 0;
   const hasNext = state.nextCursor !== null;
 
   return (
     <div ref={rootRef} className="scroll-mt-4 space-y-6">
-      <div className="flex flex-wrap items-center gap-3">
-        <Select items={cityItems} value={city ?? ALL} onValueChange={changeCity}>
-          <SelectTrigger
-            className="h-11 w-52 max-w-full rounded-full bg-muted px-4"
-            data-track="feed-city-filter"
-            aria-label={t("filterLabel")}
-          >
-            <Filter className="size-4" />
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {cityItems.map((c) => (
-              <SelectItem key={c.value} value={c.value}>
-                {c.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-
-        <Button variant="outline" data-track="feed-refresh" onClick={refresh} disabled={refreshing} className="ml-auto h-11 rounded-full px-5">
+      <FeedFiltersBar places={placeList} filters={filters} onChange={changeFilters}>
+        <Button variant="outline" data-track="feed-refresh" onClick={refresh} disabled={refreshing} className="h-11 rounded-full px-5">
           <RefreshCw className={refreshing ? "animate-spin" : ""} /> {t("refresh")}
         </Button>
-      </div>
+      </FeedFiltersBar>
 
       {empty && (
         <div className="rounded-[1.5rem] border border-dashed bg-muted/60 p-10 text-center text-muted-foreground">
           <MapPinned className="mx-auto mb-3 size-8 text-primary" />
-          {city ? t("emptyCity", { city }) : t("empty")}
+          {filtered ? (
+            <>
+              <p>{t("emptyFiltered")}</p>
+              <Button variant="outline" data-track="feed-reset" className="mt-4 rounded-full" onClick={() => changeFilters({})}>
+                {t("resetFilters")}
+              </Button>
+            </>
+          ) : (
+            t("empty")
+          )}
         </div>
       )}
 

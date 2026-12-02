@@ -70,6 +70,7 @@
     "tripsHeading": "Des voyages qui cherchent des voyageurs",
     "tripsBody": "Choisissez une destination, vérifiez les dates et le budget, puis demandez une place à l’organisateur.",
     "destinations": "{count, plural, one {destination} many {destinations} other {destinations}} au programme aujourd’hui",
+    "tripsMatch": "{count, plural, one {voyage correspond} many {de voyages correspondent} other {voyages correspondent}}",
     "bridgeAlt": "Un voyageur traversant un pont suspendu dans une forêt au lever du soleil",
     "aboutLabel": "À propos de TripTogether",
     "aboutLead": "Pour celles et ceux qui veulent voyager mais n’ont personne avec qui partir.",
@@ -130,8 +131,18 @@
     "error": "Désolé, nous n’avons pas d’informations pour vous pour le moment",
     "retry": "Réessayer",
     "empty": "Aucun voyage actif pour le moment.",
-    "emptyCity": "Aucun voyage actif pour {city} pour le moment.",
-    "loading": "Chargement des voyages…"
+    "loading": "Chargement des voyages…",
+    "allCountries": "Tous les pays",
+    "countryLabel": "Filtrer par pays",
+    "monthLabel": "Filtrer par mois",
+    "anyMonth": "Tous les mois",
+    "allMonths": "Tous les mois",
+    "prevYear": "Année précédente",
+    "nextYear": "Année suivante",
+    "searchCities": "Rechercher une ville",
+    "clearFilters": "Effacer les filtres",
+    "emptyFiltered": "Aucun voyage ne correspond à vos filtres",
+    "resetFilters": "Réinitialiser les filtres"
   },
   "card": {
     "new": "Nouveau",
