@@ -228,3 +228,17 @@ export const adminCreateUserSchema = adminUserSchema.extend({
   password: signUpSchema.shape.password,
 });
 export type AdminCreateUserInput = z.infer<typeof adminCreateUserSchema>;
+
+// ---------- Contact form ----------
+
+export const CONTACT_TOPICS = ["general", "trips", "account", "feedback"] as const;
+export type ContactTopic = (typeof CONTACT_TOPICS)[number];
+
+export const contactSchema = z.object({
+  name: requiredText("Name", 80),
+  email: z.email("Enter a valid email address").max(254, "Email is too long"),
+  topic: z.enum(CONTACT_TOPICS, "Pick a topic"),
+  message: z.string().trim().min(10, "Message must be at least 10 characters").max(2000, "Message is too long"),
+  website: z.string().optional(),
+});
+export type ContactInput = z.infer<typeof contactSchema>;

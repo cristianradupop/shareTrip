@@ -1,14 +1,11 @@
-import { LogOut } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { ArrowBadge } from "@/components/arrow-badge";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { Logo } from "@/components/logo";
+import { NavUserMenu } from "@/components/nav-user-menu";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { buttonVariants } from "@/components/ui/button";
-import { LogoutButton, UserAvatar } from "@/components/user-menu";
 import { getSession } from "@/lib/session";
-import { cn } from "@/lib/utils";
 
 const links = [
   { href: "/#home", key: "home" },
@@ -28,10 +25,11 @@ export async function MainNav() {
         <Logo className="text-white [&_span_span]:text-white max-sm:[&>span]:sr-only" />
 
         <nav className="hidden items-center gap-1 rounded-full bg-white/10 p-1 text-sm font-medium text-white/85 ring-1 ring-white/15 backdrop-blur-md md:flex">
-          {links.map((l) => (
+          {(user ? [...links, { href: "/joiner", key: "dashboard" } as const] : links).map((l) => (
             <Link
               key={l.href}
               href={l.href}
+              data-track={`nav-${l.key}`}
               className="rounded-full px-4 py-1.5 transition-colors hover:bg-white hover:text-ink"
             >
               {t(l.key)}
@@ -43,27 +41,7 @@ export async function MainNav() {
           <LanguageSwitcher variant="header" />
           <ThemeToggle className="rounded-full text-white hover:bg-white/15 hover:text-white" />
           {user ? (
-            <>
-              {user.role === "admin" && (
-                <Link
-                  href="/admin"
-                  data-track="nav-admin"
-                  className={cn(
-                    buttonVariants({ variant: "ghost", size: "sm" }),
-                    "h-9 rounded-full bg-white/10 px-4 text-white ring-1 ring-white/20 backdrop-blur-md hover:bg-white hover:text-ink max-sm:hidden",
-                  )}
-                >
-                  {t("admin")}
-                </Link>
-              )}
-              <Link href="/joiner/profile" aria-label={t("myProfile")}>
-                <UserAvatar name={user.name} image={user.image} className="size-9 ring-2 ring-white/70" />
-              </Link>
-              <LogoutButton className="rounded-full text-white hover:bg-white/15 hover:text-white max-sm:px-2.5">
-                <LogOut className="size-4" />
-                <span className="max-sm:sr-only">{t("logout")}</span>
-              </LogoutButton>
-            </>
+            <NavUserMenu name={user.name} image={user.image} isAdmin={user.role === "admin"} />
           ) : (
             <Link
               href="/login"

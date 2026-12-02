@@ -1,8 +1,10 @@
-import { Mail, MapPinned } from "lucide-react";
+import { ChevronDown, MapPinned, MessagesSquare, ShieldCheck, UserCheck, Wallet } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { ArrowBadge } from "@/components/arrow-badge";
+import { ContactForm } from "@/components/contact/contact-form";
+import { CopyEmailButton } from "@/components/contact/copy-email-button";
 import { MainNav } from "@/components/main-nav";
 import { FeedClient } from "@/components/trips/feed-client";
 import { apiGet } from "@/lib/api";
@@ -21,6 +23,17 @@ const QUOTES = [
   { key: "hillary", author: "Sir Edmund Hillary", photo: alpsPhoto },
   { key: "tolkien", author: "J.R.R. Tolkien", photo: tentPhoto },
 ] as const;
+
+const WHY = [
+  { key: "verified", Icon: ShieldCheck },
+  { key: "budget", Icon: Wallet },
+  { key: "messaging", Icon: MessagesSquare },
+  { key: "control", Icon: UserCheck },
+] as const;
+
+const FAQ = ["join", "booking", "verify", "ratings"] as const;
+
+const CONTACT_EMAIL = "contact@triptogether.example";
 
 export default async function HomePage({ searchParams }: PageProps<"/">) {
   const { forbidden } = await searchParams;
@@ -205,25 +218,66 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
             </div>
           ))}
         </div>
+
+        <div className="mt-12">
+          <h3 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("whyHeading")}</h3>
+          <div className="mt-6 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+            {WHY.map(({ key, Icon }) => (
+              <div key={key} className="rounded-[1.5rem] border border-border p-6">
+                <span className="flex size-11 items-center justify-center rounded-full bg-primary/10 text-primary">
+                  <Icon aria-hidden className="size-5" />
+                </span>
+                <h4 className="mt-5 break-words text-lg font-semibold tracking-tight">{t(`why.${key}.title`)}</h4>
+                <p className="mt-2 text-sm text-muted-foreground">{t(`why.${key}.text`)}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div id="faq" className="mt-12 scroll-mt-4">
+          <h3 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("faqHeading")}</h3>
+          <div className="mt-6 space-y-3">
+            {FAQ.map((key, i) => (
+              <details key={key} className="group rounded-[1.5rem] bg-muted px-6 py-4 open:pb-5">
+                <summary
+                  data-track={`faq-${i + 1}`}
+                  className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-lg font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden"
+                >
+                  <span className="min-w-0 break-words">{t(`faq.${key}.q`)}</span>
+                  <ChevronDown aria-hidden className="size-5 shrink-0 text-primary transition-transform group-open:rotate-180" />
+                </summary>
+                <p className="mt-3 max-w-3xl text-sm text-muted-foreground">{t(`faq.${key}.a`)}</p>
+              </details>
+            ))}
+          </div>
+        </div>
       </section>
 
       {/* CONTACT */}
       <section
         id="contact"
-        className="flex scroll-mt-4 flex-col gap-6 rounded-[2rem] bg-primary p-7 text-primary-foreground sm:p-10 md:flex-row md:items-end md:justify-between"
+        className="grid scroll-mt-4 gap-10 rounded-[2rem] bg-primary p-7 text-primary-foreground sm:p-10 md:grid-cols-2 md:items-center lg:gap-16"
       >
-        <div>
-          <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("contactHeading")}</h2>
-          <p className="mt-3 max-w-md text-primary-foreground/85">{t("contactBody")}</p>
-          <p className="mt-6 text-xs text-primary-foreground/75">{t("demoNotice")}</p>
+        <div className="min-w-0">
+          <span className="inline-block rounded-full bg-white/15 px-4 py-1.5 text-xs font-medium">{t("contactBadge")}</span>
+          <h2 className="mt-5 break-words text-4xl font-semibold tracking-tight sm:text-5xl">{t("contactHeading")}</h2>
+          <p className="mt-4 max-w-md text-lg text-primary-foreground/85">{t("contactBody")}</p>
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+            <CopyEmailButton email={CONTACT_EMAIL} />
+            <a
+              href="#faq"
+              data-track="contact-jump-faq"
+              className="rounded-md text-sm font-medium underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              {t("jumpFaq")}
+            </a>
+          </div>
+          <p className="mt-3 break-all text-sm text-primary-foreground/80">{CONTACT_EMAIL}</p>
+          <p className="mt-8 text-xs text-primary-foreground/75">{t("demoNotice")}</p>
         </div>
-        <a
-          href="mailto:contact@triptogether.example"
-          className="group inline-flex h-12 max-w-full items-center gap-3 self-start rounded-full bg-white py-1 pl-6 pr-1.5 text-sm font-semibold text-ink md:self-auto"
-        >
-          <Mail className="size-4 text-primary" /> contact@triptogether.example
-          <ArrowBadge tone="dark" className="size-9" />
-        </a>
+        <div className="relative min-w-0 rounded-[1.5rem] bg-card p-6 text-card-foreground sm:p-8">
+          <ContactForm />
+        </div>
       </section>
     </main>
   );
