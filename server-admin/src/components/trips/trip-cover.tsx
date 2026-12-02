@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 import alpsCloudsPhoto from "../../../public/photos/alps-clouds.jpg";
@@ -28,13 +29,14 @@ function hash(text: string) {
 
 /** Fills its parent, which must be `relative` and sized. */
 export function TripCover({ seed, photoUrl, className, sizes = "(max-width: 640px) 100vw, 400px" }: { seed: string; photoUrl?: string | null; className?: string; sizes?: string }) {
+  const t = useTranslations("card");
   if (photoUrl) {
-    return <Image src={photoUrl} alt={`Photo of the trip to ${seed}`} fill sizes={sizes} className={cn("object-cover", className)} />;
+    return <Image src={photoUrl} alt={t("coverAlt", { city: seed })} fill sizes={sizes} className={cn("object-cover", className)} />;
   }
   return (
     <Image
       src={PHOTOS[hash(seed) % PHOTOS.length]}
-      alt={`Travel photo for ${seed}`}
+      alt={t("coverAltAuto", { city: seed })}
       fill
       placeholder="blur"
       sizes={sizes}

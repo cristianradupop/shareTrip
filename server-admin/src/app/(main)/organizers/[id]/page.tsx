@@ -1,6 +1,7 @@
 import { Star } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { getLocale, getTranslations } from "next-intl/server";
 import { cache } from "react";
 import { UrlPagination } from "@/components/list-pagination";
 import { MainNav } from "@/components/main-nav";
@@ -9,6 +10,7 @@ import { OrganizerRatingBadge } from "@/components/ratings/organizer-rating-badg
 import { UserAvatar } from "@/components/user-menu";
 import { VerifiedBadge } from "@/components/verified-badge";
 import { apiFetch } from "@/lib/api";
+import { INTL_LOCALE, type Locale } from "@/i18n/config";
 import { formatDay } from "@/lib/format";
 import { getSession } from "@/lib/session";
 import type { OrganizerPageResponse } from "server-app/shared";
@@ -29,7 +31,7 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/org
   const { id } = await params;
   const sp = await searchParams;
   const { organizer } = await loadOrganizer(id, typeof sp.page === "string" ? sp.page : "", typeof sp.size === "string" ? sp.size : "");
-  return { title: `${organizer.name}, organizer` };
+  return { title: (await getTranslations("organizer"))("metaTitle", { name: organizer.name }) };
 }
 
 export default async function OrganizerPage({ params, searchParams }: PageProps<"/organizers/[id]">) {
@@ -41,6 +43,8 @@ export default async function OrganizerPage({ params, searchParams }: PageProps<
     typeof sp.size === "string" ? sp.size : "",
   );
   const session = await getSession();
+  const [t, tRating, locale] = await Promise.all([getTranslations("organizer"), getTranslations("rating"), getLocale()]);
+  const intl = INTL_LOCALE[locale as Locale];
   const isSelf = session?.user.id === organizer.id;
 
   if (!organizer.hasOrganized) {
@@ -75,7 +79,7 @@ export default async function OrganizerPage({ params, searchParams }: PageProps<
       </section>
 
       <section className="rounded-[2rem] bg-card p-5 text-card-foreground sm:p-8 lg:p-10">
-        <h2 className="text-sm font-medium text-primary">Reviews</h2>
+        <h2 className="text-sm font-medium text-primary">{t("reviews")}</h2>
         {reviews.length ? (
           <>
             <ul id="organizer-reviews" className="mt-4 grid gap-3">
@@ -83,11 +87,11 @@ export default async function OrganizerPage({ params, searchParams }: PageProps<
                 <li key={r.id} className="rounded-[1.5rem] bg-muted p-5">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
                     <p className="font-medium">{r.reviewerName}</p>
-                    <p className="text-muted-foreground">{formatDay(r.createdAt)}</p>
+                    <p className="text-muted-foreground">{formatDay(r.createdAt, intl)}</p>
                   </div>
                   <p
                     role="img"
-                    aria-label={`${r.stars} out of 5 stars`}
+                    aria-label={tRating("outOfFive", { stars: r.stars })}
                     className="mt-2 flex items-center gap-0.5 text-amber-500"
                   >
                     {[1, 2, 3, 4, 5].map((n) => (
@@ -106,7 +110,7 @@ export default async function OrganizerPage({ params, searchParams }: PageProps<
             </div>
           </>
         ) : (
-          <p className="mt-4 text-muted-foreground">No reviews yet. Reviews appear after travelers finish a trip.</p>
+          <p className="mt-4 text-muted-foreground">{t("noReviews")}</p>
         )}
       </section>
     </main>

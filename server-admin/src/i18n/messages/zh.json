@@ -1,0 +1,268 @@
+{
+  "meta": {
+    "title": "TripTogether",
+    "titleTemplate": "%s | TripTogether",
+    "description": "探索，规划，结伴同行。寻找旅伴，或带领你自己的冒险。"
+  },
+  "nav": {
+    "home": "首页",
+    "trips": "旅行",
+    "about": "关于",
+    "contact": "联系我们",
+    "admin": "管理",
+    "myProfile": "我的资料",
+    "logout": "退出登录",
+    "loginOrSignUp": "登录<extra> / 注册</extra>",
+    "toggleTheme": "切换深色模式"
+  },
+  "language": {
+    "change": "切换语言"
+  },
+  "footer": {
+    "tagline": "寻找旅伴，或带领你自己的冒险。",
+    "explore": "探索",
+    "legal": "法律信息",
+    "trips": "旅行",
+    "about": "关于",
+    "contact": "联系我们",
+    "privacy": "隐私",
+    "cookieSettings": "Cookie 设置",
+    "openSource": "开源",
+    "wordExplore": "探索",
+    "wordPlan": "规划",
+    "wordTravelTogether": "结伴同行",
+    "copyright": "© {year} TripTogether，课程项目",
+    "photos": "图片：Unsplash"
+  },
+  "home": {
+    "forbidden": "该页面仅限管理员访问。",
+    "tagCommunity": "社区旅行",
+    "tagSmallGroups": "小团出行",
+    "tagOrganizeOrJoin": "发起或加入",
+    "heading": "探索，规划，结伴同行。",
+    "heroAlt": "两位背着背包的徒步者走在雪山脚下的山路上",
+    "heroTitle": "别再等人陪你出发",
+    "heroBody": "发起一次旅行，让旅伴来找你；或者加入已经计划好的行程，在路上结识你的同伴。",
+    "organize": "发起旅行",
+    "join": "加入旅行",
+    "quotesLabel": "旅行名言",
+    "quotes": {
+      "augustine": {
+        "text": "世界是一本书，不旅行的人只读了其中一页。",
+        "alt": "青绿色山间湖泊上的一艘木船"
+      },
+      "hillary": {
+        "text": "我们征服的不是高山，而是我们自己。",
+        "alt": "日落时云海之上的雪峰"
+      },
+      "tolkien": {
+        "text": "并非所有漫游的人都迷失了方向。",
+        "alt": "从敞开的帐篷里望出去的森林与湖泊"
+      }
+    },
+    "upcoming": "即将出发",
+    "tripsHeading": "正在寻找旅伴的旅行",
+    "tripsBody": "选好目的地，看看日期和预算，然后向组织者申请一个名额。",
+    "destinations": "{count, plural, other {个目的地，今日上线}}",
+    "bridgeAlt": "日出时分，一位旅行者走过森林中的吊桥",
+    "aboutLabel": "关于 TripTogether",
+    "aboutLead": "写给想旅行却没有人同行的你。",
+    "aboutBody": "创建账号后，你可以发起旅行，或加入其他旅行者已经计划好的行程，认识志趣相投的朋友。",
+    "roadtripAlt": "红色岩石之间的沙漠公路上一辆黄色露营车",
+    "stepOrganizeTitle": "发起",
+    "stepOrganizeText": "设定目的地、日期、预算和人数，然后把旅行分享给整个社区。",
+    "stepDiscoverTitle": "发现",
+    "stepDiscoverText": "直接在首页浏览最新的旅行，并按目的地筛选。",
+    "stepTravelTitle": "结伴同行",
+    "stepTravelText": "加入旅行，与团队聊天，把新认识的人变成旅行好友。",
+    "contactHeading": "联系我们",
+    "contactBody": "对项目有疑问？我们很乐意听到你的声音。",
+    "demoNotice": "演示项目（概念验证）。所展示的所有旅行和人物均为虚构。"
+  },
+  "feed": {
+    "allCities": "所有城市",
+    "filterLabel": "按目的地筛选",
+    "refresh": "刷新",
+    "upToDate": "已是最新",
+    "newTrips": "{count, plural, other {# 个新旅行}}",
+    "error": "抱歉，暂时没有适合你的信息",
+    "retry": "重试",
+    "empty": "目前没有进行中的旅行。",
+    "emptyCity": "目前没有前往 {city} 的旅行。",
+    "loading": "正在加载旅行…"
+  },
+  "card": {
+    "new": "新",
+    "full": "已满",
+    "spotsLeft": "{count, plural, other {剩余 # 个名额}}",
+    "seatsTaken": "已占 {taken}/{total} 个座位",
+    "seatsProgress": "已占座位",
+    "viewTrip": "查看前往 {country}{city} 的旅行",
+    "estimatedBudget": "预估预算",
+    "verifiedUser": "已认证用户",
+    "coverAlt": "前往{city}的旅行照片",
+    "coverAltAuto": "{city}的旅行照片"
+  },
+  "enums": {
+    "transport": {
+      "plane": "飞机",
+      "car": "汽车",
+      "bus": "巴士",
+      "train": "火车",
+      "ship": "轮船",
+      "other": "其他"
+    },
+    "gender": {
+      "mixed": "男女不限",
+      "female": "仅限女性",
+      "male": "仅限男性"
+    }
+  },
+  "rating": {
+    "label": "★ {average}（{count}）",
+    "newOrganizer": "新组织者",
+    "reviews": "{count, plural, other {# 条评价}}",
+    "outOfFive": "{stars} 星（满分 5 星）"
+  },
+  "join": {
+    "join": "加入",
+    "requested": "已申请",
+    "joined": "已加入",
+    "declined": "已拒绝",
+    "full": "已满",
+    "loginToJoin": "登录后加入",
+    "withdraw": "撤回",
+    "leave": "退出",
+    "womenOnly": "仅限女性",
+    "menOnly": "仅限男性",
+    "dialogTitle": "加入 {country}{city} 的旅行？",
+    "dialogBody": "组织者 {name} 会看到你的申请并作出决定。",
+    "dates": "日期",
+    "budget": "预算",
+    "transport": "交通",
+    "group": "团队",
+    "cancel": "取消",
+    "send": "发送申请",
+    "sending": "发送中…",
+    "requestWithdrawn": "申请已撤回",
+    "leftTrip": "你已退出这次旅行",
+    "requestSent": "申请已发送"
+  },
+  "pagination": {
+    "perPage": "每页数量",
+    "previous": "上一页",
+    "next": "下一页",
+    "summary": "第 {page} 页，共 {pages} 页 · {total, plural, other {# 条结果}}"
+  },
+  "trip": {
+    "back": "返回旅行列表",
+    "about": "关于这次旅行",
+    "organizedBy": "组织者",
+    "dates": "日期",
+    "length": "时长",
+    "budget": "预算",
+    "transport": "交通",
+    "group": "团队",
+    "posted": "发布于",
+    "noReturnDate": "未设置返程日期",
+    "days": "{count, plural, other {# 天}}",
+    "seatsLine": "已加入 {joined} 人 · 最多 {max} 位旅行者 · {spots}",
+    "yourTrip": "你的旅行",
+    "manage": "管理你的旅行",
+    "memberPage": "成员主页"
+  },
+  "organizer": {
+    "metaTitle": "组织者 {name}",
+    "newOrganizer": "新组织者",
+    "heroSelf": "你的第一次冒险正在等你。",
+    "heroVisitor": "每一段伟大的旅程都始于第一步。{name} 的第一次旅行即将到来。",
+    "ctaSelf": "发起你的第一次旅行",
+    "ctaVisitor": "浏览开放的旅行",
+    "reviews": "评价",
+    "noReviews": "暂无评价。旅行者完成旅行后会出现评价。"
+  },
+  "privacy": {
+    "metaTitle": "隐私",
+    "back": "返回 TripTogether",
+    "title": "隐私",
+    "intro": "TripTogether 如何处理你的个人数据。",
+    "controllerHeading": "责任方",
+    "controllerBody": "数据控制者是 TripTogether 团队（一个课程项目）。联系方式：<mail>contact@triptogether.example</mail>。",
+    "processHeading": "我们处理哪些数据",
+    "accountHeading": "你的账号",
+    "accountBody": "姓名（名和姓）、电子邮箱、用户名、电话号码、地址、出生日期、性别（可选）、头像、密码哈希值，以及账号角色和封禁状态。头像存储在 Supabase Storage 中。",
+    "tripsHeading": "你的旅行",
+    "tripsBody": "你发起的旅行（目的地、日期、团队人数、性别偏好、预算、交通方式、主题），你发送的加入申请及其处理结果，以及你所参加的旅行。",
+    "chatHeading": "旅行聊天消息",
+    "chatBody": "你在旅行群聊和私聊中发送的消息（文字、发送者、发送时间），以及你上次阅读每个会话的时间。这些消息对该会话的其他参与者可见，无法编辑或删除，并会保留至你的账号被删除，届时也会一并删除。审计日志只记录某个私聊已经开始，从不记录聊天内容。",
+    "idHeading": "身份证件（可选）",
+    "idBody": "你可以在注册时或之后在“编辑资料”中添加身份证或护照照片，以获得“已认证用户”徽章。图片仅在我们的服务器上读取（OCR），用于检查机读行是否有效、证件是否未过期，以及姓名是否与你的账号一致。图片存放在私有存储桶中，只有你本人可以通过短时效链接查看。管理员只能看到状态、证件类型和有效期，看不到图片。我们存储这些字段：证件类型、签发国家、有效期、从证件上读取的姓名以及验证日期。证件号码不会作为字段存储，只以带密钥的哈希值保存，以防止同一证件被多个账号使用；个人身份号码（CNP）同样不会作为字段存储。不过上传的图片本身会显示这些信息，它会被私下保存，直到你在“编辑资料”中移除该证件或你的账号被删除。",
+    "securityHeading": "安全数据",
+    "securityBody": "每个登录会话都会保存你的 IP 地址和用户代理。以你的 IP 地址为键的限流计数器（登录、注册）在闲置 24 小时后，会在下一次清理时删除（清理在分析数据到达时运行，因此在访问量很少的日子里可能需要更久）；分析功能的限流键已做哈希处理。审计日志会记录账号和旅行的变更。",
+    "resetHeading": "重置密码",
+    "resetBody": "当你申请重置时，我们会向你的邮箱发送一个链接。链接令牌只以哈希值存储，有效期最长 1 小时。重置请求会在同一张限流表中按 IP 地址和哈希后的邮箱地址分别计数，这些计数器在闲置 24 小时后删除。",
+    "analyticsHeading": "分析（仅在你同意时）",
+    "analyticsBody": "匿名的访客 ID 和会话 ID、用每天变化的盐值对你的 IP 地址生成的哈希（不存储 IP 本身）、设备和浏览器系列、你访问的页面、点击、页面耗时和加载性能。这些记录会在 30 天后删除。管理页面从不被追踪。",
+    "basisHeading": "目的与法律依据",
+    "basisContract": "运营你的账号和旅行：履行合同。",
+    "basisConsent": "为改进网站而进行的分析：基于你的同意，你可以随时拒绝或撤回。",
+    "basisInterest": "会话 IP 和用户代理、限流以及审计日志，用于保护服务免遭滥用：基于我们在安全方面的合法利益。",
+    "processorsHeading": "谁为我们处理数据",
+    "processorSupabase": "Supabase：数据库和照片存储（区域：法兰克福，欧盟）。",
+    "processorVercel": "Vercel：托管（区域 fra1，法兰克福）。",
+    "processorGoogle": "Google（Gmail）：发送密码重置邮件，因此会收到你的邮箱地址和重置链接。每封邮件的副本会保留在发件人的“已发送”文件夹中（你的地址和一个最长 1 小时有效的链接）。",
+    "rightsHeading": "你的权利",
+    "rightsBody": "你可以通过联系上述联系方式，要求访问、更正、删除、限制处理或获取你的数据副本，并可反对基于合法利益的处理。你可以随时通过页脚的“Cookie 设置”按钮撤回同意。你也可以向罗马尼亚数据保护机构 ANSPDCP（dataprotection.ro）投诉。",
+    "signals": "如果你的浏览器发送了“全球隐私控制”（Global Privacy Control）或“请勿跟踪”（Do Not Track）信号，我们会将其视为拒绝分析。",
+    "cookiesHeading": "Cookie 和本地存储",
+    "colName": "名称",
+    "colPurpose": "用途",
+    "colCategory": "类别",
+    "colDuration": "有效期",
+    "categoryNecessary": "必要",
+    "categoryAnalytics": "分析（仅在同意时）",
+    "session": {
+      "productionName": "在生产环境中名为 __Secure-better-auth.session_token",
+      "purpose": "保持你的登录状态",
+      "duration": "最长 7 天（使用网站期间自动续期）"
+    },
+    "consent": {
+      "purpose": "记住你的 Cookie 选择",
+      "duration": "180 天"
+    },
+    "locale": {
+      "purpose": "记住你选择的语言",
+      "duration": "1 年"
+    },
+    "vid": {
+      "purpose": "用于分析的匿名访客 ID",
+      "duration": "180 天"
+    },
+    "sid": {
+      "purpose": "用于分析的匿名会话 ID",
+      "duration": "闲置 30 分钟"
+    },
+    "theme": {
+      "purpose": "记住浅色或深色模式",
+      "duration": "直到你清除浏览器数据"
+    },
+    "guide": {
+      "purpose": "记住你已关闭仪表盘上的快速指南",
+      "duration": "直到你清除浏览器数据"
+    },
+    "feedReturn": {
+      "purpose": "在你打开某次旅行时记住你在旅行列表中的位置（页码、每页数量、城市筛选），以便点击“返回”时回到原处",
+      "duration": "直到你回到旅行列表或关闭标签页，最长 30 分钟"
+    }
+  },
+  "openSource": {
+    "metaTitle": "开源",
+    "back": "返回 TripTogether",
+    "title": "开源",
+    "intro": "TripTogether 建立在开源社区的成果之上。感谢每一位维护这些项目的人。",
+    "colLibrary": "库",
+    "colUse": "用途",
+    "colLicense": "许可证",
+    "hosting": "托管与基础设施：Vercel 和 Supabase。图片：Unsplash。"
+  }
+}

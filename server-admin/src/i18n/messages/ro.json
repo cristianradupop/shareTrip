@@ -1,0 +1,268 @@
+{
+  "meta": {
+    "title": "TripTogether",
+    "titleTemplate": "%s | TripTogether",
+    "description": "Explorează. Planifică. Călătorește împreună. Găsește parteneri de drum sau condu propria aventură."
+  },
+  "nav": {
+    "home": "Acasă",
+    "trips": "Excursii",
+    "about": "Despre",
+    "contact": "Contact",
+    "admin": "Admin",
+    "myProfile": "Profilul meu",
+    "logout": "Deconectare",
+    "loginOrSignUp": "Autentificare<extra> / Înregistrare</extra>",
+    "toggleTheme": "Comută modul întunecat"
+  },
+  "language": {
+    "change": "Schimbă limba"
+  },
+  "footer": {
+    "tagline": "Găsește parteneri de drum sau condu propria aventură.",
+    "explore": "Explorează",
+    "legal": "Legal",
+    "trips": "Excursii",
+    "about": "Despre",
+    "contact": "Contact",
+    "privacy": "Confidențialitate",
+    "cookieSettings": "Setări cookie",
+    "openSource": "Open source",
+    "wordExplore": "Explorează",
+    "wordPlan": "Planifică",
+    "wordTravelTogether": "Călătorește împreună",
+    "copyright": "© {year} TripTogether, un proiect de curs",
+    "photos": "Fotografii: Unsplash"
+  },
+  "home": {
+    "forbidden": "Această pagină este doar pentru administratori.",
+    "tagCommunity": "Excursii în comunitate",
+    "tagSmallGroups": "Grupuri mici",
+    "tagOrganizeOrJoin": "Organizează sau alătură-te",
+    "heading": "Explorează. Planifică. Călătorește împreună.",
+    "heroAlt": "Doi drumeți cu rucsacuri pe o potecă de munte, sub vârfuri înzăpezite",
+    "heroTitle": "Nu mai aștepta pe cineva să meargă cu tine",
+    "heroBody": "Organizează o excursie și lasă călătorii să te găsească sau alătură-te uneia deja planificate și întâlnește-ți echipa pe drum.",
+    "organize": "Organizează o excursie",
+    "join": "Alătură-te unei excursii",
+    "quotesLabel": "Citate despre călătorii",
+    "quotes": {
+      "augustine": {
+        "text": "Lumea este o carte, iar cei care nu călătoresc citesc doar o pagină.",
+        "alt": "O barcă de lemn pe un lac de munte turcoaz"
+      },
+      "hillary": {
+        "text": "Nu muntele îl cucerim, ci pe noi înșine.",
+        "alt": "Vârfuri înzăpezite deasupra unei mări de nori la apus"
+      },
+      "tolkien": {
+        "text": "Nu toți cei care rătăcesc sunt pierduți.",
+        "alt": "O pădure și un lac văzute dintr-un cort deschis"
+      }
+    },
+    "upcoming": "În curând",
+    "tripsHeading": "Excursii care caută călători",
+    "tripsBody": "Alege o destinație, verifică datele și bugetul, apoi cere organizatorului un loc.",
+    "destinations": "{count, plural, one {destinație} few {destinații} other {de destinații}} în listă astăzi",
+    "bridgeAlt": "Un călător traversând un pod suspendat într-o pădure la răsărit",
+    "aboutLabel": "Despre TripTogether",
+    "aboutLead": "Pentru oamenii care vor să călătorească, dar nu au cu cine.",
+    "aboutBody": "Creează un cont, apoi organizează o excursie sau alătură-te uneia planificate de alt călător și cunoaște oameni cu aceleași pasiuni.",
+    "roadtripAlt": "O rulotă galbenă pe un drum prin deșert, între stânci roșii",
+    "stepOrganizeTitle": "Organizează",
+    "stepOrganizeText": "Stabilește destinația, datele, bugetul și mărimea grupului, apoi împarte excursia cu întreaga comunitate.",
+    "stepDiscoverTitle": "Descoperă",
+    "stepDiscoverText": "Răsfoiește cele mai noi excursii chiar aici, pe pagina principală, și filtrează-le după destinație.",
+    "stepTravelTitle": "Călătorește împreună",
+    "stepTravelText": "Alătură-te unei excursii, vorbește cu grupul și transformă noile cunoștințe în prieteni de drum.",
+    "contactHeading": "Contact",
+    "contactBody": "Ai întrebări despre proiect? Ne-ar plăcea să auzim de la tine.",
+    "demoNotice": "Proiect demo (proof of concept). Toate excursiile și persoanele afișate sunt fictive."
+  },
+  "feed": {
+    "allCities": "Toate orașele",
+    "filterLabel": "Filtrează după destinație",
+    "refresh": "Reîmprospătează",
+    "upToDate": "Ești la zi",
+    "newTrips": "{count, plural, one {# excursie nouă} few {# excursii noi} other {# de excursii noi}}",
+    "error": "Ne pare rău, momentan nu avem informații pentru tine",
+    "retry": "Reîncearcă",
+    "empty": "Nu există excursii active momentan.",
+    "emptyCity": "Nu există excursii active pentru {city} momentan.",
+    "loading": "Se încarcă excursiile…"
+  },
+  "card": {
+    "new": "Nou",
+    "full": "Complet",
+    "spotsLeft": "{count, plural, one {# loc rămas} few {# locuri rămase} other {# de locuri rămase}}",
+    "seatsTaken": "{taken} din {total} locuri ocupate",
+    "seatsProgress": "Locuri ocupate",
+    "viewTrip": "Vezi excursia către {city}, {country}",
+    "estimatedBudget": "buget estimat",
+    "verifiedUser": "Utilizator verificat",
+    "coverAlt": "Fotografie din excursia la {city}",
+    "coverAltAuto": "Fotografie de călătorie pentru {city}"
+  },
+  "enums": {
+    "transport": {
+      "plane": "Avion",
+      "car": "Mașină",
+      "bus": "Autocar",
+      "train": "Tren",
+      "ship": "Vapor",
+      "other": "Altul"
+    },
+    "gender": {
+      "mixed": "Bărbați și femei",
+      "female": "Doar femei",
+      "male": "Doar bărbați"
+    }
+  },
+  "rating": {
+    "label": "★ {average} ({count})",
+    "newOrganizer": "Organizator nou",
+    "reviews": "{count, plural, one {# recenzie} few {# recenzii} other {# de recenzii}}",
+    "outOfFive": "{stars} din 5 stele"
+  },
+  "join": {
+    "join": "Alătură-te",
+    "requested": "Cerere trimisă",
+    "joined": "Te-ai alăturat",
+    "declined": "Refuzat",
+    "full": "Complet",
+    "loginToJoin": "Autentifică-te pentru a te alătura",
+    "withdraw": "Retrage cererea",
+    "leave": "Părăsește",
+    "womenOnly": "Doar femei",
+    "menOnly": "Doar bărbați",
+    "dialogTitle": "Te alături excursiei {city}, {country}?",
+    "dialogBody": "Organizatorul, {name}, îți va vedea cererea și va decide.",
+    "dates": "Date",
+    "budget": "Buget",
+    "transport": "Transport",
+    "group": "Grup",
+    "cancel": "Anulează",
+    "send": "Trimite cererea",
+    "sending": "Se trimite…",
+    "requestWithdrawn": "Cerere retrasă",
+    "leftTrip": "Ai părăsit excursia",
+    "requestSent": "Cerere trimisă"
+  },
+  "pagination": {
+    "perPage": "Pe pagină",
+    "previous": "Pagina anterioară",
+    "next": "Pagina următoare",
+    "summary": "Pagina {page} din {pages} · {total, plural, one {# rezultat} few {# rezultate} other {# de rezultate}}"
+  },
+  "trip": {
+    "back": "Înapoi la excursii",
+    "about": "Despre această excursie",
+    "organizedBy": "Organizată de",
+    "dates": "Date",
+    "length": "Durată",
+    "budget": "Buget",
+    "transport": "Transport",
+    "group": "Grup",
+    "posted": "Publicată",
+    "noReturnDate": "Data întoarcerii nu este stabilită",
+    "days": "{count, plural, one {# zi} few {# zile} other {# de zile}}",
+    "seatsLine": "{joined} alăturați · maximum {max} călători · {spots}",
+    "yourTrip": "Excursia ta",
+    "manage": "Gestionează-ți excursiile",
+    "memberPage": "Pagina membrului"
+  },
+  "organizer": {
+    "metaTitle": "{name}, organizator",
+    "newOrganizer": "Organizator nou",
+    "heroSelf": "Prima ta aventură te așteaptă.",
+    "heroVisitor": "Fiecare drum minunat începe cu un prim pas. Prima excursie a lui {name} e la un pas distanță.",
+    "ctaSelf": "Organizează prima ta excursie",
+    "ctaVisitor": "Explorează excursiile deschise",
+    "reviews": "Recenzii",
+    "noReviews": "Încă nu există recenzii. Recenziile apar după ce călătorii termină o excursie."
+  },
+  "privacy": {
+    "metaTitle": "Confidențialitate",
+    "back": "Înapoi la TripTogether",
+    "title": "Confidențialitate",
+    "intro": "Cum gestionează TripTogether datele tale personale.",
+    "controllerHeading": "Cine este responsabil",
+    "controllerBody": "Operatorul este echipa TripTogether, un proiect de curs. Contact: <mail>contact@triptogether.example</mail>.",
+    "processHeading": "Ce prelucrăm",
+    "accountHeading": "Contul tău",
+    "accountBody": "Numele, prenumele, e-mailul, numele de utilizator, numărul de telefon, adresa, data nașterii, genul (opțional), fotografia de profil, un hash al parolei, rolul contului și starea de blocare. Fotografia este stocată în Supabase Storage.",
+    "tripsHeading": "Excursiile tale",
+    "tripsBody": "Excursiile pe care le organizezi (destinație, date, mărimea grupului, preferința de gen, buget, transport, temă), cererile pe care le trimiți pentru a te alătura unei excursii și decizia asupra lor, precum și excursiile din care faci parte.",
+    "chatHeading": "Mesajele din chatul excursiei",
+    "chatBody": "Mesajele pe care le trimiți în chaturile de grup ale excursiilor și în chaturile directe (text, expeditor, ora trimiterii) și momentul ultimei citiri a fiecărei conversații. Sunt vizibile pentru ceilalți participanți la conversație, nu pot fi editate sau șterse și se păstrează până la ștergerea contului tău, când sunt șterse și ele. Jurnalul de audit înregistrează că a fost început un chat direct, niciodată ce s-a spus.",
+    "idHeading": "Documente de identitate (opțional)",
+    "idBody": "Poți adăuga o fotografie a cărții de identitate sau a pașaportului, la înregistrare sau mai târziu în Editare profil, pentru a primi insigna de utilizator verificat. Imaginea este citită doar pe serverul nostru (OCR) pentru a verifica dacă liniile care pot fi citite automat sunt valide, documentul nu a expirat și numele corespunde contului tău. Este stocată într-un spațiu privat și doar tu o poți vedea, prin linkuri cu valabilitate scurtă. Adminii văd doar starea, tipul documentului și data expirării, niciodată imaginea. Stocăm aceste câmpuri: tipul documentului, țara emitentă, data expirării, numele tău așa cum este citit din document și data verificării. Numărul documentului nu este stocat ca un câmp, ci doar ca hash cu cheie, pentru a împiedica folosirea aceluiași document de mai multe conturi; nici codul numeric personal (CNP) nu este stocat ca un câmp. Imaginea încărcată le conține însă și este păstrată privat până când ștergi documentul din Editare profil sau până la ștergerea contului tău.",
+    "securityHeading": "Date de securitate",
+    "securityBody": "Fiecare sesiune de autentificare stochează adresa ta IP și user agent-ul. Contoarele de limitare a cererilor asociate adresei tale IP (autentificare, înregistrare) sunt șterse la următoarea curățare, după 24 de ore de inactivitate (curățarea rulează când sosesc date de analiză, așa că într-o zi liniștită poate dura mai mult); cheile de limitare ale analizei sunt hash-uite. Un jurnal de audit înregistrează modificările conturilor și ale excursiilor.",
+    "resetHeading": "Resetarea parolei",
+    "resetBody": "Când ceri o resetare, îți trimitem un link pe adresa de e-mail. Tokenul linkului este stocat doar ca hash și este valabil cel mult 1 oră. Cererile de resetare sunt numărate per adresă IP și per adresă de e-mail hash-uită, în același tabel de limitare, iar aceste contoare sunt șterse după 24 de ore de inactivitate.",
+    "analyticsHeading": "Analiză (doar dacă accepți)",
+    "analyticsBody": "Un id anonim de vizitator și un id de sesiune, un hash al adresei tale IP creat cu un salt care se schimbă zilnic (IP-ul în sine nu este stocat), familia dispozitivului și a browserului, paginile pe care le vizitezi, clicurile, timpii paginilor și performanța de încărcare. Aceste înregistrări sunt șterse după 30 de zile. Paginile de administrare nu sunt urmărite niciodată.",
+    "basisHeading": "De ce și pe ce temei legal",
+    "basisContract": "Gestionarea contului și a excursiilor tale: executarea unui contract.",
+    "basisConsent": "Analiza pentru îmbunătățirea site-ului: consimțământul tău, pe care îl poți refuza sau retrage oricând.",
+    "basisInterest": "IP-ul și user agent-ul sesiunii, limitarea cererilor și jurnalul de audit, pentru protejarea serviciului împotriva abuzurilor: interesul nostru legitim de securitate.",
+    "processorsHeading": "Cine prelucrează date pentru noi",
+    "processorSupabase": "Supabase: baza de date și stocarea fotografiilor (regiune: Frankfurt, UE).",
+    "processorVercel": "Vercel: găzduire (regiunea fra1, Frankfurt).",
+    "processorGoogle": "Google (Gmail): trimite e-mailurile de resetare a parolei, deci primește adresa ta de e-mail și linkul de resetare. O copie a fiecărui e-mail rămâne în folderul Trimise al expeditorului (adresa ta și un link valabil cel mult 1 oră).",
+    "rightsHeading": "Drepturile tale",
+    "rightsBody": "Poți cere accesul, rectificarea, ștergerea, restricționarea sau o copie a datelor tale și te poți opune prelucrării bazate pe interes legitim, scriind la contactul de mai sus. Îți poți retrage consimțământul oricând, cu butonul Setări cookie din subsol. Poți depune și o plângere la autoritatea română de protecție a datelor, ANSPDCP (dataprotection.ro).",
+    "signals": "Dacă browserul tău trimite un semnal Global Privacy Control sau Do Not Track, îl tratăm ca pe un refuz al analizei.",
+    "cookiesHeading": "Cookie-uri și stocare locală",
+    "colName": "Nume",
+    "colPurpose": "Scop",
+    "colCategory": "Categorie",
+    "colDuration": "Durată",
+    "categoryNecessary": "Necesar",
+    "categoryAnalytics": "Analiză (doar cu consimțământ)",
+    "session": {
+      "productionName": "Se numește __Secure-better-auth.session_token în producție",
+      "purpose": "Te păstrează autentificat",
+      "duration": "Până la 7 zile (se reînnoiește cât folosești site-ul)"
+    },
+    "consent": {
+      "purpose": "Reține alegerea ta privind cookie-urile",
+      "duration": "180 de zile"
+    },
+    "locale": {
+      "purpose": "Reține limba aleasă de tine",
+      "duration": "1 an"
+    },
+    "vid": {
+      "purpose": "Id anonim de vizitator pentru analiză",
+      "duration": "180 de zile"
+    },
+    "sid": {
+      "purpose": "Id anonim de sesiune pentru analiză",
+      "duration": "30 de minute de inactivitate"
+    },
+    "theme": {
+      "purpose": "Reține modul luminos sau întunecat",
+      "duration": "Până cureți datele browserului"
+    },
+    "guide": {
+      "purpose": "Reține că ai închis ghidul rapid din panoul tău",
+      "duration": "Până cureți datele browserului"
+    },
+    "feedReturn": {
+      "purpose": "Reține locul tău în lista de excursii (pagină, mărimea paginii, filtrul de oraș) când deschizi o excursie, ca Înapoi să te aducă acolo",
+      "duration": "Până revii la lista de excursii sau închizi fila, cel mult 30 de minute"
+    }
+  },
+  "openSource": {
+    "metaTitle": "Open source",
+    "back": "Înapoi la TripTogether",
+    "title": "Open source",
+    "intro": "TripTogether este construit pe munca comunităților open source. Mulțumim tuturor celor care întrețin aceste proiecte.",
+    "colLibrary": "Bibliotecă",
+    "colUse": "Folosită pentru",
+    "colLicense": "Licență",
+    "hosting": "Găzduire și infrastructură: Vercel și Supabase. Fotografii: Unsplash."
+  }
+}

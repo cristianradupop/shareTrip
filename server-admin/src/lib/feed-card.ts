@@ -29,8 +29,6 @@ export function feedCardView(trip: FeedTrip) {
     fillPercent,
     isFull,
     spotsLeft,
-    seatsLabel: `${Math.min(seatsTaken, seatsTotal)} of ${seatsTotal} seats taken`,
-    spotsLabel: isFull ? "Full" : `${spotsLeft} ${spotsLeft === 1 ? "spot" : "spots"} left`,
     icon,
     gradient: GRADIENT[icon],
   };

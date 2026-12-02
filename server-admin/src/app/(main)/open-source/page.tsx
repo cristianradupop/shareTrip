@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 
-export const metadata: Metadata = { title: "Open source" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("openSource"))("metaTitle") };
+}
 
 type Library = { name: string; url: string; license: string; use: string };
 
 // Versions are left out on purpose: they change with every update, the list should not.
-const groups: { title: string; libraries: Library[] }[] = [
+const baseGroups: { title: string; libraries: Library[] }[] = [
   {
     title: "Framework",
     libraries: [
@@ -25,6 +28,7 @@ const groups: { title: string; libraries: Library[] }[] = [
       { name: "Recharts", url: "https://recharts.org", license: "MIT", use: "Admin charts" },
       { name: "Sonner", url: "https://sonner.emilkowal.ski", license: "MIT", use: "Toast notifications" },
       { name: "next-themes", url: "https://github.com/pacocoursey/next-themes", license: "MIT", use: "Light and dark mode" },
+      { name: "next-intl", url: "https://next-intl.dev", license: "MIT", use: "Translations" },
       {
         name: "class-variance-authority",
         url: "https://cva.style",
@@ -65,18 +69,17 @@ const groups: { title: string; libraries: Library[] }[] = [
   },
 ];
 
-export default function OpenSourcePage() {
+export default async function OpenSourcePage() {
+  const t = await getTranslations("openSource");
   return (
     <main className="mx-3 mt-3 rounded-[2rem] bg-card px-6 py-12 text-sm leading-6 sm:mx-auto sm:mt-4 sm:w-full sm:max-w-3xl sm:px-12">
       <Link href="/" className="text-muted-foreground underline-offset-4 hover:underline">
-        Back to TripTogether
+        {t("back")}
       </Link>
-      <h1 className="mt-6 text-3xl font-semibold">Open source</h1>
-      <p className="mt-2 text-muted-foreground">
-        TripTogether is built on the work of open source communities. Thank you to everyone who maintains these projects.
-      </p>
+      <h1 className="mt-6 text-3xl font-semibold">{t("title")}</h1>
+      <p className="mt-2 text-muted-foreground">{t("intro")}</p>
 
-      {groups.map((group) => (
+      {baseGroups.map((group) => (
         <section key={group.title}>
           <h2 className="mt-8 text-xl font-semibold">{group.title}</h2>
           <div className="mt-2 overflow-x-auto">
@@ -89,9 +92,9 @@ export default function OpenSourcePage() {
               </colgroup>
               <thead>
                 <tr className="border-b">
-                  <th className="py-2 pr-4 font-medium">Library</th>
-                  <th className="py-2 pr-4 font-medium">Used for</th>
-                  <th className="py-2 font-medium">License</th>
+                  <th className="py-2 pr-4 font-medium">{t("colLibrary")}</th>
+                  <th className="py-2 pr-4 font-medium">{t("colUse")}</th>
+                  <th className="py-2 font-medium">{t("colLicense")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -117,9 +120,7 @@ export default function OpenSourcePage() {
         </section>
       ))}
 
-      <p className="mt-8 text-muted-foreground">
-        Hosting and infrastructure: Vercel and Supabase. Photos: Unsplash.
-      </p>
+      <p className="mt-8 text-muted-foreground">{t("hosting")}</p>
     </main>
   );
 }

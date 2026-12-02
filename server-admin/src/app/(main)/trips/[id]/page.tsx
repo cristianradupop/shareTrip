@@ -2,6 +2,7 @@ import { ArrowLeft, CalendarDays, Clock, Users, Wallet } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
 import { cache } from "react";
 import { MainNav } from "@/components/main-nav";
 import { TripCover } from "@/components/trips/trip-cover";
@@ -10,8 +11,10 @@ import { buttonVariants } from "@/components/ui/button";
 import { UserAvatar } from "@/components/user-menu";
 import { apiFetch } from "@/lib/api";
 import { feedCardView } from "@/lib/feed-card";
-import { formatDateRange, formatDay, formatMoney, GENDER_LABEL, TRANSPORT_LABEL } from "@/lib/format";
-import { metaDescription, tripLengthDays, tripPageTitle } from "@/lib/trip-detail";
+import { INTL_LOCALE, type Locale } from "@/i18n/config";
+import { enumLabel } from "@/i18n/enum-label";
+import { formatDateRange, formatDay, formatMoney } from "@/lib/format";
+import { metaDescription, tripLengthDays } from "@/lib/trip-detail";
 import { OrganizerRatingBadge } from "@/components/ratings/organizer-rating-badge";
 import { VerifiedBadge } from "@/components/verified-badge";
 import { cn } from "@/lib/utils";
@@ -29,7 +32,7 @@ export async function generateMetadata({ params }: PageProps<"/trips/[id]">): Pr
   const { id } = await params;
   const { trip } = await loadTrip(id);
   return {
-    title: { absolute: tripPageTitle(trip.city, trip.country) },
+    title: { absolute: `${trip.city}, ${trip.country} · ${(await getTranslations("meta"))("title")}` },
     description: metaDescription(trip.theme),
   };
 }
@@ -39,17 +42,21 @@ export default async function TripDetailPage({ params }: PageProps<"/trips/[id]"
   const { trip, isOwner } = await loadTrip(id);
   const view = feedCardView(trip);
   const days = tripLengthDays(trip.departureDate, trip.returnDate);
+  const [t, tCard, tEnums, locale] = await Promise.all([
+    getTranslations("trip"),
+    getTranslations("card"),
+    getTranslations("enums"),
+    getLocale(),
+  ]);
+  const intl = INTL_LOCALE[locale as Locale];
 
-  const facts: { label: string; value: string }[] = [
-    { label: "Dates", value: formatDateRange(trip.departureDate, trip.returnDate) },
-    {
-      label: "Length",
-      value: days === null ? "Return date not set" : `${days} ${days === 1 ? "day" : "days"}`,
-    },
-    { label: "Budget", value: formatMoney(trip.budget, trip.currency) },
-    { label: "Transport", value: TRANSPORT_LABEL[trip.transport] ?? trip.transport },
-    { label: "Group", value: GENDER_LABEL[trip.gender] ?? trip.gender },
-    { label: "Posted", value: formatDay(trip.createdAt) },
+  const facts: { key: "dates" | "length" | "budget" | "transport" | "group" | "posted"; value: string }[] = [
+    { key: "dates", value: formatDateRange(trip.departureDate, trip.returnDate, intl) },
+    { key: "length", value: days === null ? t("noReturnDate") : t("days", { count: days }) },
+    { key: "budget", value: formatMoney(trip.budget, trip.currency, intl) },
+    { key: "transport", value: enumLabel(tEnums, "transport", trip.transport) },
+    { key: "group", value: enumLabel(tEnums, "gender", trip.gender) },
+    { key: "posted", value: formatDay(trip.createdAt, intl) },
   ];
 
   return (
@@ -73,18 +80,18 @@ export default async function TripDetailPage({ params }: PageProps<"/trips/[id]"
 
       <section className="rounded-[2rem] bg-card p-5 text-card-foreground sm:p-8 lg:p-10">
         <Link href="/#trips" className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline">
-          <ArrowLeft className="size-4" /> Back to trips
+          <ArrowLeft className="size-4" /> {t("back")}
         </Link>
 
         <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
           <div className="min-w-0">
-            <h2 className="text-sm font-medium text-primary">About this trip</h2>
+            <h2 className="text-sm font-medium text-primary">{t("about")}</h2>
             <p className="mt-3 whitespace-pre-line break-words text-lg leading-relaxed">{trip.theme}</p>
 
             <div className="mt-8 flex items-center gap-3">
               <UserAvatar name={trip.organizerName} image={trip.organizerImage} className="size-10" />
               <div className="min-w-0">
-                <p className="text-xs text-muted-foreground">Organized by</p>
+                <p className="text-xs text-muted-foreground">{t("organizedBy")}</p>
                 <p className="flex items-center gap-2 font-medium">
                   <span className="truncate">{trip.organizerName}</span>
                   <VerifiedBadge verified={trip.organizerVerified} />
@@ -97,12 +104,12 @@ export default async function TripDetailPage({ params }: PageProps<"/trips/[id]"
           <div className="min-w-0 space-y-6">
             <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 rounded-[1.5rem] bg-muted p-5 text-sm">
               {facts.map((f) => (
-                <div key={f.label} className="col-span-2 grid grid-cols-subgrid items-baseline">
+                <div key={f.key} className="col-span-2 grid grid-cols-subgrid items-baseline">
                   <dt className="flex items-center gap-1.5 text-muted-foreground">
-                    {f.label === "Dates" && <CalendarDays aria-hidden className="size-4 text-primary" />}
-                    {f.label === "Length" && <Clock aria-hidden className="size-4 text-primary" />}
-                    {f.label === "Budget" && <Wallet aria-hidden className="size-4 text-primary" />}
-                    {f.label}
+                    {f.key === "dates" && <CalendarDays aria-hidden className="size-4 text-primary" />}
+                    {f.key === "length" && <Clock aria-hidden className="size-4 text-primary" />}
+                    {f.key === "budget" && <Wallet aria-hidden className="size-4 text-primary" />}
+                    {t(f.key)}
                   </dt>
                   <dd className="break-words text-right font-medium">{f.value}</dd>
                 </div>
@@ -112,15 +119,19 @@ export default async function TripDetailPage({ params }: PageProps<"/trips/[id]"
             <div>
               <div className="mb-1.5 flex items-center justify-between gap-2 text-xs text-muted-foreground">
                 <span className="flex items-center gap-1.5">
-                  <Users aria-hidden className="size-4" /> {view.seatsLabel}
+                  <Users aria-hidden className="size-4" /> {tCard("seatsTaken", { taken: Math.min(view.seatsTaken, view.seatsTotal), total: view.seatsTotal })}
                 </span>
                 <span className={cn("font-medium", view.isFull ? "text-destructive" : "text-primary")}>
-                  {trip.joined} joined · max {trip.maxTravelers} travelers · {view.spotsLabel}
+                  {t("seatsLine", {
+                    joined: trip.joined,
+                    max: trip.maxTravelers,
+                    spots: view.isFull ? tCard("full") : tCard("spotsLeft", { count: view.spotsLeft }),
+                  })}
                 </span>
               </div>
               <div
                 role="progressbar"
-                aria-label="Seats taken"
+                aria-label={tCard("seatsProgress")}
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={view.fillPercent}
@@ -135,9 +146,9 @@ export default async function TripDetailPage({ params }: PageProps<"/trips/[id]"
 
             {isOwner ? (
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-[1.5rem] ring-1 ring-border p-4">
-                <p className="text-sm font-medium">Your trip</p>
+                <p className="text-sm font-medium">{t("yourTrip")}</p>
                 <Link href="/organizer/trips" className={buttonVariants({ variant: "outline", size: "lg" })}>
-                  Manage your trips
+                  {t("manage")}
                 </Link>
               </div>
             ) : (

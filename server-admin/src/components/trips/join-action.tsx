@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -8,8 +9,11 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import type { FeedTrip, JoinState } from "server-app/shared";
 import { trackInteraction } from "@/lib/analytics";
 import { clientFetch } from "@/lib/client-api";
-import { formatDateRange, formatMoney, GENDER_LABEL, TRANSPORT_LABEL } from "@/lib/format";
+import { INTL_LOCALE, type Locale } from "@/i18n/config";
+import { enumLabel } from "@/i18n/enum-label";
+import { formatDateRange, formatMoney } from "@/lib/format";
 import { joinActionView } from "@/lib/join-action";
+import { LABEL_KEYS } from "@/lib/join-action-labels";
 import { cn } from "@/lib/utils";
 
 type Reply = { viewerState: JoinState; joined: number };
@@ -31,7 +35,11 @@ export function JoinAction({
   /** "dark" for the feed card's photo footer (default); "light" on a light surface such as the trip page. */
   surface?: "dark" | "light";
 }) {
+  const t = useTranslations("join");
+  const tEnums = useTranslations("enums");
+  const intlLocale = INTL_LOCALE[useLocale() as Locale];
   const view = joinActionView(trip, loginNext);
+  const text = (english: string) => (LABEL_KEYS[english] ? t(LABEL_KEYS[english]) : english);
   const quiet = surface === "dark" ? QUIET : undefined;
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -55,7 +63,7 @@ export function JoinAction({
   if (view.href) {
     return (
       <Link href={view.href} data-track="join-trip" className={cn(buttonVariants({ size: "lg" }), ACCENT)}>
-        {view.label}
+        {text(view.label)}
       </Link>
     );
   }
@@ -63,15 +71,15 @@ export function JoinAction({
   const opensDialog = trip.viewerState === "join";
   return (
     <div className="flex flex-col items-end gap-1">
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-end gap-2">
         {view.secondary === "withdraw" && (
-          <Button variant="outline" size="lg" disabled={busy} className={quiet} onClick={() => void call(requestPath, "DELETE", "Request withdrawn")}>
-            Withdraw
+          <Button variant="outline" size="lg" disabled={busy} data-track="join-withdraw" className={quiet} onClick={() => void call(requestPath, "DELETE", t("requestWithdrawn"))}>
+            {t("withdraw")}
           </Button>
         )}
         {view.secondary === "leave" && (
-          <Button variant="outline" size="lg" disabled={busy} className={quiet} onClick={() => void call(`/api/trips/${trip.id}/membership`, "DELETE", "You left the trip")}>
-            Leave
+          <Button variant="outline" size="lg" disabled={busy} data-track="join-leave" className={quiet} onClick={() => void call(`/api/trips/${trip.id}/membership`, "DELETE", t("leftTrip"))}>
+            {t("leave")}
           </Button>
         )}
         <Button
@@ -81,35 +89,33 @@ export function JoinAction({
           className={opensDialog ? ACCENT : view.secondary ? "bg-ink text-ink-foreground disabled:opacity-90" : undefined}
           onClick={opensDialog ? () => setConfirming(true) : undefined}
         >
-          {view.label}
+          {text(view.label)}
         </Button>
       </div>
-      {view.reason && <p className="text-xs text-muted-foreground">{view.reason}</p>}
+      {view.reason && <p className="text-xs text-muted-foreground">{text(view.reason)}</p>}
 
       <Dialog open={confirming} onOpenChange={(open) => !busy && setConfirming(open)}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>
-              Join {trip.city}, {trip.country}?
-            </DialogTitle>
-            <DialogDescription>The organizer, {trip.organizerName}, will see your request and decide.</DialogDescription>
+            <DialogTitle>{t("dialogTitle", { city: trip.city, country: trip.country })}</DialogTitle>
+            <DialogDescription>{t("dialogBody", { name: trip.organizerName })}</DialogDescription>
           </DialogHeader>
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-            <dt className="text-muted-foreground">Dates</dt>
-            <dd className="text-right font-medium">{formatDateRange(trip.departureDate, trip.returnDate)}</dd>
-            <dt className="text-muted-foreground">Budget</dt>
-            <dd className="text-right font-medium">{formatMoney(trip.budget, trip.currency)}</dd>
-            <dt className="text-muted-foreground">Transport</dt>
-            <dd className="text-right font-medium">{TRANSPORT_LABEL[trip.transport] ?? trip.transport}</dd>
-            <dt className="text-muted-foreground">Group</dt>
-            <dd className="text-right font-medium">{GENDER_LABEL[trip.gender] ?? trip.gender}</dd>
+            <dt className="text-muted-foreground">{t("dates")}</dt>
+            <dd className="min-w-0 break-words text-right font-medium">{formatDateRange(trip.departureDate, trip.returnDate, intlLocale)}</dd>
+            <dt className="text-muted-foreground">{t("budget")}</dt>
+            <dd className="min-w-0 break-words text-right font-medium">{formatMoney(trip.budget, trip.currency, intlLocale)}</dd>
+            <dt className="text-muted-foreground">{t("transport")}</dt>
+            <dd className="min-w-0 break-words text-right font-medium">{enumLabel(tEnums, "transport", trip.transport)}</dd>
+            <dt className="text-muted-foreground">{t("group")}</dt>
+            <dd className="min-w-0 break-words text-right font-medium">{enumLabel(tEnums, "gender", trip.gender)}</dd>
           </dl>
           <DialogFooter>
-            <Button variant="outline" disabled={busy} onClick={() => setConfirming(false)}>
-              Cancel
+            <Button variant="outline" disabled={busy} data-track="join-cancel" onClick={() => setConfirming(false)}>
+              {t("cancel")}
             </Button>
-            <Button disabled={busy} data-track="join-send-request" className={ACCENT} onClick={() => void call(requestPath, "POST", "Request sent")}>
-              {busy ? "Sending…" : "Send request"}
+            <Button disabled={busy} data-track="join-send-request" className={ACCENT} onClick={() => void call(requestPath, "POST", t("requestSent"))}>
+              {busy ? t("sending") : t("send")}
             </Button>
           </DialogFooter>
         </DialogContent>

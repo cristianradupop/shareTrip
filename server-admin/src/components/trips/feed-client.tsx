@@ -2,6 +2,7 @@
 
 import { Filter, Loader2, MapPinned, RefreshCw } from "lucide-react";
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -14,7 +15,6 @@ import { FEED_RESTORE_KEY, parseSnapshot, snapshotOf } from "@/lib/feed-restore"
 import { feedQuery, feedReducer, type FeedState } from "@/lib/feed-state";
 
 const ALL = "__all__";
-const ERROR_MESSAGE = "Sorry, but for the moment we don't have information for you";
 
 export function FeedClient({
   initialTrips,
@@ -31,6 +31,7 @@ export function FeedClient({
   initialError?: boolean;
   citiesError?: boolean;
 }) {
+  const t = useTranslations("feed");
   const [state, dispatch] = useReducer(
     feedReducer,
     undefined,
@@ -145,13 +146,13 @@ export function FeedClient({
       const added = res.trips;
       dispatch({ type: "toFirstPage" });
       if (added.length === 0) {
-        toast.info("You are up to date");
+        toast.info(t("upToDate"));
         return;
       }
-      setNewIds(new Set(added.map((t) => t.id)));
-      toast.success(`${added.length} new ${added.length === 1 ? "trip" : "trips"}`);
+      setNewIds(new Set(added.map((trip) => trip.id)));
+      toast.success(t("newTrips", { count: added.length }));
     } catch {
-      toast.error(ERROR_MESSAGE);
+      toast.error(t("error"));
     } finally {
       setRefreshing(false);
     }
@@ -167,7 +168,7 @@ export function FeedClient({
     rootRef.current?.scrollIntoView({ block: "start" });
   }
 
-  const cityItems = [{ value: ALL, label: "All cities" }, ...cityList.map((c) => ({ value: c, label: c }))];
+  const cityItems = [{ value: ALL, label: t("allCities") }, ...cityList.map((c) => ({ value: c, label: c }))];
   const empty = settledGen === gen && state.trips.length === 0 && !error;
   const hasPrev = state.prevCursors.length > 0;
   const hasNext = state.nextCursor !== null;
@@ -178,7 +179,8 @@ export function FeedClient({
         <Select items={cityItems} value={city ?? ALL} onValueChange={changeCity}>
           <SelectTrigger
             className="h-11 w-52 max-w-full rounded-full bg-muted px-4"
-            aria-label="Filter by destination"
+            data-track="feed-city-filter"
+            aria-label={t("filterLabel")}
           >
             <Filter className="size-4" />
             <SelectValue />
@@ -192,28 +194,28 @@ export function FeedClient({
           </SelectContent>
         </Select>
 
-        <Button variant="outline" onClick={refresh} disabled={refreshing} className="ml-auto h-11 rounded-full px-5">
-          <RefreshCw className={refreshing ? "animate-spin" : ""} /> Refresh
+        <Button variant="outline" data-track="feed-refresh" onClick={refresh} disabled={refreshing} className="ml-auto h-11 rounded-full px-5">
+          <RefreshCw className={refreshing ? "animate-spin" : ""} /> {t("refresh")}
         </Button>
       </div>
 
       {empty && (
         <div className="rounded-[1.5rem] border border-dashed bg-muted/60 p-10 text-center text-muted-foreground">
           <MapPinned className="mx-auto mb-3 size-8 text-primary" />
-          No active trips{city ? ` for ${city}` : ""} right now.
+          {city ? t("emptyCity", { city }) : t("empty")}
         </div>
       )}
 
       {state.trips.length > 0 && (
         <div className="space-y-4">
-          {state.trips.map((t) => (
+          {state.trips.map((trip) => (
             <FeedTripCard
-              key={t.id}
-              trip={t}
-              isNew={newIds.has(t.id)}
-              href={`/trips/${t.id}`}
+              key={trip.id}
+              trip={trip}
+              isNew={newIds.has(trip.id)}
+              href={`/trips/${trip.id}`}
               onOpen={rememberFeed}
-              action={<JoinAction trip={t} onPatched={(patch) => dispatch({ type: "tripPatched", id: t.id, patch })} />}
+              action={<JoinAction trip={trip} onPatched={(patch) => dispatch({ type: "tripPatched", id: trip.id, patch })} />}
             />
           ))}
         </div>
@@ -222,16 +224,16 @@ export function FeedClient({
       <div aria-live="polite" className="min-h-6 text-center text-sm text-muted-foreground">
         {loading && (
           <span className="inline-flex items-center gap-2">
-            <Loader2 className="size-4 animate-spin text-primary" /> Loading trips…
+            <Loader2 className="size-4 animate-spin text-primary" /> {t("loading")}
           </span>
         )}
       </div>
 
       {error && (
         <div role="alert" className="flex flex-col items-center gap-3 rounded-[1.5rem] bg-muted p-8 text-center">
-          <p className="text-sm text-muted-foreground">{ERROR_MESSAGE}</p>
-          <Button onClick={() => void loadPage()} disabled={loading}>
-            Retry
+          <p className="text-sm text-muted-foreground">{t("error")}</p>
+          <Button data-track="feed-retry" onClick={() => void loadPage()} disabled={loading}>
+            {t("retry")}
           </Button>
         </div>
       )}

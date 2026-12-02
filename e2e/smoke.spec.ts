@@ -201,6 +201,29 @@ test("the footer links to /open-source, which lists libraries without versions",
   await expect(page.getByRole("main")).not.toContainText(/\bv?\d+\.\d+\.\d+\b/);
 });
 
+test("picking DE in the footer switcher sets NEXT_LOCALE=de and html[lang=de] on the same URL", async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: "tt_consent", value: "1.denied", url: baseURL! }]);
+  await page.goto("/privacy");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  const footer = page.getByRole("contentinfo");
+  await footer.getByRole("button", { name: /EN/ }).click();
+  await page.getByRole("menuitemradio", { name: /Deutsch/ }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "de");
+  expect(new URL(page.url()).pathname).toBe("/privacy");
+  const cookies = await context.cookies();
+  expect(cookies.find((c) => c.name === "NEXT_LOCALE")?.value).toBe("de");
+});
+
+test.describe("browser language ro-RO", () => {
+  test.use({ locale: "ro-RO" });
+  test("first visit follows Accept-Language without writing NEXT_LOCALE", async ({ page, context, baseURL }) => {
+    await context.addCookies([{ name: "tt_consent", value: "1.denied", url: baseURL! }]);
+    await page.goto("/privacy");
+    await expect(page.locator("html")).toHaveAttribute("lang", "ro");
+    expect((await context.cookies()).some((c) => c.name === "NEXT_LOCALE")).toBe(false);
+  });
+});
+
 test("Accept, then Cookie settings with Analytics off and Save leaves no tt_vid or tt_sid cookie", async ({ page, context }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Accept", exact: true }).click();

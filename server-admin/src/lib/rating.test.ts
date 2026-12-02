@@ -1,35 +1,27 @@
 import { describe, expect, it } from "vitest";
-import { newOrganizerCopy, ratingLabel } from "./rating";
+import { formatAverage, newOrganizerCopy } from "./rating";
 
-// Assumed: ratingLabel takes an OrganizerRatingSummary { averageRating, count }.
-describe("ratingLabel", () => {
-  it("formats the average with one decimal and the count", () => {
-    expect(ratingLabel({ averageRating: 4.8, count: 12 })).toBe("★ 4.8 (12)");
-  });
-  it("shows 5 as 5.0 with a count of 1", () => {
-    expect(ratingLabel({ averageRating: 5, count: 1 })).toBe("★ 5.0 (1)");
+describe("formatAverage", () => {
+  it("formats with one decimal in en-US by default", () => {
+    expect(formatAverage(4.8)).toBe("4.8");
+    expect(formatAverage(5)).toBe("5.0");
   });
   it("rounds to one decimal", () => {
-    expect(ratingLabel({ averageRating: 4.26, count: 3 })).toBe("★ 4.3 (3)");
+    expect(formatAverage(4.26)).toBe("4.3");
   });
-  it("says New organizer when the count is 0", () => {
-    expect(ratingLabel({ averageRating: null, count: 0 })).toBe("New organizer");
+  it("uses the locale's decimal separator", () => {
+    expect(formatAverage(4.8, "de-DE")).toBe("4,8");
+    expect(formatAverage(5, "ro-RO")).toBe("5,0");
+    expect(formatAverage(4.8, "en-US")).toBe("4.8");
   });
 });
 
+// The visible texts moved to messages (rating.*); the helper only picks the voice and the link.
 describe("newOrganizerCopy", () => {
-  it("speaks to a visitor about the organizer by first name", () => {
-    expect(newOrganizerCopy("Ana", false)).toEqual({
-      message: "Every great journey starts with a first step. Ana's first trip is just around the corner.",
-      ctaLabel: "Explore open trips",
-      ctaHref: "/",
-    });
+  it("speaks to a visitor and links to the feed", () => {
+    expect(newOrganizerCopy("Ana", false)).toEqual({ variant: "visitor", ctaHref: "/" });
   });
-  it("speaks to the organizer themself", () => {
-    expect(newOrganizerCopy("Ana", true)).toEqual({
-      message: "Your first adventure is waiting.",
-      ctaLabel: "Organize your first trip",
-      ctaHref: "/organizer",
-    });
+  it("speaks to the organizer themself and links to /organizer", () => {
+    expect(newOrganizerCopy("Ana", true)).toEqual({ variant: "self", ctaHref: "/organizer" });
   });
 });
