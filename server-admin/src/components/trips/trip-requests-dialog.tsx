@@ -23,7 +23,7 @@ const FIRST_PAGES: Paging = {
 };
 
 /** "Requests (n)" button of an organizer trip card: lists pending requests and members, and decides on requests. */
-export function TripRequestsDialog({ trip }: { trip: OrganizerTrip }) {
+export function TripRequestsDialog({ trip, label = "Requests" }: { trip: OrganizerTrip; label?: string }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [people, setPeople] = useState<TripPeopleResponse | null>(null);
@@ -91,8 +91,8 @@ export function TripRequestsDialog({ trip }: { trip: OrganizerTrip }) {
 
   return (
     <>
-      <Button variant="outline" size="sm" onClick={() => onOpenChange(true)}>
-        Requests
+      <Button variant="outline" size="sm" data-track="org-trip-requests" onClick={() => onOpenChange(true)}>
+        {label}
         {trip.pending > 0 && <Badge className="ml-1 bg-primary text-primary-foreground">{trip.pending}</Badge>}
       </Button>
       <Dialog open={open} onOpenChange={onOpenChange}>

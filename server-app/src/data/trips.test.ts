@@ -120,10 +120,19 @@ describe("toFeedTrip", () => {
 });
 
 describe("getOrganizerStats", () => {
-  it("includes pendingRequests: 0 in the empty fallback", async () => {
+  it("returns zeros for every field in the empty fallback", async () => {
     reset();
     state.result = [];
-    expect(await getOrganizerStats("user-1")).toEqual({ trips: 0, participants: 0, upcoming: 0, pendingRequests: 0 });
+    expect(await getOrganizerStats("user-1")).toEqual({
+      trips: 0,
+      participants: 0,
+      upcoming: 0,
+      pendingRequests: 0,
+      activeTrips: 0,
+      openTrips: 0,
+      seatsTaken: 0,
+      seatsTotal: 0,
+    });
   });
 });
 

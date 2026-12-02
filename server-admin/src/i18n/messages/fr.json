@@ -638,6 +638,63 @@
     "memberPage": "Page du membre"
   },
   "organizer": {
+    "dashboard": {
+      "pageTitle": "Organisateur",
+      "createTrip": "Créer un voyage",
+      "welcome": "Bon retour, {name} ! 👋",
+      "subtitleToday": "Votre prochain voyage commence aujourd'hui",
+      "subtitleTomorrow": "Votre prochain voyage commence demain",
+      "subtitleDays": "Votre prochain voyage commence dans {days, plural, one {# jour} other {# jours}}",
+      "subtitleNone": "Aucun voyage prévu pour l'instant",
+      "kpi": {
+        "activeTrips": "Voyages actifs",
+        "openForJoiners": "{count, plural, one {# ouvert aux participants} other {# ouverts aux participants}}",
+        "travelers": "Total des voyageurs",
+        "seatsFilled": "{taken} / {total} places occupées",
+        "pending": "Demandes en attente",
+        "pendingReview": "Touchez pour examiner",
+        "pendingNone": "Tout est à jour",
+        "rating": "Note de l'organisateur"
+      },
+      "trips": {
+        "title": "Vos voyages",
+        "viewAll": "Tout voir →",
+        "emptyTitle": "Vous n'avez encore organisé aucun voyage.",
+        "emptyBody": "Créez votre premier voyage et partagez-le avec la communauté.",
+        "createFirst": "Organiser un voyage",
+        "createAnother": "Créer un autre voyage"
+      },
+      "requests": {
+        "title": "Demandes en attente",
+        "empty": "Aucune demande en attente pour le moment — partagez le lien de votre voyage pour attirer des voyageurs !",
+        "copyInvite": "Copier le lien d'invitation",
+        "copied": "Copié !",
+        "approve": "Approuver",
+        "decline": "Refuser",
+        "approved": "Demande approuvée",
+        "declined": "Demande refusée"
+      },
+      "next": {
+        "title": "Prochain départ",
+        "chat": "Ouvrir le chat du groupe",
+        "edit": "Modifier le voyage",
+        "view": "Voir le voyage"
+      }
+    },
+    "tripCard": {
+      "active": "Actif",
+      "full": "Complet",
+      "cancelled": "Annulé",
+      "completed": "Terminé",
+      "startsToday": "Commence aujourd'hui",
+      "startsTomorrow": "Commence demain",
+      "startsIn": "Commence dans {days, plural, one {# jour} other {# jours}}",
+      "seats": "{taken} places sur {max} occupées",
+      "edit": "Modifier",
+      "editAria": "Modifier le voyage à {city}",
+      "requests": "Demandes",
+      "chat": "Chat de groupe"
+    },
     "metaTitle": "{name}, organisateur",
     "newOrganizer": "Nouvel organisateur",
     "heroSelf": "Votre première aventure vous attend.",

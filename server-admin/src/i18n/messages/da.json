@@ -638,6 +638,63 @@
     "memberPage": "Medlemsside"
   },
   "organizer": {
+    "dashboard": {
+      "pageTitle": "Arrangør",
+      "createTrip": "Opret ny tur",
+      "welcome": "Velkommen tilbage, {name}! 👋",
+      "subtitleToday": "Din næste tur starter i dag",
+      "subtitleTomorrow": "Din næste tur starter i morgen",
+      "subtitleDays": "Din næste tur starter om {days, plural, one {# dag} other {# dage}}",
+      "subtitleNone": "Ingen planlagte ture endnu",
+      "kpi": {
+        "activeTrips": "Aktive ture",
+        "openForJoiners": "{count, plural, one {# åben for deltagere} other {# åbne for deltagere}}",
+        "travelers": "Rejsende i alt",
+        "seatsFilled": "{taken} / {total} pladser fyldt",
+        "pending": "Ventende anmodninger",
+        "pendingReview": "Tryk for at gennemgå",
+        "pendingNone": "Alt er behandlet",
+        "rating": "Arrangørvurdering"
+      },
+      "trips": {
+        "title": "Dine ture",
+        "viewAll": "Se alle →",
+        "emptyTitle": "Du har endnu ikke arrangeret nogen ture.",
+        "emptyBody": "Opret din første tur og del den med fællesskabet.",
+        "createFirst": "Arranger en tur",
+        "createAnother": "Opret en ny tur"
+      },
+      "requests": {
+        "title": "Ventende anmodninger",
+        "empty": "Ingen ventende anmodninger lige nu — del linket til din tur for at tiltrække rejsende!",
+        "copyInvite": "Kopiér invitationslink",
+        "copied": "Kopieret!",
+        "approve": "Godkend",
+        "decline": "Afvis",
+        "approved": "Anmodning godkendt",
+        "declined": "Anmodning afvist"
+      },
+      "next": {
+        "title": "Næste afrejse",
+        "chat": "Åbn gruppechat",
+        "edit": "Rediger tur",
+        "view": "Se tur"
+      }
+    },
+    "tripCard": {
+      "active": "Aktiv",
+      "full": "Fuld",
+      "cancelled": "Aflyst",
+      "completed": "Afsluttet",
+      "startsToday": "Starter i dag",
+      "startsTomorrow": "Starter i morgen",
+      "startsIn": "Starter om {days, plural, one {# dag} other {# dage}}",
+      "seats": "{taken} af {max} pladser optaget",
+      "edit": "Rediger",
+      "editAria": "Rediger tur til {city}",
+      "requests": "Anmodninger",
+      "chat": "Gruppechat"
+    },
     "metaTitle": "{name}, arrangør",
     "newOrganizer": "Ny arrangør",
     "heroSelf": "Dit første eventyr venter på dig.",
