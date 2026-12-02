@@ -128,7 +128,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
                 </Link>
               )}
               <Link
-                href="/joiner"
+                href="/#trips"
                 className="group inline-flex h-12 items-center gap-3 rounded-full py-1 pl-6 pr-1.5 text-sm font-semibold text-white ring-1 ring-white/40 backdrop-blur-md transition-colors hover:bg-white/10"
               >
                 <MapPinned className="size-4" /> {t("join")} <ArrowBadge direction="right" tone="light" className="size-9" />

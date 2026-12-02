@@ -25,7 +25,7 @@ export async function MainNav() {
         <Logo className="text-white [&_span_span]:text-white max-sm:[&>span]:sr-only" />
 
         <nav className="hidden items-center gap-1 rounded-full bg-white/10 p-1 text-sm font-medium text-white/85 ring-1 ring-white/15 backdrop-blur-md md:flex">
-          {(user ? [...links, { href: "/joiner", key: "dashboard" } as const] : links).map((l) => (
+          {links.map((l) => (
             <Link
               key={l.href}
               href={l.href}
