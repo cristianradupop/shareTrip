@@ -19,7 +19,13 @@ Trip descriptions (`theme`) are written by organizers in their own language, so 
 - `/privacy` gets one line in all 7 languages: translation runs on the device in Chrome, TripTogether sends nothing, Chrome may download a language model from Google.
 - New UI strings exist in all 7 message files (parity test).
 
-## Out of scope
+## Follow-up (human, 2026-12-02): automatic translation on language pick
+
+- Given a picked UI language and a description in another language, when the browser already has the model for that pair ("available"), then the description renders translated automatically after load (no click; no user gesture is needed when nothing downloads), with the note "Translated by your browser" and "Show original". The Translate button stays for pairs that still need a download ("downloadable"/"downloading"), because a download needs a click.
+- Given the browser's language detector model is not downloaded yet ("downloadable"/"downloading"), then a Translate button still appears; the click downloads the detector, detects the language and translates; if the description turns out to be in the UI language, the button disappears and the original stays.
+- One translator per language pair is reused for the whole page.
+
+## Out of scope (both parts)
 
 Admin trips table (moderation keeps the original); page metadata / og description (stays original); chat messages and reviews; server-side or third-party translation; a fallback link to an online translator; remembering an "always translate" preference.
 

@@ -1,15 +1,26 @@
 "use client";
 
-// A trip description with an on-device "Translate" button (desktop Chrome's built-in Translator API).
-// The server and the first client render show the original text only; the button appears after mount
-// when the description's language differs from the UI language. Nothing is sent anywhere or stored.
-import { useEffect, useState } from "react";
+// A trip description translated on the device by the browser's built-in Translator API (desktop Chrome).
+// The server and the first client render show the original. After mount, if the description is in another
+// language than the picked UI language: when the pair's model is already on the device it is translated
+// automatically; otherwise a "Translate" button downloads the model on click (a download needs a user
+// gesture). "Show original" toggles back. Nothing is sent anywhere or stored.
+import { useEffect, useRef, useState } from "react";
 import { Languages } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
-import { baseLanguage, getBrowserTranslation, offerFor, translatePreservingLines } from "@/lib/browser-translate";
+import {
+  baseLanguage,
+  detectSourceOnClick,
+  getBrowserTranslation,
+  planFor,
+  sharedTranslator,
+  translatePreservingLines,
+  type TranslationPlan,
+} from "@/lib/browser-translate";
 
-type Status = "idle" | "downloading" | "translating" | "translated" | "failed";
+type Status = "idle" | "downloading" | "translating" | "translated" | "failed" | "same";
+type View = { key: string; status: Status; translated: string | null; show: boolean };
 
 export function TranslatableText({
   text,
@@ -23,84 +34,104 @@ export function TranslatableText({
 }) {
   const t = useTranslations("translate");
   const locale = useLocale();
-  // Every piece of state is tagged with the text + UI language it belongs to, so a new text or a language
-  // switch (router.refresh keeps client state) shows the original again without resetting state in an effect.
+  // All state is tagged with the text + UI language it belongs to, so a language switch (router.refresh keeps
+  // client state) starts over for the new language without resetting state inside an effect.
   const key = `${locale}|${text}`;
-  const [offer, setOffer] = useState<{ key: string; source: string | null }>({ key: "", source: null });
-  const [view, setView] = useState<{ key: string; status: Status; translated: string | null; show: boolean }>({
-    key: "",
-    status: "idle",
-    translated: null,
-    show: false,
-  });
+  const [plan, setPlan] = useState<{ key: string; value: TranslationPlan | null }>({ key: "", value: null });
+  const [view, setView] = useState<View>({ key: "", status: "idle", translated: null, show: false });
   const [percent, setPercent] = useState(0);
+  // The text + language currently shown, so late results of an older run are ignored.
+  const latest = useRef("");
 
-  const source = offer.key === key ? offer.source : null;
-  const current = view.key === key ? view : { key, status: "idle" as Status, translated: null, show: false };
-  const { status, translated } = current;
-  const showTranslated = current.show;
-  const setStatus = (s: Status) => setView((v) => ({ ...(v.key === key ? v : current), key, status: s }));
-  const setShowTranslated = (show: boolean) => setView((v) => ({ ...(v.key === key ? v : current), key, show }));
+  const current: View = view.key === key ? view : { key, status: "idle", translated: null, show: false };
+  const offer = plan.key === key ? plan.value : null;
+  const { status, translated, show } = current;
+  const update = (patch: Partial<View>) => setView((v) => ({ ...(v.key === key ? v : current), ...patch, key }));
 
-  // Detect after mount only (SSR renders the original), and again when the text or UI language changes.
+  async function run(source: string | null, viewKey: string, target: string, body: string, auto: boolean) {
+    // Updates for a text/language the component no longer shows (a quick language switch) are dropped.
+    const set = (patch: Partial<View>) => {
+      if (latest.current !== viewKey) return;
+      setView((v) => ({ ...(v.key === viewKey ? v : { key: viewKey, status: "idle", translated: null, show: false }), ...patch, key: viewKey }));
+    };
+    const apis = getBrowserTranslation(globalThis);
+    if (!apis) return set({ status: "failed" });
+    let from = source;
+    try {
+      setPercent(0);
+      set({ status: "translating" });
+      from = source ?? (await detectSourceOnClick(body, target, apis));
+      if (!from) return set({ status: "same" });
+      if (!source) {
+        // The detector model just downloaded: if the pair still needs a download and the click's activation has
+        // expired, keep the button (now with a known language) so the next click can download the pair.
+        const pair = await apis.translator.availability({ sourceLanguage: from, targetLanguage: baseLanguage(target) });
+        const active = (globalThis as { navigator?: { userActivation?: { isActive: boolean } } }).navigator?.userActivation?.isActive;
+        if (pair !== "available" && active === false) {
+          if (latest.current === viewKey) setPlan({ key: viewKey, value: { mode: "button", source: from } });
+          return set({ status: "idle" });
+        }
+      }
+      const translator = await sharedTranslator(apis.translator, from, baseLanguage(target), (m) => {
+        m.addEventListener("downloadprogress", (e) => {
+          set({ status: "downloading" });
+          setPercent(Math.round(e.loaded * 100));
+        });
+      });
+      set({ status: "translating" });
+      const result = await translatePreservingLines(body, (s) => translator.translate(s));
+      set({ status: "translated", translated: result, show: true });
+    } catch {
+      if (!auto) return set({ status: "failed" });
+      // An automatic translation that fails falls back quietly to the Translate button.
+      if (latest.current === viewKey) setPlan({ key: viewKey, value: { mode: "button", source: from } });
+      set({ status: "idle" });
+    }
+  }
+
+  // After mount (SSR renders the original) and on every text or UI language change: plan, and translate right
+  // away when the model is already on the device.
   useEffect(() => {
     let cancelled = false;
+    const k = `${locale}|${text}`;
+    latest.current = k;
     const apis = getBrowserTranslation(globalThis);
     if (!apis) return;
-    offerFor(text, locale, apis).then((o) => {
-      if (!cancelled) setOffer({ key: `${locale}|${text}`, source: o?.source ?? null });
+    planFor(text, locale, apis).then((p) => {
+      if (cancelled) return;
+      setPlan({ key: k, value: p });
+      if (p?.mode === "auto") void run(p.source, k, locale, text, true);
     });
     return () => {
       cancelled = true;
     };
+    // run() reads only its arguments, the `latest` ref and stable state setters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [text, locale]);
 
-  async function translate() {
-    if (!source) return;
-    if (translated) {
-      setShowTranslated(true);
-      return;
-    }
-    if (status === "downloading" || status === "translating") return;
-    const apis = getBrowserTranslation(globalThis);
-    if (!apis) return setStatus("failed");
-    try {
-      setPercent(0);
-      setStatus("translating");
-      // create() runs inside this click, which is the user gesture a model download needs.
-      const translator = await apis.translator.create({
-        sourceLanguage: source,
-        targetLanguage: baseLanguage(locale),
-        monitor(m) {
-          m.addEventListener("downloadprogress", (e) => {
-            setStatus("downloading");
-            setPercent(Math.round(e.loaded * 100));
-          });
-        },
-      });
-      setStatus("translating");
-      const result = await translatePreservingLines(text, (s) => translator.translate(s)).finally(() => translator.destroy?.());
-      setView({ key, status: "translated", translated: result, show: true });
-    } catch {
-      setStatus("failed");
-    }
+  function onTranslate() {
+    if (translated) return update({ show: true });
+    if (status === "downloading" || status === "translating" || !offer) return;
+    // Called synchronously from the click, so the click still counts as the gesture a model download needs.
+    void run(offer.source, key, locale, text, false);
   }
 
   const busy = status === "downloading" || status === "translating";
+  const visible = offer && status !== "failed" && status !== "same";
   return (
     <>
-      <p className={className} lang={showTranslated ? baseLanguage(locale) : undefined}>
-        {showTranslated && translated ? translated : text}
+      <p className={className} lang={show && translated ? baseLanguage(locale) : undefined}>
+        {show && translated ? translated : text}
       </p>
-      {source && status !== "failed" && (
+      {visible && (
         <div className={cn("mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs", buttonClassName)}>
-          {showTranslated ? (
+          {show && translated ? (
             <>
               <span className="text-muted-foreground">{t("note")}</span>
               <button
                 type="button"
                 data-track="trip-show-original"
-                onClick={() => setShowTranslated(false)}
+                onClick={() => update({ show: false })}
                 className="font-medium text-primary hover:underline"
               >
                 {t("showOriginal")}
@@ -110,21 +141,17 @@ export function TranslatableText({
             <button
               type="button"
               data-track="trip-translate"
-              onClick={translate}
+              onClick={onTranslate}
               disabled={busy}
               className="inline-flex items-center gap-1 font-medium text-primary hover:underline disabled:opacity-60"
             >
               <Languages className="size-3.5" aria-hidden />
-              {status === "downloading"
-                ? t("downloading", { percent })
-                : status === "translating"
-                  ? t("translating")
-                  : t("translate")}
+              {status === "downloading" ? t("downloading", { percent }) : status === "translating" ? t("translating") : t("translate")}
             </button>
           )}
         </div>
       )}
-      {source && status === "failed" && <p className="mt-1 text-xs text-muted-foreground">{t("unavailable")}</p>}
+      {offer && status === "failed" && <p className="mt-1 text-xs text-muted-foreground">{t("unavailable")}</p>}
     </>
   );
 }

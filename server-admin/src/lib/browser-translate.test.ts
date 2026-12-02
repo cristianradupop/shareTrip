@@ -1,5 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
-import { baseLanguage, getBrowserTranslation, offerFor, pickSource, translatePreservingLines } from "./browser-translate";
+import {
+  baseLanguage,
+  getBrowserTranslation,
+  offerFor,
+  pickSource,
+  planFor,
+  sharedTranslator,
+  translatePreservingLines,
+} from "./browser-translate";
 
 const detector = (results: { detectedLanguage: string; confidence: number }[]) => ({
   availability: vi.fn(async () => "available"),
@@ -101,5 +109,60 @@ describe("translatePreservingLines", () => {
     const t = vi.fn(async (s: string) => s.toUpperCase());
     await expect(translatePreservingLines("ab\n\ncd\nef", t)).resolves.toBe("AB\n\nCD\nEF");
     expect(t).toHaveBeenCalledTimes(3);
+  });
+});
+
+describe("planFor (automatic translation on language pick)", () => {
+  const ro = [{ detectedLanguage: "ro", confidence: 0.9 }];
+  it("translates automatically when the pair's model is already on the device", async () => {
+    await expect(planFor("Plaja, facem excursii", "en", { detector: detector(ro), translator: translator("available") })).resolves.toEqual({ mode: "auto", source: "ro" });
+  });
+  it.each(["downloadable", "downloading"])("offers a button when the pair is %s (a download needs a click)", async (state) => {
+    await expect(planFor("Plaja, facem excursii", "en", { detector: detector(ro), translator: translator(state) })).resolves.toEqual({ mode: "button", source: "ro" });
+  });
+  it.each(["downloadable", "downloading"])("offers a button with an unknown source while the detector is %s", async (state) => {
+    const d = detector(ro);
+    d.availability = vi.fn(async () => state);
+    await expect(planFor("Plaja", "en", { detector: d, translator: translator("available") })).resolves.toEqual({ mode: "button", source: null });
+    expect(d.create).not.toHaveBeenCalled();
+  });
+  it("does nothing for the UI language, an unavailable pair, empty text or an API error", async () => {
+    await expect(planFor("Plaja", "ro-RO", { detector: detector(ro), translator: translator("available") })).resolves.toBeNull();
+    await expect(planFor("Plaja", "en", { detector: detector(ro), translator: translator("unavailable") })).resolves.toBeNull();
+    await expect(planFor("  ", "en", { detector: detector(ro), translator: translator("available") })).resolves.toBeNull();
+    const d = detector(ro);
+    d.availability = vi.fn(async () => {
+      throw new Error("boom");
+    });
+    await expect(planFor("Plaja", "en", { detector: d, translator: translator("available") })).resolves.toBeNull();
+  });
+});
+
+describe("sharedTranslator", () => {
+  it("creates one translator per language pair and retries after a failure", async () => {
+    const api = { availability: vi.fn(), create: vi.fn(async () => ({ translate: async (s: string) => s })) };
+    await sharedTranslator(api, "xx", "en");
+    await sharedTranslator(api, "xx", "en");
+    await sharedTranslator(api, "xx", "fr");
+    expect(api.create).toHaveBeenCalledTimes(2);
+    const failing = { availability: vi.fn(), create: vi.fn().mockRejectedValueOnce(new Error("no")).mockResolvedValue({ translate: async (s: string) => s }) };
+    await expect(sharedTranslator(failing, "yy", "en")).rejects.toThrow();
+    await Promise.resolve();
+    await expect(sharedTranslator(failing, "yy", "en")).resolves.toBeDefined();
+  });
+});
+
+describe("detectSourceOnClick", () => {
+  it("returns the source, or null for the UI language and low confidence", async () => {
+    const { detectSourceOnClick } = await import("./browser-translate");
+    const mk = (r: { detectedLanguage: string; confidence: number }[]) => ({ detector: detector(r), translator: translator("available") });
+    await expect(detectSourceOnClick("x", "en", mk([{ detectedLanguage: "ro", confidence: 0.9 }]))).resolves.toBe("ro");
+    await expect(detectSourceOnClick("x", "ro", mk([{ detectedLanguage: "ro", confidence: 0.9 }]))).resolves.toBeNull();
+    await expect(detectSourceOnClick("x", "en", mk([{ detectedLanguage: "ro", confidence: 0.2 }]))).resolves.toBeNull();
+  });
+  it("planFor is null when the detector is unavailable", async () => {
+    const d = detector([{ detectedLanguage: "ro", confidence: 0.9 }]);
+    d.availability = vi.fn(async () => "unavailable");
+    await expect(planFor("text", "en", { detector: d, translator: translator("available") })).resolves.toBeNull();
   });
 });
