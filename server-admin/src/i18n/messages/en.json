@@ -476,7 +476,9 @@
       "organizer": "Trip organizer",
       "view": "View trip",
       "chat": "Open trip chat",
-      "ask": "Ask organizer"
+      "ask": "Ask organizer",
+      "leaveReview": "Leave a review",
+      "reviewed": "Reviewed ★ {stars}"
     },
     "cancel": {
       "button": "Cancel request",

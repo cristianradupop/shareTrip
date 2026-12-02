@@ -193,3 +193,21 @@ describe("joiner past trips and own rating SQL", () => {
     expect(q).toContain(`"organizer_ratings"."reviewer_id" = $`);
   });
 });
+
+describe("joiner trip lists carry the joiner's own rating (review entry on the card)", () => {
+  it.each([
+    ["getUpcomingJoinerTrips", () => getUpcomingJoinerTrips("u1", 2)],
+    ["getJoinerTripsPage", () => getJoinerTripsPage("u1", { page: 1, size: 10 })],
+    ["getJoinerTripsPage past", () => getJoinerTripsPage("u1", { page: 1, size: 10 }, "past")],
+  ] as [string, () => Promise<unknown>][])("%s left-joins the joiner's rating on (trip, reviewer)", async (_n, run) => {
+    const rows = (await sqlsOf(run)).find((q) => q.includes("order by"))!;
+    expect(rows).toContain(`left join "organizer_ratings" on ("organizer_ratings"."trip_id" = "trips"."id" and "organizer_ratings"."reviewer_id" = $`);
+    expect(rows.split(` from "trip_members"`)[0]).toContain(`"organizer_ratings"."stars"`);
+  });
+
+  it("the count query of the paged list does not join ratings (no duplicate counting)", async () => {
+    const qs = await sqlsOf(() => getJoinerTripsPage("u1", { page: 1, size: 10 }));
+    const countQ = qs.find((q) => q.startsWith("select count"))!;
+    expect(countQ).not.toContain("organizer_ratings");
+  });
+});

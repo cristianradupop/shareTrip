@@ -1,4 +1,4 @@
-﻿import { CalendarDays, MapPin, MessageCircle, Users } from "lucide-react";
+﻿import { CalendarDays, Check, MapPin, MessageCircle, Users } from "lucide-react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import type { JoinerTrip } from "server-app/shared";
@@ -7,7 +7,8 @@ import { INTL_LOCALE, type Locale } from "@/i18n/config";
 import { inboxHref } from "@/lib/chat";
 import { formatDateRange } from "@/lib/format";
 import { joinerTripStatus } from "@/lib/joiner";
-import { isTripFinished } from "@/lib/rating";
+import { formatAverage, isTripFinished } from "@/lib/rating";
+import { ReviewTripDialog } from "@/components/joiner/review-trip-dialog";
 
 export function JoinerTripCard({ trip }: { trip: JoinerTrip }) {
   const t = useTranslations("joiner");
@@ -40,7 +41,20 @@ export function JoinerTripCard({ trip }: { trip: JoinerTrip }) {
         </div>
       </dl>
       {trip.status !== "cancelled" && (
-        <div className="flex items-center gap-3 px-5 pb-5">
+        <div className="flex flex-wrap items-center gap-3 px-5 pb-5">
+          {trip.canRate && trip.organizerId && (
+            <ReviewTripDialog
+              tripId={trip.id}
+              destination={`${trip.destinationCity}, ${trip.destinationCountry}`}
+              organizerName={trip.organizerName}
+            />
+          )}
+          {trip.myRatingStars != null && (
+            <span className="inline-flex h-11 items-center gap-1.5 rounded-full bg-emerald-500/10 px-4 text-sm font-semibold text-emerald-700 dark:text-emerald-300">
+              <Check className="size-4" aria-hidden />
+              {t("card.reviewed", { stars: formatAverage(trip.myRatingStars, intlLocale) })}
+            </span>
+          )}
           {finished && trip.organizerId && (
             <Link
               href={`/joiner/trips/${trip.id}`}

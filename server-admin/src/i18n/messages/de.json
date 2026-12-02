@@ -476,7 +476,9 @@
       "organizer": "Organisator der Reise",
       "view": "Reise ansehen",
       "chat": "Reisechat öffnen",
-      "ask": "Organisator fragen"
+      "ask": "Organisator fragen",
+      "leaveReview": "Bewertung schreiben",
+      "reviewed": "Bewertet ★ {stars}"
     },
     "cancel": {
       "button": "Anfrage zurückziehen",

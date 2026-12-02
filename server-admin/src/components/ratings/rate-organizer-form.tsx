@@ -14,7 +14,16 @@ import { cn } from "@/lib/utils";
 const COMMENT_MAX = 500;
 
 /** Star picker plus optional comment; one rating per trip, so it is replaced by a read-only view after submitting. */
-export function RateOrganizerForm({ tripId, organizerName }: { tripId: string; organizerName: string }) {
+export function RateOrganizerForm({
+  tripId,
+  organizerName,
+  onSubmitted,
+}: {
+  tripId: string;
+  organizerName: string;
+  /** e.g. closes the review dialog on the joiner trip card. */
+  onSubmitted?: () => void;
+}) {
   const t = useTranslations("rating");
   const router = useRouter();
   const [stars, setStars] = useState(0);
@@ -30,6 +39,7 @@ export function RateOrganizerForm({ tripId, organizerName }: { tripId: string; o
       const result = await clientFetch<RateTripResponse>(`/api/trips/${tripId}/rating`, { json: { stars, comment } });
       if (result.ok) {
         toast.success(t("form.thanks"));
+        onSubmitted?.();
         router.refresh();
       } else {
         toast.error(result.error);

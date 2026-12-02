@@ -166,16 +166,31 @@ const joinerTripColumns = {
   status: trips.status,
   organizerId: trips.organizerId,
   ...ratingSummaryColumns(trips.organizerId),
+  // The joiner's own rating of this trip (null until rated), from the left join on (trip, reviewer).
+  myRatingStars: organizerRatings.stars,
 };
 
-type JoinerTripRow = Omit<JoinerTrip, "organizerRating"> & {
+type JoinerTripRow = Omit<JoinerTrip, "organizerRating" | "canRate" | "myRatingStars"> & {
   organizerRatingAvg: string | number | null;
   organizerRatingCount: number;
+  myRatingStars: number | null;
 };
 
-function toJoinerTrip({ organizerRatingAvg, organizerRatingCount, ...rest }: JoinerTripRow): JoinerTrip {
-  return { ...rest, organizerRating: toRatingSummary(organizerRatingAvg, organizerRatingCount) };
+/**
+ * Every list row is a membership, so the joiner may rate once the trip is over (last day before today) and
+ * not cancelled, and only while they have not rated it yet — the same rule as checkCanRate.
+ */
+export function toJoinerTrip({ organizerRatingAvg, organizerRatingCount, ...rest }: JoinerTripRow, today: string = todayIso()): JoinerTrip {
+  const finished = (rest.returnDate ?? rest.departureDate) < today;
+  return {
+    ...rest,
+    organizerRating: toRatingSummary(organizerRatingAvg, organizerRatingCount),
+    canRate: finished && rest.status !== "cancelled" && rest.myRatingStars == null,
+  };
 }
+
+const myRatingJoin = (joinerId: string) =>
+  and(eq(organizerRatings.tripId, trips.id), eq(organizerRatings.reviewerId, joinerId));
 
 /** The joiner's next trips (not cancelled, departing today or later), soonest first. For previews: `limit` is the caller's bound. */
 export async function getUpcomingJoinerTrips(joinerId: string, limit: number): Promise<JoinerTrip[]> {
@@ -184,10 +199,11 @@ export async function getUpcomingJoinerTrips(joinerId: string, limit: number): P
     .from(tripMembers)
     .innerJoin(trips, eq(trips.id, tripMembers.tripId))
     .innerJoin(user, eq(user.id, trips.organizerId))
+    .leftJoin(organizerRatings, myRatingJoin(joinerId))
     .where(and(eq(tripMembers.userId, joinerId), ne(trips.status, "cancelled"), gte(trips.departureDate, todayIso())))
     .orderBy(asc(trips.departureDate), asc(trips.id))
     .limit(limit);
-  return rows.map(toJoinerTrip);
+  return rows.map((r) => toJoinerTrip(r));
 }
 
 type JoinerTripDetailRow = Omit<JoinerTripDetail, "tripStatus" | "myStatus" | "organizerRating" | "canRate" | "myRating"> & {
@@ -285,11 +301,12 @@ export async function getJoinerTripsPage(joinerId: string, paging: Paging, when?
         .from(tripMembers)
         .innerJoin(trips, eq(trips.id, tripMembers.tripId))
         .innerJoin(user, eq(user.id, trips.organizerId))
+        .leftJoin(organizerRatings, myRatingJoin(joinerId))
         .where(where)
         .orderBy(...order)
         .limit(paging.size)
         .offset((page - 1) * paging.size)
-    ).map(toJoinerTrip);
+    ).map((r) => toJoinerTrip(r));
 
   const [[{ total }], firstRows] = await Promise.all([
     db.select({ total: count() }).from(tripMembers).innerJoin(trips, eq(trips.id, tripMembers.tripId)).where(where),

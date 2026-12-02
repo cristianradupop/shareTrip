@@ -476,7 +476,9 @@
       "organizer": "旅行组织者",
       "view": "查看旅行",
       "chat": "打开旅行聊天",
-      "ask": "联系组织者"
+      "ask": "联系组织者",
+      "leaveReview": "写评价",
+      "reviewed": "已评价 ★ {stars}"
     },
     "cancel": {
       "button": "取消申请",
