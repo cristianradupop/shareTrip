@@ -476,7 +476,9 @@
       "organizer": "Rejsens arrangør",
       "view": "Se rejsen",
       "chat": "Åbn rejsechat",
-      "ask": "Spørg arrangøren"
+      "ask": "Spørg arrangøren",
+      "leaveReview": "Skriv en anmeldelse",
+      "reviewed": "Anmeldt ★ {stars}"
     },
     "cancel": {
       "button": "Annuller anmodning",

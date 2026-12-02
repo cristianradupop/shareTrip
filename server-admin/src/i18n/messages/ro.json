@@ -476,7 +476,9 @@
       "organizer": "Organizatorul excursiei",
       "view": "Vezi excursia",
       "chat": "Deschide chatul excursiei",
-      "ask": "Întreabă organizatorul"
+      "ask": "Întreabă organizatorul",
+      "leaveReview": "Lasă o recenzie",
+      "reviewed": "Evaluat ★ {stars}"
     },
     "cancel": {
       "button": "Anulează cererea",

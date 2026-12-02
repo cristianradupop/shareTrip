@@ -79,6 +79,10 @@ export type JoinerTrip = {
   photoUrl?: string | null;
   organizerId?: string;
   organizerRating?: OrganizerRatingSummary;
+  /** Finished, not cancelled and not yet rated by this joiner: the card offers "Leave a review". */
+  canRate?: boolean;
+  /** The joiner's own stars for this trip, or null when not rated. */
+  myRatingStars?: number | null;
 };
 
 export type JoinerRequest = {
