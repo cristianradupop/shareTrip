@@ -164,6 +164,8 @@ const joinerTripColumns = {
   returnDate: trips.returnDate,
   organizerName: sql<string>`${user.firstName} || ' ' || left(${user.lastName}, 1) || '.'`,
   status: trips.status,
+  // Cover for the joiner cards; null falls back to one of the site's travel photos (TripCover).
+  photoUrl: trips.photoUrl,
   organizerId: trips.organizerId,
   ...ratingSummaryColumns(trips.organizerId),
   // The joiner's own rating of this trip (null until rated), from the left join on (trip, reviewer).

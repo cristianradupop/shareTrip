@@ -211,3 +211,13 @@ describe("joiner trip lists carry the joiner's own rating (review entry on the c
     expect(countQ).not.toContain("organizer_ratings");
   });
 });
+
+describe("joiner trip lists select the trip cover", () => {
+  it.each([
+    ["getUpcomingJoinerTrips", () => getUpcomingJoinerTrips("u1", 2)],
+    ["getJoinerTripsPage", () => getJoinerTripsPage("u1", { page: 1, size: 10 })],
+  ] as [string, () => Promise<unknown>][])("%s selects trips.photo_url", async (_n, run) => {
+    const rows = (await sqlsOf(run)).find((q) => q.includes("order by"))!;
+    expect(rows.split(` from "trip_members"`)[0]).toContain(`"trips"."photo_url"`);
+  });
+});

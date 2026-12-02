@@ -9,6 +9,7 @@ import { formatDateRange } from "@/lib/format";
 import { joinerTripStatus } from "@/lib/joiner";
 import { formatAverage, isTripFinished } from "@/lib/rating";
 import { ReviewTripDialog } from "@/components/joiner/review-trip-dialog";
+import { TripCover } from "@/components/trips/trip-cover";
 
 export function JoinerTripCard({ trip }: { trip: JoinerTrip }) {
   const t = useTranslations("joiner");
@@ -17,20 +18,29 @@ export function JoinerTripCard({ trip }: { trip: JoinerTrip }) {
   const finished = isTripFinished(trip, today);
   const label = t(`status.trip.${joinerTripStatus(trip, today)}`);
   return (
-    <article className="overflow-hidden rounded-[1.5rem] bg-card ring-1 ring-border transition-shadow hover:shadow-lg hover:shadow-black/5">
-      <div className="relative isolate flex min-h-40 flex-col justify-between overflow-hidden bg-ink p-5 text-white">
-        <div aria-hidden className="absolute inset-0 -z-10 bg-cover bg-center" style={trip.photoUrl ? { backgroundImage: `url(${trip.photoUrl})` } : undefined} />
-        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
-        <div className="flex items-start justify-between gap-3">
-          <span className="flex size-10 items-center justify-center rounded-full bg-white/10"><MapPin className="size-5 text-primary" /></span>
-          <span className="rounded-full px-3 py-1 text-xs font-semibold bg-black/30 text-white backdrop-blur-sm">{label}</span>
+    <article className="group overflow-hidden rounded-[1.5rem] bg-card ring-1 ring-border shadow-sm transition-shadow duration-300 hover:shadow-md">
+      <div className="relative isolate flex min-h-48 flex-col justify-between overflow-hidden bg-ink p-5 text-white">
+        {/* The trip's own cover, else one of the site's travel photos (same photo for the same city). */}
+        <div aria-hidden className="absolute inset-0 -z-20">
+          <TripCover
+            seed={trip.destinationCity}
+            photoUrl={trip.photoUrl}
+            sizes="(max-width: 1280px) 100vw, 50vw"
+            // text-transparent: a cover that fails to load shows the gradient, not its alt text.
+            className="text-transparent transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+          />
         </div>
-        <div>
+        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/75 via-black/30 to-black/10" />
+        <div className="flex items-start justify-between gap-3">
+          <span className="flex size-10 items-center justify-center rounded-full bg-black/30 backdrop-blur-sm"><MapPin className="size-5 text-white" /></span>
+          <span className="rounded-full bg-black/40 px-3 py-1 text-xs font-semibold text-white backdrop-blur-sm">{label}</span>
+        </div>
+        <div className="[text-shadow:0_1px_8px_rgb(0_0_0/0.45)]">
           <h3 className="text-2xl font-semibold leading-tight">{trip.destinationCity}</h3>
-          <p className="text-sm text-white/80">{trip.destinationCountry}</p>
+          <p className="text-sm text-white/85">{trip.destinationCountry}</p>
         </div>
       </div>
-      <dl className="grid gap-3 p-5 text-sm sm:grid-cols-2">
+      <dl className="grid gap-4 p-5 text-sm sm:grid-cols-2 sm:p-6">
         <div className="flex items-start gap-2">
           <CalendarDays className="mt-0.5 size-4 shrink-0 text-primary" />
           <div><dt className="text-xs text-muted-foreground">{t("card.travelDates")}</dt><dd className="mt-0.5 font-medium">{formatDateRange(trip.departureDate, trip.returnDate, intlLocale)}</dd></div>
@@ -41,7 +51,7 @@ export function JoinerTripCard({ trip }: { trip: JoinerTrip }) {
         </div>
       </dl>
       {trip.status !== "cancelled" && (
-        <div className="flex flex-wrap items-center gap-3 px-5 pb-5">
+        <div className="flex flex-wrap items-center gap-3 px-5 pb-5 sm:px-6 sm:pb-6">
           {trip.canRate && trip.organizerId && (
             <ReviewTripDialog
               tripId={trip.id}
