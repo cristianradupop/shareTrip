@@ -104,7 +104,10 @@
     "coverAltAuto": "Photo de voyage pour {city}"
   },
   "auth": {
-    "passwordToggle": { "show": "Afficher le mot de passe", "hide": "Masquer le mot de passe" },
+    "passwordToggle": {
+      "show": "Afficher le mot de passe",
+      "hide": "Masquer le mot de passe"
+    },
     "meta": {
       "login": "Connexion",
       "signup": "Créer un compte",
@@ -501,6 +504,7 @@
     "processorSupabase": "Supabase : base de données et stockage des photos (région : Francfort, UE).",
     "processorVercel": "Vercel : hébergement (région fra1, Francfort).",
     "processorGoogle": "Google (Gmail) : envoie les e-mails de réinitialisation du mot de passe, et reçoit donc votre adresse e-mail et le lien de réinitialisation. Une copie de chaque e-mail reste dans le dossier Envoyés de l’expéditeur (votre adresse et un lien valable 1 heure au maximum).",
+    "translation": "Bouton Traduire sur les descriptions de voyage (Chrome sur ordinateur uniquement) : la traduction se fait sur votre appareil avec le traducteur intégré du navigateur. TripTogether n’envoie rien, et Chrome peut télécharger un modèle de langue auprès de Google la première fois.",
     "rightsHeading": "Vos droits",
     "rightsBody": "Vous pouvez demander l’accès, la rectification, la suppression, la limitation ou une copie de vos données, et vous opposer au traitement fondé sur l’intérêt légitime, en écrivant au contact ci-dessus. Vous pouvez retirer votre consentement à tout moment avec le bouton Paramètres des cookies en bas de page. Vous pouvez aussi déposer une plainte auprès de l’autorité roumaine de protection des données, l’ANSPDCP (dataprotection.ro).",
     "signals": "Si votre navigateur envoie un signal Global Privacy Control ou Do Not Track, nous le considérons comme un refus de l’analyse.",
@@ -554,5 +558,13 @@
     "colUse": "Utilisée pour",
     "colLicense": "Licence",
     "hosting": "Hébergement et infrastructure : Vercel et Supabase. Photos : Unsplash."
+  },
+  "translate": {
+    "translate": "Traduire",
+    "showOriginal": "Voir l’original",
+    "note": "Traduit par votre navigateur",
+    "downloading": "Téléchargement de la langue… {percent} %",
+    "translating": "Traduction…",
+    "unavailable": "Traduction indisponible"
   }
 }

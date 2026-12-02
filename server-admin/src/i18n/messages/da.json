@@ -104,7 +104,10 @@
     "coverAltAuto": "Rejsefoto til {city}"
   },
   "auth": {
-    "passwordToggle": { "show": "Vis adgangskode", "hide": "Skjul adgangskode" },
+    "passwordToggle": {
+      "show": "Vis adgangskode",
+      "hide": "Skjul adgangskode"
+    },
     "meta": {
       "login": "Log ind",
       "signup": "Opret en konto",
@@ -501,6 +504,7 @@
     "processorSupabase": "Supabase: database og fotolagring (region: Frankfurt, EU).",
     "processorVercel": "Vercel: hosting (region fra1, Frankfurt).",
     "processorGoogle": "Google (Gmail): sender e-mails om nulstilling af adgangskode og modtager derfor din e-mailadresse og nulstillingslinket. En kopi af hver e-mail bliver i afsenderens mappe Sendt (din adresse og et link, der er gyldigt i op til 1 time).",
+    "translation": "Knappen Oversæt ved rejsebeskrivelser (kun Chrome på computer): Oversættelsen sker på din enhed med browserens indbyggede oversætter. TripTogether sender intet, og Chrome kan første gang hente en sprogmodel fra Google.",
     "rightsHeading": "Dine rettigheder",
     "rightsBody": "Du kan bede om indsigt i, berigtigelse, sletning eller begrænsning af dine data eller om en kopi af dem, og gøre indsigelse mod behandling baseret på legitim interesse, ved at skrive til kontaktadressen ovenfor. Du kan til enhver tid trække dit samtykke tilbage med knappen Cookieindstillinger i bunden af siden. Du kan også klage til den rumænske datatilsynsmyndighed, ANSPDCP (dataprotection.ro).",
     "signals": "Hvis din browser sender et Global Privacy Control- eller Do Not Track-signal, behandler vi det som et afslag på analyse.",
@@ -554,5 +558,13 @@
     "colUse": "Bruges til",
     "colLicense": "Licens",
     "hosting": "Hosting og infrastruktur: Vercel og Supabase. Fotos: Unsplash."
+  },
+  "translate": {
+    "translate": "Oversæt",
+    "showOriginal": "Vis original",
+    "note": "Oversat af din browser",
+    "downloading": "Henter sprog… {percent} %",
+    "translating": "Oversætter…",
+    "unavailable": "Oversættelse ikke tilgængelig"
   }
 }

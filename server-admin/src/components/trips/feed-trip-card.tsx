@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { TripCover } from "@/components/trips/trip-cover";
+import { TranslatableText } from "@/components/trips/translatable-text";
 import { Badge } from "@/components/ui/badge";
 import { UserAvatar } from "@/components/user-menu";
 import type { FeedTrip } from "server-app/shared";
@@ -103,7 +104,13 @@ export function FeedTripCard({
             </span>
           </div>
 
-          <p className="line-clamp-2 break-words text-[0.95rem] leading-relaxed">{trip.theme}</p>
+          <div>
+            <TranslatableText
+              text={trip.theme}
+              className="line-clamp-2 break-words text-[0.95rem] leading-relaxed"
+              buttonClassName="relative z-20 w-fit"
+            />
+          </div>
 
           <div>
             <div className="mb-1.5 flex items-center justify-between gap-2 text-xs text-muted-foreground">

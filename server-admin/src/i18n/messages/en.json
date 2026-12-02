@@ -104,7 +104,10 @@
     "coverAltAuto": "Travel photo for {city}"
   },
   "auth": {
-    "passwordToggle": { "show": "Show password", "hide": "Hide password" },
+    "passwordToggle": {
+      "show": "Show password",
+      "hide": "Hide password"
+    },
     "meta": {
       "login": "Log in",
       "signup": "Create an account",
@@ -501,6 +504,7 @@
     "processorSupabase": "Supabase: database and photo storage (region: Frankfurt, EU).",
     "processorVercel": "Vercel: hosting (region fra1, Frankfurt).",
     "processorGoogle": "Google (Gmail): sends the password reset emails, so it receives your email address and the reset link. A copy of each email stays in the sender's Sent folder (your address and a link valid for up to 1 hour).",
+    "translation": "Translate button on trip descriptions (desktop Chrome only): the translation runs on your device with the browser's built-in translator. TripTogether sends nothing, and Chrome may download a language model from Google the first time.",
     "rightsHeading": "Your rights",
     "rightsBody": "You can ask for access, correction, deletion, restriction or a copy of your data, and object to processing based on legitimate interest, by writing to the contact above. You can withdraw your consent at any time with the Cookie settings button in the footer. You can also complain to the Romanian data protection authority, ANSPDCP (dataprotection.ro).",
     "signals": "If your browser sends a Global Privacy Control or Do Not Track signal, we treat it as a refusal of analytics.",
@@ -554,5 +558,13 @@
     "colUse": "Used for",
     "colLicense": "License",
     "hosting": "Hosting and infrastructure: Vercel and Supabase. Photos: Unsplash."
+  },
+  "translate": {
+    "translate": "Translate",
+    "showOriginal": "Show original",
+    "note": "Translated by your browser",
+    "downloading": "Downloading language… {percent}%",
+    "translating": "Translating…",
+    "unavailable": "Translation unavailable"
   }
 }

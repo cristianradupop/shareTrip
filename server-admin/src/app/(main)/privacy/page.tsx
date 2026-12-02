@@ -70,6 +70,7 @@ export default async function PrivacyPage() {
         <li>{t("processorVercel")}</li>
         <li>{t("processorGoogle")}</li>
       </ul>
+      <p className="mt-2">{t("translation")}</p>
 
       <h2 className="mt-8 text-xl font-semibold">{t("rightsHeading")}</h2>
       <p className="mt-2">{t("rightsBody")}</p>
