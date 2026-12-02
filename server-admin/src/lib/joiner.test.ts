@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  JOINER_TRIP_STATUSES,
   PROFILE_FIELDS_TOTAL,
   QUICK_GUIDE_STORAGE_KEY,
+  REQUEST_STATUSES,
   badgeLabel,
   canCancelRequest,
+  joinerTripStatus,
   profileStrength,
   quickGuideState,
 } from "./joiner";
@@ -89,6 +92,36 @@ describe("badgeLabel", () => {
   it("9 stays, above 9 is 9+", () => {
     expect(badgeLabel(9)).toBe("9");
     expect(badgeLabel(12)).toBe("9+");
+  });
+});
+
+describe("status constants", () => {
+  it("REQUEST_STATUSES", () => expect([...REQUEST_STATUSES]).toEqual(["pending", "approved", "declined"]));
+  it("JOINER_TRIP_STATUSES", () => {
+    expect([...JOINER_TRIP_STATUSES]).toEqual(["upcoming", "full", "completed", "cancelled"]);
+  });
+});
+
+describe("joinerTripStatus", () => {
+  const today = "2026-12-02";
+  it("cancelled beats departed", () => {
+    expect(joinerTripStatus({ status: "cancelled", departureDate: "2026-01-01" }, today)).toBe("cancelled");
+  });
+  it("cancelled in the future is cancelled", () => {
+    expect(joinerTripStatus({ status: "cancelled", departureDate: "2027-01-01" }, today)).toBe("cancelled");
+  });
+  it("departed is completed, even when full", () => {
+    expect(joinerTripStatus({ status: "full", departureDate: "2026-12-01" }, today)).toBe("completed");
+    expect(joinerTripStatus({ status: "active", departureDate: "2026-12-01" }, today)).toBe("completed");
+  });
+  it("a trip leaving today has not departed yet", () => {
+    expect(joinerTripStatus({ status: "active", departureDate: today }, today)).toBe("upcoming");
+  });
+  it("full when not departed", () => {
+    expect(joinerTripStatus({ status: "full", departureDate: "2027-01-01" }, today)).toBe("full");
+  });
+  it("upcoming otherwise", () => {
+    expect(joinerTripStatus({ status: "active", departureDate: "2027-01-01" }, today)).toBe("upcoming");
   });
 });
 

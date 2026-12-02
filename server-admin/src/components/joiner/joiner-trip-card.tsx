@@ -1,21 +1,20 @@
 ﻿import { CalendarDays, MapPin, MessageCircle, Users } from "lucide-react";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import type { JoinerTrip } from "server-app/shared";
 import { OrganizerRatingBadge } from "@/components/ratings/organizer-rating-badge";
+import { INTL_LOCALE, type Locale } from "@/i18n/config";
 import { inboxHref } from "@/lib/chat";
 import { formatDateRange } from "@/lib/format";
+import { joinerTripStatus } from "@/lib/joiner";
 import { isTripFinished } from "@/lib/rating";
 
-const statusStyles: Record<JoinerTrip["status"], string> = {
-  active: "bg-black/30 text-white backdrop-blur-sm",
-  full: "bg-black/30 text-white backdrop-blur-sm",
-  cancelled: "bg-black/30 text-white backdrop-blur-sm",
-};
-
 export function JoinerTripCard({ trip }: { trip: JoinerTrip }) {
-  const departed = trip.departureDate < new Date().toISOString().slice(0, 10);
-  const finished = isTripFinished(trip, new Date().toISOString().slice(0, 10));
-  const label = trip.status === "cancelled" ? "Cancelled" : departed ? "Completed" : trip.status === "full" ? "Full" : "Upcoming";
+  const t = useTranslations("joiner");
+  const intlLocale = INTL_LOCALE[useLocale() as Locale];
+  const today = new Date().toISOString().slice(0, 10);
+  const finished = isTripFinished(trip, today);
+  const label = t(`status.trip.${joinerTripStatus(trip, today)}`);
   return (
     <article className="overflow-hidden rounded-[1.5rem] bg-card ring-1 ring-border transition-shadow hover:shadow-lg hover:shadow-black/5">
       <div className="relative isolate flex min-h-40 flex-col justify-between overflow-hidden bg-ink p-5 text-white">
@@ -23,7 +22,7 @@ export function JoinerTripCard({ trip }: { trip: JoinerTrip }) {
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
         <div className="flex items-start justify-between gap-3">
           <span className="flex size-10 items-center justify-center rounded-full bg-white/10"><MapPin className="size-5 text-primary" /></span>
-          <span className={`rounded-full px-3 py-1 text-xs font-semibold backdrop-blur-sm ${statusStyles[trip.status]}`}>{label}</span>
+          <span className="rounded-full px-3 py-1 text-xs font-semibold bg-black/30 text-white backdrop-blur-sm">{label}</span>
         </div>
         <div>
           <h3 className="text-2xl font-semibold leading-tight">{trip.destinationCity}</h3>
@@ -33,11 +32,11 @@ export function JoinerTripCard({ trip }: { trip: JoinerTrip }) {
       <dl className="grid gap-3 p-5 text-sm sm:grid-cols-2">
         <div className="flex items-start gap-2">
           <CalendarDays className="mt-0.5 size-4 shrink-0 text-primary" />
-          <div><dt className="text-xs text-muted-foreground">Travel dates</dt><dd className="mt-0.5 font-medium">{formatDateRange(trip.departureDate, trip.returnDate)}</dd></div>
+          <div><dt className="text-xs text-muted-foreground">{t("card.travelDates")}</dt><dd className="mt-0.5 font-medium">{formatDateRange(trip.departureDate, trip.returnDate, intlLocale)}</dd></div>
         </div>
         <div className="flex items-start gap-2">
           <Users className="mt-0.5 size-4 shrink-0 text-primary" />
-          <div><dt className="text-xs text-muted-foreground">Trip organizer</dt><dd className="mt-0.5 flex flex-wrap items-center gap-x-2 font-medium">{trip.organizerName}{trip.organizerRating && <OrganizerRatingBadge {...trip.organizerRating} organizerId={trip.organizerId} />}</dd></div>
+          <div><dt className="text-xs text-muted-foreground">{t("card.organizer")}</dt><dd className="mt-0.5 flex flex-wrap items-center gap-x-2 font-medium">{trip.organizerName}{trip.organizerRating && <OrganizerRatingBadge {...trip.organizerRating} organizerId={trip.organizerId} />}</dd></div>
         </div>
       </dl>
       {trip.status !== "cancelled" && (
@@ -45,17 +44,19 @@ export function JoinerTripCard({ trip }: { trip: JoinerTrip }) {
           {finished && trip.organizerId && (
             <Link
               href={`/joiner/trips/${trip.id}`}
+              data-track="joiner-trip-view"
               className="inline-flex h-11 items-center justify-center rounded-full border border-border bg-background px-6 text-sm font-medium transition-colors hover:bg-muted"
             >
-              View trip
+              {t("card.view")}
             </Link>
           )}
           <Link
             href={inboxHref("/joiner/messages", { c: trip.id })}
+            data-track="joiner-trip-chat"
             className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
           >
             <MessageCircle className="size-4" />
-            Open trip chat
+            {t("card.chat")}
           </Link>
         </div>
       )}

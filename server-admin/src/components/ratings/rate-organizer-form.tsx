@@ -2,6 +2,7 @@
 
 import { Star } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import type { RateTripResponse } from "server-app/shared";
@@ -14,6 +15,7 @@ const COMMENT_MAX = 500;
 
 /** Star picker plus optional comment; one rating per trip, so it is replaced by a read-only view after submitting. */
 export function RateOrganizerForm({ tripId, organizerName }: { tripId: string; organizerName: string }) {
+  const t = useTranslations("rating");
   const router = useRouter();
   const [stars, setStars] = useState(0);
   const [comment, setComment] = useState("");
@@ -21,13 +23,13 @@ export function RateOrganizerForm({ tripId, organizerName }: { tripId: string; o
 
   function submit() {
     if (stars < 1) {
-      toast.error("Choose a star rating first");
+      toast.error(t("form.choose"));
       return;
     }
     startTransition(async () => {
       const result = await clientFetch<RateTripResponse>(`/api/trips/${tripId}/rating`, { json: { stars, comment } });
       if (result.ok) {
-        toast.success("Thanks for your review");
+        toast.success(t("form.thanks"));
         router.refresh();
       } else {
         toast.error(result.error);
@@ -37,15 +39,16 @@ export function RateOrganizerForm({ tripId, organizerName }: { tripId: string; o
 
   return (
     <div className="space-y-3">
-      <p className="text-sm text-muted-foreground">How was your trip with {organizerName}? You can rate once.</p>
-      <div role="radiogroup" aria-label="Rating" className="flex gap-1">
+      <p className="text-sm text-muted-foreground">{t("form.prompt", { name: organizerName })}</p>
+      <div role="radiogroup" aria-label={t("form.group")} className="flex gap-1">
         {[1, 2, 3, 4, 5].map((n) => (
           <button
             key={n}
             type="button"
             role="radio"
             aria-checked={stars === n}
-            aria-label={`${n} star${n === 1 ? "" : "s"}`}
+            aria-label={t("stars", { count: n })}
+            data-track={`rate-star-${n}`}
             disabled={pending}
             onClick={() => setStars(n)}
             className="rounded-md p-1 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
@@ -59,11 +62,11 @@ export function RateOrganizerForm({ tripId, organizerName }: { tripId: string; o
         onChange={(e) => setComment(e.target.value)}
         maxLength={COMMENT_MAX}
         disabled={pending}
-        placeholder="Add a comment (optional)"
-        aria-label="Comment"
+        placeholder={t("form.commentPlaceholder")}
+        aria-label={t("form.comment")}
       />
-      <Button type="button" className="rounded-full" disabled={pending || stars < 1} onClick={submit}>
-        Submit review
+      <Button type="button" className="rounded-full" data-track="rate-submit" disabled={pending || stars < 1} onClick={submit}>
+        {t("form.submit")}
       </Button>
     </div>
   );

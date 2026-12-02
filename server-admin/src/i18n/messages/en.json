@@ -246,7 +246,173 @@
     "label": "★ {average} ({count})",
     "newOrganizer": "New organizer",
     "reviews": "{count, plural, one {# review} other {# reviews}}",
-    "outOfFive": "{stars} out of 5 stars"
+    "outOfFive": "{stars} out of 5 stars",
+    "stars": "{count, plural, one {# star} other {# stars}}",
+    "form": {
+      "prompt": "How was your trip with {name}? You can rate once.",
+      "choose": "Choose a star rating first",
+      "thanks": "Thanks for your review",
+      "comment": "Comment",
+      "commentPlaceholder": "Add a comment (optional)",
+      "submit": "Submit review",
+      "group": "Rating"
+    }
+  },
+  "joiner": {
+    "meta": {
+      "dashboard": "Joiner Dashboard",
+      "trips": "My Trips",
+      "tripDetail": "Trip details",
+      "requests": "My Requests",
+      "messages": "Messages",
+      "profile": "My Profile",
+      "settings": "Settings"
+    },
+    "nav": {
+      "label": "Joiner navigation",
+      "dashboard": "Dashboard",
+      "trips": "My Trips",
+      "requests": "My Requests",
+      "messages": "Messages",
+      "profile": "My Profile",
+      "settings": "Settings",
+      "discover": "Discover trips",
+      "unread": "{count, plural, one {# unread message} other {# unread messages}}",
+      "openProfile": "Open My Profile",
+      "travelerAccount": "Traveler account",
+      "workspace": "Traveler workspace",
+      "welcome": "Welcome back, {name}",
+      "notifications": "Notifications",
+      "openMenu": "Open navigation menu",
+      "closeMenu": "Close navigation menu"
+    },
+    "dashboard": {
+      "eyebrow": "Your traveler dashboard",
+      "heading": "Ready for your next adventure, {name}?",
+      "lead": "Keep track of your trips, follow your requests, and discover a crew to travel with.",
+      "explore": "Explore trips",
+      "summaryLabel": "Joiner activity summary",
+      "summary": {
+        "trips": "Trips you're joining",
+        "upcoming": "Upcoming adventures",
+        "pending": "Requests awaiting a reply"
+      },
+      "calendarEyebrow": "On your calendar",
+      "nextTrips": "Your next trips",
+      "allTrips": "All my trips",
+      "emptyTitle": "Your next adventure is waiting",
+      "emptyBody": "Browse community trips and send a request to join a group that fits your plans.",
+      "discover": "Discover trips",
+      "handpicked": "Handpicked for you",
+      "loopEyebrow": "Stay in the loop",
+      "recent": "Recent requests",
+      "allRequests": "All requests",
+      "noRequests": "No requests yet",
+      "noRequestsBody": "When you ask to join a trip, its progress will show here."
+    },
+    "trips": {
+      "eyebrow": "Your travel plans",
+      "title": "My Trips",
+      "lead": "Trips where the organizer has approved your request.",
+      "find": "Find a trip",
+      "filterLabel": "Trip filter",
+      "all": "All",
+      "past": "Past trips",
+      "noPast": "No past trips yet",
+      "noPastBody": "Trips you joined show up here once they are over, and you can rate their organizer.",
+      "readyTitle": "Ready to join a trip?",
+      "readyBody": "Explore available trips and request to join. Once an organizer approves your request, the trip will appear in your joined trips.",
+      "explore": "Explore community trips"
+    },
+    "tripDetail": {
+      "back": "Back to my requests",
+      "yourStatus": "Your status",
+      "yourReview": "Your review",
+      "rateTitle": "Rate the organizer"
+    },
+    "requests": {
+      "eyebrow": "Join requests",
+      "title": "My Requests",
+      "lead": "Follow each request from sent to approved or declined.",
+      "pending": "{count, plural, one {# request is awaiting a reply.} other {# requests are awaiting a reply.}}",
+      "pendingHint": "We'll show the latest status here.",
+      "caughtUp": "You are all caught up. Here are your request updates.",
+      "emptyTitle": "No trip requests yet",
+      "emptyBody": "Found a trip that feels right? Send a join request and come back here to follow its status.",
+      "discover": "Discover trips"
+    },
+    "messages": {
+      "eyebrow": "Inbox",
+      "title": "Messages",
+      "lead": "Trip group chats and questions to organizers."
+    },
+    "profile": {
+      "eyebrow": "Your account",
+      "title": "My Profile",
+      "lead": "Your traveler details and contact information."
+    },
+    "settings": {
+      "eyebrow": "Your account",
+      "title": "Settings",
+      "passwordTitle": "Change password",
+      "passwordHint": "Other devices will be signed out."
+    },
+    "card": {
+      "travelDates": "Travel dates",
+      "organizer": "Trip organizer",
+      "view": "View trip",
+      "chat": "Open trip chat",
+      "ask": "Ask organizer"
+    },
+    "cancel": {
+      "button": "Cancel request",
+      "title": "Cancel this request?",
+      "description": "Your request to join the trip to {destination} will be withdrawn. You can request again later.",
+      "keep": "Keep request",
+      "confirm": "Cancel request",
+      "done": "Request cancelled"
+    },
+    "guide": {
+      "label": "Quick guide",
+      "dismiss": "Dismiss quick guide",
+      "eyebrow": "Getting started",
+      "title": "Your quick guide",
+      "done": "Done",
+      "profile": {
+        "title": "Complete your profile",
+        "hint": "Add your photo and details so organizers get to know you.",
+        "cta": "Open profile"
+      },
+      "request": {
+        "title": "Request to join a crew",
+        "hint": "Pick a trip from the feed and send a request.",
+        "cta": "Browse trips"
+      },
+      "chat": {
+        "title": "Plan together in Trip Chat",
+        "hint": "Send a message to your organizer or crew.",
+        "cta": "Open messages"
+      }
+    },
+    "strength": {
+      "title": "Profile strength",
+      "complete": "Your profile is complete",
+      "cta": "Complete profile"
+    },
+    "status": {
+      "request": {
+        "pending": "Awaiting organizer",
+        "approved": "Approved",
+        "declined": "Not approved"
+      },
+      "trip": {
+        "upcoming": "Upcoming",
+        "full": "Full",
+        "completed": "Completed",
+        "cancelled": "Cancelled"
+      }
+    },
+    "organizedBy": "Organized by {name}"
   },
   "join": {
     "join": "Join",
