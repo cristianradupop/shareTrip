@@ -638,6 +638,37 @@
     "memberPage": "Member page"
   },
   "organizer": {
+    "createTrip": {
+      "title": "Trip details",
+      "description": "Please insert the trip details below. All fields are required.",
+      "submit": "Create",
+      "pending": "Creating…",
+      "discardDescription": "Are you sure you want to cancel this trip? Your data for this trip will be lost",
+      "keep": "Go back",
+      "discard": "Cancel trip",
+      "created": "Your trip was created and shared with the community"
+    },
+    "tripForm": {
+      "coverPhoto": "Cover photo",
+      "choosePhoto": "Choose photo",
+      "replacePhoto": "Replace photo",
+      "photoHint": "JPG or PNG, max 2 MB",
+      "previewAlt": "Trip cover preview",
+      "town": "Town",
+      "country": "Country",
+      "departureDate": "Departure date",
+      "returnDate": "Return date (optional)",
+      "returnHint": "Leave empty for a one-day trip",
+      "travelers": "Number of travelers",
+      "gender": "Gender",
+      "budget": "Estimated budget",
+      "currency": "Currency",
+      "transport": "Transport",
+      "theme": "Theme / description",
+      "themePlaceholder": "Cultural trip, mountain hike, city break…",
+      "choose": "Choose…",
+      "close": "Close"
+    },
     "dashboard": {
       "pageTitle": "Organizer",
       "createTrip": "Create New Trip",

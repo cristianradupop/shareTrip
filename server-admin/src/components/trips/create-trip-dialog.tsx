@@ -1,6 +1,7 @@
 "use client";
 
 import { Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -24,10 +25,53 @@ const EMPTY = {
   theme: "",
 } as unknown as TripFormInput;
 
+/** The "Trip details" pop-up that creates a trip. */
+export function CreateTripDialog({
+  open,
+  onClose,
+  refreshOnCreate = true,
+}: {
+  open: boolean;
+  onClose: () => void;
+  refreshOnCreate?: boolean;
+}) {
+  const router = useRouter();
+  const t = useTranslations("organizer.createTrip");
+
+  async function onSubmit(values: TripInput, photo: File | null) {
+    const result = await clientFetch<{ id: string }>("/api/trips", { form: toTripFormData(values, photo) });
+    if (!result.ok) return result.error;
+    trackInteraction("trip_created");
+    toast.success(t("created"));
+    if (refreshOnCreate) router.refresh();
+    return null;
+  }
+
+  return (
+    <TripFormDialog
+      open={open}
+      title={t("title")}
+      description={t("description")}
+      submitLabel={t("submit")}
+      pendingLabel={t("pending")}
+      initialValues={EMPTY}
+      photoRequired
+      discard={{
+        title: t("title"),
+        description: t("discardDescription"),
+        keepLabel: t("keep"),
+        discardLabel: t("discard"),
+      }}
+      onSubmit={onSubmit}
+      onClose={onClose}
+    />
+  );
+}
+
 /** "Organize trip" button + the "Trip details" pop-up. */
 export function CreateTripButton({
   defaultOpen = false,
-  label = "Create New Trip",
+  label,
   className,
   dashed = false,
 }: {
@@ -38,20 +82,13 @@ export function CreateTripButton({
   dashed?: boolean;
 }) {
   const router = useRouter();
+  const t = useTranslations("organizer.dashboard");
   const [open, setOpen] = useState(defaultOpen);
+  const text = label ?? t("createTrip");
 
   function close() {
     setOpen(false);
     router.replace("/organizer"); // back to the home page of the organizer, dropping ?new=1
-  }
-
-  async function onSubmit(values: TripInput, photo: File | null) {
-    const result = await clientFetch<{ id: string }>("/api/trips", { form: toTripFormData(values, photo) });
-    if (!result.ok) return result.error;
-    trackInteraction("trip_created");
-    toast.success("Your trip was created and shared with the community");
-    router.refresh();
-    return null;
   }
 
   return (
@@ -69,31 +106,15 @@ export function CreateTripButton({
           <span className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
             <Plus aria-hidden className="size-6" />
           </span>
-          {label}
+          {text}
         </button>
       ) : (
         <Button size="lg" data-track="create-trip" className={className ?? "h-11 rounded-full px-6 text-base"} onClick={() => setOpen(true)}>
-          {label} <Plus />
+          {text} <Plus />
         </Button>
       )}
 
-      <TripFormDialog
-        open={open}
-        title="Trip details"
-        description="Please insert the trip details below. All fields are required."
-        submitLabel="Create"
-        pendingLabel="Creating…"
-        initialValues={EMPTY}
-        photoRequired
-        discard={{
-          title: "Trip details",
-          description: "Are you sure you want to cancel this trip? Your data for this trip will be lost",
-          keepLabel: "Go back",
-          discardLabel: "Cancel trip",
-        }}
-        onSubmit={onSubmit}
-        onClose={close}
-      />
+      <CreateTripDialog open={open} onClose={close} />
     </>
   );
 }

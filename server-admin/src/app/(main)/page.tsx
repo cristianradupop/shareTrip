@@ -1,16 +1,20 @@
 import { BadgeCheck, ChevronDown, MapPinned, MessagesSquare, ShieldCheck, Ticket, UserCheck, Users, Wallet } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { ArrowBadge } from "@/components/arrow-badge";
 import { ContactForm } from "@/components/contact/contact-form";
 import { CopyEmailButton } from "@/components/contact/copy-email-button";
 import { MainNav } from "@/components/main-nav";
 import { FeedClient } from "@/components/trips/feed-client";
+import { HomeOrganizeButton } from "@/components/trips/home-organize-button";
 import { FeedCounter, FeedCounterProvider } from "@/components/trips/feed-counter";
 import { apiGet } from "@/lib/api";
 import { hasFilters, parseFilters, type FeedPlace } from "@/lib/feed-filters";
 import { feedQuery } from "@/lib/feed-state";
+import { NEW_TRIP_LOGIN_HREF } from "@/lib/new-trip-url";
+import { getSession } from "@/lib/session";
 import type { FeedTrip } from "server-app/shared";
 import { cn } from "@/lib/utils";
 import bridgePhoto from "../../../public/photos/bridge.jpg";
@@ -51,7 +55,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
   const query = await searchParams;
   const { forbidden } = query;
   const filters = parseFilters(query);
-  const t = await getTranslations("home");
+  const [t, session] = await Promise.all([getTranslations("home"), getSession()]);
   type FeedResponse = { trips: FeedTrip[]; nextCursor: string | null; now: string; total?: number };
   let feed: FeedResponse | null = null;
   let cities: string[] = [];
@@ -110,12 +114,19 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
             <h2 className="text-2xl font-semibold tracking-tight">{t("heroTitle")}</h2>
             <p className="mt-3 text-white/80">{t("heroBody")}</p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <Link
-                href="/organizer"
-                className="group inline-flex h-12 items-center gap-3 rounded-full bg-white py-1 pl-6 pr-1.5 text-sm font-semibold text-ink transition-colors hover:bg-white/90"
-              >
-                {t("organize")} <ArrowBadge direction="right" className="size-9" />
-              </Link>
+              {session ? (
+                <Suspense fallback={null}>
+                  <HomeOrganizeButton label={t("organize")} />
+                </Suspense>
+              ) : (
+                <Link
+                  href={NEW_TRIP_LOGIN_HREF}
+                  data-track="home-organize"
+                  className="group inline-flex h-12 items-center gap-3 rounded-full bg-white py-1 pl-6 pr-1.5 text-sm font-semibold text-ink transition-colors hover:bg-white/90"
+                >
+                  {t("organize")} <ArrowBadge direction="right" className="size-9" />
+                </Link>
+              )}
               <Link
                 href="/joiner"
                 className="group inline-flex h-12 items-center gap-3 rounded-full py-1 pl-6 pr-1.5 text-sm font-semibold text-white ring-1 ring-white/40 backdrop-blur-md transition-colors hover:bg-white/10"

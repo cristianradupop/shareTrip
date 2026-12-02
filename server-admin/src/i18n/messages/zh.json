@@ -638,6 +638,37 @@
     "memberPage": "成员主页"
   },
   "organizer": {
+    "createTrip": {
+      "title": "旅行详情",
+      "description": "请在下方填写旅行详情。所有字段均为必填。",
+      "submit": "创建",
+      "pending": "正在创建…",
+      "discardDescription": "确定要取消这次旅行吗？您为这次旅行填写的数据将会丢失",
+      "keep": "返回",
+      "discard": "取消旅行",
+      "created": "您的旅行已创建并分享给社区"
+    },
+    "tripForm": {
+      "coverPhoto": "封面照片",
+      "choosePhoto": "选择照片",
+      "replacePhoto": "更换照片",
+      "photoHint": "JPG 或 PNG，最大 2 MB",
+      "previewAlt": "旅行封面预览",
+      "town": "城市",
+      "country": "国家",
+      "departureDate": "出发日期",
+      "returnDate": "返回日期（可选）",
+      "returnHint": "一日游请留空",
+      "travelers": "旅行人数",
+      "gender": "性别",
+      "budget": "预估预算",
+      "currency": "货币",
+      "transport": "交通方式",
+      "theme": "主题 / 描述",
+      "themePlaceholder": "文化之旅、登山徒步、城市短途游…",
+      "choose": "请选择…",
+      "close": "关闭"
+    },
     "dashboard": {
       "pageTitle": "组织者",
       "createTrip": "创建新旅行",

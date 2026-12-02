@@ -638,6 +638,37 @@
     "memberPage": "Pagina membrului"
   },
   "organizer": {
+    "createTrip": {
+      "title": "Detaliile excursiei",
+      "description": "Introdu mai jos detaliile excursiei. Toate câmpurile sunt obligatorii.",
+      "submit": "Creează",
+      "pending": "Se creează…",
+      "discardDescription": "Sigur vrei să anulezi această excursie? Datele introduse pentru ea se vor pierde",
+      "keep": "Înapoi",
+      "discard": "Anulează excursia",
+      "created": "Excursia ta a fost creată și partajată cu comunitatea"
+    },
+    "tripForm": {
+      "coverPhoto": "Fotografie de copertă",
+      "choosePhoto": "Alege fotografia",
+      "replacePhoto": "Înlocuiește fotografia",
+      "photoHint": "JPG sau PNG, max. 2 MB",
+      "previewAlt": "Previzualizare copertă excursie",
+      "town": "Oraș",
+      "country": "Țară",
+      "departureDate": "Data plecării",
+      "returnDate": "Data întoarcerii (opțional)",
+      "returnHint": "Lasă gol pentru o excursie de o zi",
+      "travelers": "Număr de călători",
+      "gender": "Gen",
+      "budget": "Buget estimat",
+      "currency": "Monedă",
+      "transport": "Transport",
+      "theme": "Temă / descriere",
+      "themePlaceholder": "Excursie culturală, drumeție la munte, city break…",
+      "choose": "Alege…",
+      "close": "Închide"
+    },
     "dashboard": {
       "pageTitle": "Organizator",
       "createTrip": "Creează o excursie",

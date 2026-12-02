@@ -17,6 +17,25 @@ test("landing page renders", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 });
 
+test("Organize a trip without a session links to /login with next=/?new=1", async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: "tt_consent", value: "1.denied", url: baseURL! }]);
+  await page.goto("/");
+  const link = page.locator('a[data-track="home-organize"]');
+  const href = await link.getAttribute("href");
+  expect(new URL(href!, "http://x").searchParams.get("next")).toBe("/?new=1");
+  await link.click();
+  await expect(page).toHaveURL(/\/login\?/);
+  expect(new URL(page.url()).searchParams.get("next")).toBe("/?new=1");
+});
+
+test("/?new=1 without a session opens no create form", async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: "tt_consent", value: "1.denied", url: baseURL! }]);
+  const res = await page.goto("/?new=1");
+  expect(res?.status()).toBe(200);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Trip details" })).toHaveCount(0);
+});
+
 test("login page renders the form", async ({ page }) => {
   await page.goto("/login");
   await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();

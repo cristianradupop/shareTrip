@@ -638,6 +638,37 @@
     "memberPage": "Medlemsside"
   },
   "organizer": {
+    "createTrip": {
+      "title": "Turdetaljer",
+      "description": "Indtast turens detaljer nedenfor. Alle felter er obligatoriske.",
+      "submit": "Opret",
+      "pending": "Opretter…",
+      "discardDescription": "Er du sikker på, at du vil annullere denne tur? Dine data for denne tur går tabt",
+      "keep": "Tilbage",
+      "discard": "Annuller tur",
+      "created": "Din tur er oprettet og delt med fællesskabet"
+    },
+    "tripForm": {
+      "coverPhoto": "Forsidebillede",
+      "choosePhoto": "Vælg billede",
+      "replacePhoto": "Udskift billede",
+      "photoHint": "JPG eller PNG, maks. 2 MB",
+      "previewAlt": "Forhåndsvisning af turens forsidebillede",
+      "town": "By",
+      "country": "Land",
+      "departureDate": "Afrejsedato",
+      "returnDate": "Hjemrejsedato (valgfri)",
+      "returnHint": "Lad feltet stå tomt for en endagstur",
+      "travelers": "Antal rejsende",
+      "gender": "Køn",
+      "budget": "Anslået budget",
+      "currency": "Valuta",
+      "transport": "Transport",
+      "theme": "Tema / beskrivelse",
+      "themePlaceholder": "Kulturtur, bjergvandring, byferie…",
+      "choose": "Vælg…",
+      "close": "Luk"
+    },
     "dashboard": {
       "pageTitle": "Arrangør",
       "createTrip": "Opret ny tur",
