@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowLeft, Send } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -19,6 +20,7 @@ import { MessageBubble, PersonAvatar } from "@/components/chat/message-bubble";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { TripCover } from "@/components/trips/trip-cover";
+import { INTL_LOCALE, type Locale } from "@/i18n/config";
 import { clientFetch } from "@/lib/client-api";
 import { mergeMessages, pollAfter, inboxHref } from "@/lib/chat";
 import { VerifiedBadge } from "@/components/verified-badge";
@@ -41,6 +43,8 @@ type Props = {
 
 /** Right pane of the inbox. Mount it with `key` = conversation id so state resets when the selection changes. */
 export function ConversationPane({ conversationId, draft, unreadHint, currentUserId, basePath, forceUnavailable = false }: Props) {
+  const t = useTranslations("chat.pane");
+  const intlLocale = INTL_LOCALE[useLocale() as Locale];
   const router = useRouter();
   const [detail, setDetail] = useState<ConversationDetail | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -150,9 +154,9 @@ export function ConversationPane({ conversationId, draft, unreadHint, currentUse
   if (unavailable || (!conversationId && !draft)) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-3 p-8 text-center">
-        <p className="font-medium">{unavailable ? "This conversation isn't available" : "Select a conversation"}</p>
-        {unavailable ? <p className="text-sm text-muted-foreground">It may have been removed, or you are no longer part of it.</p> : null}
-        <Link href={basePath} className="text-sm font-medium text-primary hover:underline">Back to messages</Link>
+        <p className="font-medium">{unavailable ? t("unavailableTitle") : t("select")}</p>
+        {unavailable ? <p className="text-sm text-muted-foreground">{t("unavailableHint")}</p> : null}
+        <Link href={basePath} data-track="chat-back-to-messages" className="text-sm font-medium text-primary hover:underline">{t("backToMessages")}</Link>
       </div>
     );
   }
@@ -163,7 +167,7 @@ export function ConversationPane({ conversationId, draft, unreadHint, currentUse
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex items-center gap-3 border-b px-4 py-3">
-        <Link href={basePath} aria-label="Back to conversations" className="-ml-1 rounded-full p-1.5 hover:bg-muted md:hidden">
+        <Link href={basePath} aria-label={t("backToConversations")} data-track="chat-back" className="-ml-1 rounded-full p-1.5 hover:bg-muted md:hidden">
           <ArrowLeft className="size-5" />
         </Link>
         {header ? (
@@ -174,8 +178,8 @@ export function ConversationPane({ conversationId, draft, unreadHint, currentUse
             <div className="min-w-0 flex-1">
               <h2 className="truncate font-semibold">{conversationTitle(header)}</h2>
               <p className="truncate text-xs text-muted-foreground">
-                {formatDateRange(header.departureDate, header.returnDate)} · {header.participants} {header.participants === 1 ? "traveler" : "travelers"}
-                {header.tripStatus === "cancelled" ? " · Cancelled" : ""}
+                {formatDateRange(header.departureDate, header.returnDate, intlLocale)} · {t("travelers", { count: header.participants })}
+                {header.tripStatus === "cancelled" ? ` · ${t("cancelled")}` : ""}
               </p>
             </div>
             {header.kind === "direct" && counterpart ? (
@@ -194,13 +198,13 @@ export function ConversationPane({ conversationId, draft, unreadHint, currentUse
       <ul ref={listRef} className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 py-4" aria-live="polite">
         {hasMore ? (
           <li className="text-center">
-            <Button type="button" variant="outline" size="sm" onClick={() => void loadOlder()}>Load older messages</Button>
+            <Button type="button" variant="outline" size="sm" data-track="chat-load-older" onClick={() => void loadOlder()}>{t("loadOlder")}</Button>
           </li>
         ) : null}
-        {loading ? <li className="py-8 text-center text-sm text-muted-foreground">Loading messages...</li> : null}
+        {loading ? <li className="py-8 text-center text-sm text-muted-foreground">{t("loading")}</li> : null}
         {!loading && messages.length === 0 ? (
           <li className="py-8 text-center text-sm text-muted-foreground">
-            {draft ? `Write the first message${counterpart ? ` to ${counterpart.name}` : ""}.` : "No messages yet. Say hello!"}
+            {draft ? (counterpart ? t("writeFirstTo", { name: counterpart.name }) : t("writeFirst")) : t("noMessagesHello")}
           </li>
         ) : null}
         {messages.map((message) => (
@@ -217,7 +221,7 @@ export function ConversationPane({ conversationId, draft, unreadHint, currentUse
       >
         {header && !header.canPost ? (
           <p className="px-1 py-2 text-sm text-muted-foreground">
-            {header.tripStatus === "cancelled" ? "This trip was cancelled, so the chat is read-only." : "You can't post in this conversation."}
+            {header.tripStatus === "cancelled" ? t("readOnlyCancelled") : t("cannotPost")}
           </p>
         ) : (
           <>
@@ -234,16 +238,16 @@ export function ConversationPane({ conversationId, draft, unreadHint, currentUse
                 }}
                 maxLength={CHAT_MESSAGE_MAX}
                 rows={1}
-                placeholder="Write a message"
-                aria-label="Message"
+                placeholder={t("placeholder")}
+                aria-label={t("messageLabel")}
                 disabled={loading}
                 className="max-h-32 min-h-10 flex-1 resize-none"
               />
-              <Button type="submit" size="icon" aria-label="Send message" disabled={sending || loading || body.trim().length === 0}>
+              <Button type="submit" size="icon" aria-label={t("send")} data-track="chat-send" disabled={sending || loading || body.trim().length === 0}>
                 <Send className="size-4" />
               </Button>
             </div>
-            {remaining <= 200 ? <p className="mt-1 text-right text-xs text-muted-foreground">{remaining} characters left</p> : null}
+            {remaining <= 200 ? <p className="mt-1 text-right text-xs text-muted-foreground">{t("charsLeft", { count: remaining })}</p> : null}
           </>
         )}
       </form>

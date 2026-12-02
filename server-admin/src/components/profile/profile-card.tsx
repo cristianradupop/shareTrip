@@ -1,12 +1,15 @@
 "use client";
 
 import { Pencil } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
+import { INTL_LOCALE, type Locale } from "@/i18n/config";
+import { formatDay } from "@/lib/format";
 import { ProfileForm } from "@/components/profile/profile-form";
 import { Button } from "@/components/ui/button";
 import { UserAvatar } from "@/components/user-menu";
 import { VerifiedBadge } from "@/components/verified-badge";
-import { accountGenderLabel } from "@/lib/format";
+import { enumLabel } from "@/i18n/enum-label";
 import type { AccountGender } from "server-app/shared";
 
 type ProfileCardProps = {
@@ -25,15 +28,18 @@ type ProfileCardProps = {
 };
 
 export function ProfileCard({ user, verified = false }: ProfileCardProps & { verified?: boolean }) {
+  const t = useTranslations("profile.card");
+  const tGender = useTranslations("enums");
+  const locale = useLocale() as Locale;
   const [editing, setEditing] = useState(false);
 
   const rows: [string, string][] = [
-    ["Username", user.username ? `@${user.username}` : "Not set"],
-    ["Email", user.email],
-    ["Phone", user.phone || "Not added"],
-    ["Address", user.address || "Not added"],
-    ["Birth date", user.birthDate || "Not added"],
-    ["Gender", accountGenderLabel(user.gender) ?? "Not set"],
+    [t("username"), user.username ? `@${user.username}` : t("notSet")],
+    [t("email"), user.email],
+    [t("phone"), user.phone || t("notAdded")],
+    [t("address"), user.address || t("notAdded")],
+    [t("birthDate"), user.birthDate ? formatDay(user.birthDate, INTL_LOCALE[locale]) : t("notAdded")],
+    [t("gender"), user.gender ? enumLabel(tGender, "accountGender", user.gender) : t("notSet")],
   ];
 
   return (
@@ -44,11 +50,11 @@ export function ProfileCard({ user, verified = false }: ProfileCardProps & { ver
           <p className="flex flex-wrap items-center gap-x-2 text-lg font-semibold">
             {user.name} <VerifiedBadge verified={verified} />
           </p>
-          <p className="text-sm text-muted-foreground">TripTogether traveler</p>
+          <p className="text-sm text-muted-foreground">{t("traveler")}</p>
         </div>
         {!editing && (
-          <Button type="button" variant="outline" onClick={() => setEditing(true)}>
-            <Pencil /> Edit
+          <Button type="button" variant="outline" data-track="profile-edit" onClick={() => setEditing(true)}>
+            <Pencil /> {t("edit")}
           </Button>
         )}
       </div>
@@ -74,7 +80,7 @@ export function ProfileCard({ user, verified = false }: ProfileCardProps & { ver
               </div>
             ))}
           </dl>
-          <p className="text-sm text-muted-foreground">Username and email are read-only to protect your sign-in details.</p>
+          <p className="text-sm text-muted-foreground">{t("readOnly")}</p>
         </>
       )}
     </section>

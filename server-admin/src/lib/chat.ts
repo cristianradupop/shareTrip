@@ -30,11 +30,12 @@ export function inboxHref(base: string, params: { c?: string; trip?: string; wit
 }
 
 /** Short time for a message: the clock today, otherwise the date. */
-export function formatChatTime(iso: string, now: Date = new Date()): string {
+export function formatChatTime(iso: string, now: Date = new Date(), locale = "en-US"): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
-  if (date.toDateString() === now.toDateString()) {
-    return date.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
-  }
-  return date.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  const text =
+    date.toDateString() === now.toDateString()
+      ? date.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" })
+      : date.toLocaleDateString(locale, { day: "numeric", month: "short" });
+  return text.replace(/[  ]/g, " ");
 }

@@ -197,6 +197,8 @@
     }
   },
   "validation": {
+    "currentPasswordRequired": "Enter your current password",
+    "passwordSame": "Choose a password different from the current one",
     "required": "This field is required",
     "identifierRequired": "Username or email is required",
     "identifierTooLong": "Username or email is too long",
@@ -224,6 +226,115 @@
     "resetLinkInvalid": "This link is invalid or has expired",
     "resetRequestSent": "If an account exists for this email, we sent a reset link",
     "passwordResetDone": "Password changed, please sign in"
+  },
+  "chat": {
+    "list": {
+      "emptyTitle": "No conversations yet",
+      "emptyHint": "Trip group chats and questions to organizers show up here.",
+      "direct": "Direct · {name}",
+      "group": "Group chat",
+      "noMessages": "No messages yet"
+    },
+    "pane": {
+      "unavailableTitle": "This conversation isn't available",
+      "unavailableHint": "It may have been removed, or you are no longer part of it.",
+      "select": "Select a conversation",
+      "backToMessages": "Back to messages",
+      "backToConversations": "Back to conversations",
+      "travelers": "{count, plural, one {# traveler} other {# travelers}}",
+      "cancelled": "Cancelled",
+      "loadOlder": "Load older messages",
+      "loading": "Loading messages...",
+      "writeFirst": "Write the first message.",
+      "writeFirstTo": "Write the first message to {name}.",
+      "noMessagesHello": "No messages yet. Say hello!",
+      "readOnlyCancelled": "This trip was cancelled, so the chat is read-only.",
+      "cannotPost": "You can't post in this conversation.",
+      "placeholder": "Write a message",
+      "messageLabel": "Message",
+      "send": "Send message",
+      "charsLeft": "{count, plural, one {# character left} other {# characters left}}"
+    },
+    "crew": {
+      "title": "Crew members ({count})",
+      "organizer": "Organizer",
+      "joiner": "Joiner"
+    },
+    "bubble": {
+      "you": "You"
+    }
+  },
+  "profile": {
+    "card": {
+      "username": "Username",
+      "email": "Email",
+      "phone": "Phone",
+      "address": "Address",
+      "birthDate": "Birth date",
+      "gender": "Gender",
+      "notSet": "Not set",
+      "notAdded": "Not added",
+      "traveler": "TripTogether traveler",
+      "edit": "Edit",
+      "readOnly": "Username and email are read-only to protect your sign-in details."
+    },
+    "form": {
+      "personalTitle": "Personal details",
+      "personalHint": "Update the information other travelers use to get in touch.",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "phone": "Phone number",
+      "address": "Home address",
+      "birthDate": "Birth date",
+      "gender": "Gender",
+      "genderPlaceholder": "Choose your gender",
+      "photoTitle": "Profile photo",
+      "photoHint": "Use a JPG or PNG image up to 2 MB.",
+      "changePhoto": "Change photo",
+      "choosePhotoAgain": "Choose another photo",
+      "photoType": "Photo must be a JPG or PNG image",
+      "photoSize": "Photo must be 2 MB or smaller",
+      "saving": "Saving profile…",
+      "save": "Save changes",
+      "cancel": "Cancel",
+      "saved": "Profile saved",
+      "verificationCleared": "Your name no longer matches your identity document, so the Verified user badge was removed. Upload the document again to get it back."
+    },
+    "idVerification": {
+      "title": "Identity verification",
+      "docType": {
+        "id_card": "ID card",
+        "passport": "Passport"
+      },
+      "statusValid": "{doc} ({country}), valid until {date}.",
+      "statusExpired": "{doc} ({country}), expired on {date}.",
+      "expiredHint": "Upload a new document to be verified again.",
+      "intro": "Add an ID card or passport to get the Verified user badge. It is optional. Used only to verify your identity. Only you can see it.",
+      "upload": "Upload document",
+      "replace": "Replace document",
+      "view": "View document",
+      "remove": "Remove document",
+      "working": "Working…",
+      "imageAlt": "Your identity document",
+      "errorType": "The document must be a JPG or PNG image",
+      "errorRead": "We could not read this image. Try another file",
+      "verified": "Document verified",
+      "removed": "Document removed",
+      "removeTitle": "Remove your document?",
+      "removeBody": "The image is deleted and you lose the Verified user badge.",
+      "cancel": "Cancel",
+      "removeConfirm": "Remove"
+    },
+    "password": {
+      "change": "Change password",
+      "current": "Current password",
+      "new": "New password",
+      "confirm": "Confirm new password",
+      "saving": "Saving…",
+      "save": "Save password",
+      "cancel": "Cancel",
+      "changed": "Password changed. Other sessions were signed out."
+    }
   },
   "enums": {
     "accountGender": {

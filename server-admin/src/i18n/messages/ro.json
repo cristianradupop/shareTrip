@@ -197,6 +197,8 @@
     }
   },
   "validation": {
+    "currentPasswordRequired": "Introdu parola actuală",
+    "passwordSame": "Alege o parolă diferită de cea actuală",
     "required": "Acest câmp este obligatoriu",
     "identifierRequired": "Numele de utilizator sau emailul este obligatoriu",
     "identifierTooLong": "Numele de utilizator sau emailul este prea lung",
@@ -224,6 +226,115 @@
     "resetLinkInvalid": "Acest link este invalid sau a expirat",
     "resetRequestSent": "Dacă există un cont pentru acest email, am trimis un link de resetare",
     "passwordResetDone": "Parola a fost schimbată, te rugăm să te autentifici"
+  },
+  "chat": {
+    "list": {
+      "emptyTitle": "Nicio conversație încă",
+      "emptyHint": "Chat-urile de grup ale excursiilor și întrebările către organizatori apar aici.",
+      "direct": "Direct · {name}",
+      "group": "Chat de grup",
+      "noMessages": "Niciun mesaj încă"
+    },
+    "pane": {
+      "unavailableTitle": "Această conversație nu este disponibilă",
+      "unavailableHint": "Poate a fost ștearsă sau nu mai faci parte din ea.",
+      "select": "Alege o conversație",
+      "backToMessages": "Înapoi la mesaje",
+      "backToConversations": "Înapoi la conversații",
+      "travelers": "{count, plural, one {# călător} few {# călători} other {# de călători}}",
+      "cancelled": "Anulată",
+      "loadOlder": "Încarcă mesaje mai vechi",
+      "loading": "Se încarcă mesajele...",
+      "writeFirst": "Scrie primul mesaj.",
+      "writeFirstTo": "Scrie primul mesaj către {name}.",
+      "noMessagesHello": "Niciun mesaj încă. Spune salut!",
+      "readOnlyCancelled": "Această excursie a fost anulată, deci chatul este doar pentru citire.",
+      "cannotPost": "Nu poți scrie în această conversație.",
+      "placeholder": "Scrie un mesaj",
+      "messageLabel": "Mesaj",
+      "send": "Trimite mesajul",
+      "charsLeft": "{count, plural, one {# caracter rămas} few {# caractere rămase} other {# de caractere rămase}}"
+    },
+    "crew": {
+      "title": "Membrii echipei ({count})",
+      "organizer": "Organizator",
+      "joiner": "Participant"
+    },
+    "bubble": {
+      "you": "Tu"
+    }
+  },
+  "profile": {
+    "card": {
+      "username": "Nume de utilizator",
+      "email": "Email",
+      "phone": "Telefon",
+      "address": "Adresă",
+      "birthDate": "Data nașterii",
+      "gender": "Gen",
+      "notSet": "Nesetat",
+      "notAdded": "Neadăugat",
+      "traveler": "Călător TripTogether",
+      "edit": "Editează",
+      "readOnly": "Numele de utilizator și emailul sunt doar pentru citire, pentru a-ți proteja datele de autentificare."
+    },
+    "form": {
+      "personalTitle": "Date personale",
+      "personalHint": "Actualizează informațiile pe care ceilalți călători le folosesc pentru a te contacta.",
+      "firstName": "Prenume",
+      "lastName": "Nume",
+      "phone": "Număr de telefon",
+      "address": "Adresa de domiciliu",
+      "birthDate": "Data nașterii",
+      "gender": "Gen",
+      "genderPlaceholder": "Alege genul",
+      "photoTitle": "Fotografie de profil",
+      "photoHint": "Folosește o imagine JPG sau PNG de cel mult 2 MB.",
+      "changePhoto": "Schimbă fotografia",
+      "choosePhotoAgain": "Alege altă fotografie",
+      "photoType": "Fotografia trebuie să fie o imagine JPG sau PNG",
+      "photoSize": "Fotografia trebuie să aibă cel mult 2 MB",
+      "saving": "Se salvează profilul…",
+      "save": "Salvează modificările",
+      "cancel": "Anulează",
+      "saved": "Profil salvat",
+      "verificationCleared": "Numele tău nu mai corespunde documentului de identitate, așa că insigna Utilizator verificat a fost eliminată. Încarcă din nou documentul pentru a o recupera."
+    },
+    "idVerification": {
+      "title": "Verificarea identității",
+      "docType": {
+        "id_card": "Carte de identitate",
+        "passport": "Pașaport"
+      },
+      "statusValid": "{doc} ({country}), valabil până la {date}.",
+      "statusExpired": "{doc} ({country}), expirat la {date}.",
+      "expiredHint": "Încarcă un document nou pentru a fi verificat din nou.",
+      "intro": "Adaugă o carte de identitate sau un pașaport pentru a primi insigna Utilizator verificat. Este opțional. Se folosește doar pentru a-ți verifica identitatea. Doar tu îl poți vedea.",
+      "upload": "Încarcă documentul",
+      "replace": "Înlocuiește documentul",
+      "view": "Vezi documentul",
+      "remove": "Șterge documentul",
+      "working": "Se lucrează…",
+      "imageAlt": "Documentul tău de identitate",
+      "errorType": "Documentul trebuie să fie o imagine JPG sau PNG",
+      "errorRead": "Nu am putut citi această imagine. Încearcă alt fișier",
+      "verified": "Document verificat",
+      "removed": "Document șters",
+      "removeTitle": "Ștergi documentul?",
+      "removeBody": "Imaginea este ștearsă și pierzi insigna Utilizator verificat.",
+      "cancel": "Anulează",
+      "removeConfirm": "Șterge"
+    },
+    "password": {
+      "change": "Schimbă parola",
+      "current": "Parola actuală",
+      "new": "Parola nouă",
+      "confirm": "Confirmă parola nouă",
+      "saving": "Se salvează…",
+      "save": "Salvează parola",
+      "cancel": "Anulează",
+      "changed": "Parola a fost schimbată. Celelalte sesiuni au fost închise."
+    }
   },
   "enums": {
     "accountGender": {
