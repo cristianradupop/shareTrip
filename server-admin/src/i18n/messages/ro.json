@@ -638,6 +638,63 @@
     "memberPage": "Pagina membrului"
   },
   "organizer": {
+    "dashboard": {
+      "pageTitle": "Organizator",
+      "createTrip": "Creează o excursie",
+      "welcome": "Bine ai revenit, {name}! 👋",
+      "subtitleToday": "Următoarea ta excursie începe astăzi",
+      "subtitleTomorrow": "Următoarea ta excursie începe mâine",
+      "subtitleDays": "Următoarea ta excursie începe în {days, plural, one {# zi} few {# zile} other {# de zile}}",
+      "subtitleNone": "Nicio excursie planificată încă",
+      "kpi": {
+        "activeTrips": "Excursii active",
+        "openForJoiners": "{count, plural, one {# deschisă pentru participanți} few {# deschise pentru participanți} other {# deschise pentru participanți}}",
+        "travelers": "Total călători",
+        "seatsFilled": "{taken} / {total} locuri ocupate",
+        "pending": "Cereri în așteptare",
+        "pendingReview": "Atinge pentru a verifica",
+        "pendingNone": "Totul e la zi",
+        "rating": "Evaluare organizator"
+      },
+      "trips": {
+        "title": "Excursiile tale",
+        "viewAll": "Vezi toate →",
+        "emptyTitle": "Nu ai organizat încă nicio excursie.",
+        "emptyBody": "Creează prima ta excursie și împărtășește-o cu comunitatea.",
+        "createFirst": "Organizează o excursie",
+        "createAnother": "Creează o altă excursie"
+      },
+      "requests": {
+        "title": "Cereri în așteptare",
+        "empty": "Nicio cerere în așteptare acum — distribuie linkul excursiei pentru a atrage călători!",
+        "copyInvite": "Copiază linkul de invitație",
+        "copied": "Copiat!",
+        "approve": "Aprobă",
+        "decline": "Respinge",
+        "approved": "Cerere aprobată",
+        "declined": "Cerere respinsă"
+      },
+      "next": {
+        "title": "Următoarea plecare",
+        "chat": "Deschide chatul grupului",
+        "edit": "Editează excursia",
+        "view": "Vezi excursia"
+      }
+    },
+    "tripCard": {
+      "active": "Activă",
+      "full": "Completă",
+      "cancelled": "Anulată",
+      "completed": "Încheiată",
+      "startsToday": "Începe astăzi",
+      "startsTomorrow": "Începe mâine",
+      "startsIn": "Începe în {days, plural, one {# zi} few {# zile} other {# de zile}}",
+      "seats": "{taken} din {max} locuri ocupate",
+      "edit": "Editează",
+      "editAria": "Editează excursia către {city}",
+      "requests": "Cereri",
+      "chat": "Chat de grup"
+    },
     "metaTitle": "{name}, organizator",
     "newOrganizer": "Organizator nou",
     "heroSelf": "Prima ta aventură te așteaptă.",

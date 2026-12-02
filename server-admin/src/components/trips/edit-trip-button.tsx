@@ -12,7 +12,17 @@ import { clientFetch } from "@/lib/client-api";
 import { toTripFormData, toTripFormValues } from "@/lib/trip-form";
 
 /** "Edit" button + the pre-filled "Edit trip" pop-up. */
-export function EditTripButton({ trip }: { trip: OrganizerTrip }) {
+export function EditTripButton({
+  trip,
+  label = "Edit",
+  ariaLabel,
+  dataTrack,
+}: {
+  trip: OrganizerTrip;
+  label?: string;
+  ariaLabel?: string;
+  dataTrack?: string;
+}) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
 
@@ -30,10 +40,11 @@ export function EditTripButton({ trip }: { trip: OrganizerTrip }) {
       <Button
         variant="outline"
         size="sm"
-        aria-label={`Edit trip to ${trip.destinationCity}`}
+        aria-label={ariaLabel ?? `Edit trip to ${trip.destinationCity}`}
+        data-track={dataTrack}
         onClick={() => setOpen(true)}
       >
-        <Pencil /> Edit
+        <Pencil /> {label}
       </Button>
 
       <TripFormDialog

@@ -638,6 +638,63 @@
     "memberPage": "成员主页"
   },
   "organizer": {
+    "dashboard": {
+      "pageTitle": "组织者",
+      "createTrip": "创建新旅行",
+      "welcome": "欢迎回来，{name}！👋",
+      "subtitleToday": "您的下一次旅行今天开始",
+      "subtitleTomorrow": "您的下一次旅行明天开始",
+      "subtitleDays": "您的下一次旅行将在 {days, plural, other {# 天}}后开始",
+      "subtitleNone": "还没有计划中的旅行",
+      "kpi": {
+        "activeTrips": "进行中的旅行",
+        "openForJoiners": "{count, plural, other {# 个可报名}}",
+        "travelers": "旅行者总数",
+        "seatsFilled": "已占 {taken} / {total} 个名额",
+        "pending": "待处理申请",
+        "pendingReview": "点击查看",
+        "pendingNone": "已全部处理",
+        "rating": "组织者评分"
+      },
+      "trips": {
+        "title": "您的旅行",
+        "viewAll": "查看全部 →",
+        "emptyTitle": "您还没有组织过任何旅行。",
+        "emptyBody": "创建您的第一次旅行并与社区分享。",
+        "createFirst": "组织一次旅行",
+        "createAnother": "再创建一次旅行"
+      },
+      "requests": {
+        "title": "待处理申请",
+        "empty": "目前没有待处理的申请——分享您的旅行链接来吸引旅行者吧！",
+        "copyInvite": "复制邀请链接",
+        "copied": "已复制！",
+        "approve": "批准",
+        "decline": "拒绝",
+        "approved": "申请已批准",
+        "declined": "申请已拒绝"
+      },
+      "next": {
+        "title": "下一次出发",
+        "chat": "打开群聊",
+        "edit": "编辑旅行",
+        "view": "查看旅行"
+      }
+    },
+    "tripCard": {
+      "active": "进行中",
+      "full": "已满",
+      "cancelled": "已取消",
+      "completed": "已结束",
+      "startsToday": "今天开始",
+      "startsTomorrow": "明天开始",
+      "startsIn": "{days, plural, other {# 天}}后开始",
+      "seats": "已占 {taken} / {max} 个名额",
+      "edit": "编辑",
+      "editAria": "编辑前往 {city} 的旅行",
+      "requests": "申请",
+      "chat": "群聊"
+    },
     "metaTitle": "组织者 {name}",
     "newOrganizer": "新组织者",
     "heroSelf": "你的第一次冒险正在等你。",

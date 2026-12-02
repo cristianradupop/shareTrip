@@ -58,7 +58,29 @@ export type OrganizerStats = {
   participants: number;
   upcoming: number;
   pendingRequests: number;
+  /** Trips with status active/full that have not departed. */
+  activeTrips: number;
+  /** Of those, the ones still open for joiners (status active). */
+  openTrips: number;
+  /** Joined members on the active trips, and the sum of their max travelers. */
+  seatsTaken: number;
+  seatsTotal: number;
 };
+
+/** A pending join request on one of the organizer's open trips. */
+export type OrganizerPendingRequest = {
+  tripId: string;
+  tripCity: string;
+  tripCountry: string;
+  userId: string;
+  name: string;
+  image: string | null;
+  verified: boolean;
+  requestedAt: string;
+};
+
+/** `GET /api/organizer/stats`: the counters and the nearest upcoming trip (null when none). */
+export type OrganizerStatsResponse = { stats: OrganizerStats; nextTrip: OrganizerTrip | null };
 
 export type JoinerOverview = {
   trips: number;

@@ -16,6 +16,8 @@ import {
   getJoinerOverview,
   getJoinerTripDetail,
   getJoinerTripsPage,
+  getOrganizerNextTrip,
+  getOrganizerPendingRequests,
   getOrganizerStats,
   getOrganizerTripForEdit,
   getOrganizerTrips,
@@ -220,6 +222,47 @@ describe("joiner trip lists select the trip cover", () => {
   ] as [string, () => Promise<unknown>][])("%s selects trips.photo_url", async (_n, run) => {
     const rows = (await sqlsOf(run)).find((q) => q.includes("order by"))!;
     expect(rows.split(` from "trip_members"`)[0]).toContain(`"trips"."photo_url"`);
+  });
+});
+
+// ---------------- Organizer dashboard (specs/organizer-dashboard) ----------------
+
+describe("organizer dashboard SQL", () => {
+  it("getOrganizerStats adds filtered active/open/seat aggregates in the same statement", async () => {
+    const q = await sqlOf(() => getOrganizerStats("o1"));
+    expect(q).toContain(`"trips"."status" in ('active', 'full') and "trips"."departure_date" >= $`);
+    expect(q).toContain(`filter (where "status" = 'active' and "departure_date" >= $`);
+    expect(q).toContain(`sum("max_travelers") filter (where`);
+    // The organizer takes a seat: taken = joined + 1, open = a seat left.
+    expect(q).toContain(`sum(${JOINED} + 1) filter (where`);
+    expect(q).toContain(`and ${JOINED} + 1 < "max_travelers")`);
+  });
+
+  it("getOrganizerNextTrip picks the nearest upcoming, not cancelled trip of the organizer", async () => {
+    const q = await sqlOf(() => getOrganizerNextTrip("o1"));
+    expect(q).toContain(`"trips"."organizer_id" = $`);
+    expect(q).toMatch(/"trips"\."status" (<>|!=) \$/);
+    expect(q).toContain(`"trips"."departure_date" >= $`);
+    expect(q).toContain(`order by "trips"."departure_date" asc, "trips"."id" asc limit $`);
+  });
+
+  it("getOrganizerPendingRequests is one query scoped to the organizer's open trips with pending requests", async () => {
+    const q = await sqlOf(() => getOrganizerPendingRequests("o1", 3));
+    expect(q).toContain(`from "trip_requests"`);
+    expect(q).toContain(`inner join "trips" on "trips"."id" = "trip_requests"."trip_id"`);
+    expect(q).toContain(`inner join "user" on "user"."id" = "trip_requests"."user_id"`);
+    expect(q).toContain(`"trips"."organizer_id" = $`);
+    expect(q).toContain(`"trip_requests"."status" = $`);
+    expect(q).toMatch(/"trips"\."status" (<>|!=) /);
+    expect(q).toContain(`"trips"."departure_date" >= $`);
+    expect(q).toContain(`order by "trip_requests"."created_at" desc`);
+    expect(q).toMatch(/limit \$/);
+  });
+
+  it("getOrganizerPendingRequests correlates verified on the joined user", async () => {
+    const q = await sqlOf(() => getOrganizerPendingRequests("o1", 3));
+    expect(q).toContain(`from "identity_verifications"`);
+    expect(q).toContain(`"identity_verifications"."user_id" = "user"."id"`);
   });
 });
 

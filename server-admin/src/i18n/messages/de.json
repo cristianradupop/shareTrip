@@ -638,6 +638,63 @@
     "memberPage": "Mitgliederseite"
   },
   "organizer": {
+    "dashboard": {
+      "pageTitle": "Organisator",
+      "createTrip": "Neue Reise erstellen",
+      "welcome": "Willkommen zurück, {name}! 👋",
+      "subtitleToday": "Deine nächste Reise beginnt heute",
+      "subtitleTomorrow": "Deine nächste Reise beginnt morgen",
+      "subtitleDays": "Deine nächste Reise beginnt in {days, plural, one {# Tag} other {# Tagen}}",
+      "subtitleNone": "Noch keine Reisen geplant",
+      "kpi": {
+        "activeTrips": "Aktive Reisen",
+        "openForJoiners": "{count, plural, one {# offen für Mitreisende} other {# offen für Mitreisende}}",
+        "travelers": "Reisende insgesamt",
+        "seatsFilled": "{taken} / {total} Plätze belegt",
+        "pending": "Offene Anfragen",
+        "pendingReview": "Zum Prüfen tippen",
+        "pendingNone": "Alles erledigt",
+        "rating": "Bewertung als Organisator"
+      },
+      "trips": {
+        "title": "Deine Reisen",
+        "viewAll": "Alle ansehen →",
+        "emptyTitle": "Du hast noch keine Reise organisiert.",
+        "emptyBody": "Erstelle deine erste Reise und teile sie mit der Community.",
+        "createFirst": "Reise organisieren",
+        "createAnother": "Weitere Reise erstellen"
+      },
+      "requests": {
+        "title": "Offene Anfragen",
+        "empty": "Gerade keine offenen Anfragen — teile den Link deiner Reise, um Reisende zu gewinnen!",
+        "copyInvite": "Einladungslink kopieren",
+        "copied": "Kopiert!",
+        "approve": "Annehmen",
+        "decline": "Ablehnen",
+        "approved": "Anfrage angenommen",
+        "declined": "Anfrage abgelehnt"
+      },
+      "next": {
+        "title": "Nächste Abreise",
+        "chat": "Gruppenchat öffnen",
+        "edit": "Reise bearbeiten",
+        "view": "Reise ansehen"
+      }
+    },
+    "tripCard": {
+      "active": "Aktiv",
+      "full": "Voll",
+      "cancelled": "Abgesagt",
+      "completed": "Abgeschlossen",
+      "startsToday": "Beginnt heute",
+      "startsTomorrow": "Beginnt morgen",
+      "startsIn": "Beginnt in {days, plural, one {# Tag} other {# Tagen}}",
+      "seats": "{taken} von {max} Plätzen belegt",
+      "edit": "Bearbeiten",
+      "editAria": "Reise nach {city} bearbeiten",
+      "requests": "Anfragen",
+      "chat": "Gruppenchat"
+    },
     "metaTitle": "{name}, Organisator",
     "newOrganizer": "Neuer Organisator",
     "heroSelf": "Dein erstes Abenteuer wartet.",

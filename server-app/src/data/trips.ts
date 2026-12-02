@@ -10,7 +10,7 @@ import { isTripFull, viewerJoinState, type AccountGender, type RequestStatus } f
 import { checkCanRate, isTripFinished } from "@/lib/rating-rules";
 import type { TripInput } from "@/lib/validators";
 import { DEFAULT_PAGE_SIZE, pageMeta, type Paging } from "@/shared/pagination";
-import type { FeedPlace, FeedTrip, JoinerOverview, JoinerTrip, JoinerTripDetail, OrganizerStats, OrganizerTrip } from "@/shared/types";
+import type { FeedPlace, FeedTrip, JoinerOverview, JoinerTrip, JoinerTripDetail, OrganizerPendingRequest, OrganizerStats, OrganizerTrip } from "@/shared/types";
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
 
@@ -112,16 +112,63 @@ export async function updateOrganizerTrip(
 }
 
 export async function getOrganizerStats(organizerId: string): Promise<OrganizerStats> {
+  const today = todayIso();
+  const activeTrip = sql`(${trips.status} in ('active', 'full') and ${trips.departureDate} >= ${today})`;
   const [row] = await db
     .select({
       trips: count(trips.id),
       participants: sql<number>`coalesce(sum(${joinedExpr}), 0)`.mapWith(Number),
-      upcoming: sql<number>`count(*) filter (where ${trips.departureDate} >= ${todayIso()} and ${trips.status} <> 'cancelled')`.mapWith(Number),
+      upcoming: sql<number>`count(*) filter (where ${trips.departureDate} >= ${today} and ${trips.status} <> 'cancelled')`.mapWith(Number),
       pendingRequests: sql<number>`coalesce(sum(${pendingOpen()}), 0)`.mapWith(Number),
+      activeTrips: sql<number>`count(*) filter (where ${activeTrip})`.mapWith(Number),
+      // The organizer takes a seat (isTripFull in lib/join-rules.ts): open = active with a seat left, taken = joined + 1.
+      openTrips: sql<number>`count(*) filter (where ${trips.status} = 'active' and ${trips.departureDate} >= ${today} and ${joinedExpr} + 1 < ${trips.maxTravelers})`.mapWith(Number),
+      seatsTaken: sql<number>`coalesce(sum(${joinedExpr} + 1) filter (where ${activeTrip}), 0)`.mapWith(Number),
+      seatsTotal: sql<number>`coalesce(sum(${trips.maxTravelers}) filter (where ${activeTrip}), 0)`.mapWith(Number),
     })
     .from(trips)
     .where(eq(trips.organizerId, organizerId));
-  return row ?? { trips: 0, participants: 0, upcoming: 0, pendingRequests: 0 };
+  return row ?? { trips: 0, participants: 0, upcoming: 0, pendingRequests: 0, activeTrips: 0, openTrips: 0, seatsTaken: 0, seatsTotal: 0 };
+}
+
+/** The organizer's nearest upcoming trip that is not cancelled (any number of trips), or null. */
+export async function getOrganizerNextTrip(organizerId: string): Promise<OrganizerTrip | null> {
+  const [row] = await db
+    .select({ ...getTableColumns(trips), joined: joinedExpr, pending: pendingOpen().mapWith(Number) })
+    .from(trips)
+    .where(and(eq(trips.organizerId, organizerId), ne(trips.status, "cancelled"), gte(trips.departureDate, todayIso())))
+    .orderBy(asc(trips.departureDate), asc(trips.id))
+    .limit(1);
+  return row ? { ...row, createdAt: row.createdAt.toISOString() } : null;
+}
+
+/** The newest pending requests across the organizer's own trips that can still be decided (not cancelled, not departed), in one query. */
+export async function getOrganizerPendingRequests(organizerId: string, limit: number): Promise<OrganizerPendingRequest[]> {
+  const rows = await db
+    .select({
+      tripId: trips.id,
+      tripCity: trips.destinationCity,
+      tripCountry: trips.destinationCountry,
+      userId: user.id,
+      name: sql<string>`${user.firstName} || ' ' || left(${user.lastName}, 1) || '.'`,
+      image: user.image,
+      verified: verifiedExpr(user.id),
+      requestedAt: tripRequests.createdAt,
+    })
+    .from(tripRequests)
+    .innerJoin(trips, eq(trips.id, tripRequests.tripId))
+    .innerJoin(user, eq(user.id, tripRequests.userId))
+    .where(
+      and(
+        eq(trips.organizerId, organizerId),
+        eq(tripRequests.status, "pending"),
+        ne(trips.status, "cancelled"),
+        gte(trips.departureDate, todayIso()),
+      ),
+    )
+    .orderBy(desc(tripRequests.createdAt), desc(tripRequests.tripId), desc(tripRequests.userId))
+    .limit(limit);
+  return rows.map((r) => ({ ...r, verified: Boolean(r.verified), requestedAt: r.requestedAt.toISOString() }));
 }
 
 // ---------------- Joiner dashboard ----------------

@@ -638,6 +638,63 @@
     "memberPage": "Member page"
   },
   "organizer": {
+    "dashboard": {
+      "pageTitle": "Organizer",
+      "createTrip": "Create New Trip",
+      "welcome": "Welcome back, {name}! 👋",
+      "subtitleToday": "Your next trip starts today",
+      "subtitleTomorrow": "Your next trip starts tomorrow",
+      "subtitleDays": "Your next trip starts in {days, plural, one {# day} other {# days}}",
+      "subtitleNone": "No trips planned yet",
+      "kpi": {
+        "activeTrips": "Active trips",
+        "openForJoiners": "{count, plural, one {# open for joiners} other {# open for joiners}}",
+        "travelers": "Total travelers",
+        "seatsFilled": "{taken} / {total} seats filled",
+        "pending": "Pending requests",
+        "pendingReview": "Tap to review",
+        "pendingNone": "All caught up",
+        "rating": "Organizer rating"
+      },
+      "trips": {
+        "title": "Your trips",
+        "viewAll": "View all →",
+        "emptyTitle": "You haven't organized any trips yet.",
+        "emptyBody": "Create your first trip and share it with the community.",
+        "createFirst": "Organize a trip",
+        "createAnother": "Create another trip"
+      },
+      "requests": {
+        "title": "Pending requests",
+        "empty": "No pending requests right now — share your trip link to attract travelers!",
+        "copyInvite": "Copy invite link",
+        "copied": "Copied!",
+        "approve": "Approve",
+        "decline": "Decline",
+        "approved": "Request approved",
+        "declined": "Request declined"
+      },
+      "next": {
+        "title": "Next departure",
+        "chat": "Open group chat",
+        "edit": "Edit trip",
+        "view": "View trip"
+      }
+    },
+    "tripCard": {
+      "active": "Active",
+      "full": "Full",
+      "cancelled": "Cancelled",
+      "completed": "Completed",
+      "startsToday": "Starts today",
+      "startsTomorrow": "Starts tomorrow",
+      "startsIn": "Starts in {days, plural, one {# day} other {# days}}",
+      "seats": "{taken} of {max} seats taken",
+      "edit": "Edit",
+      "editAria": "Edit trip to {city}",
+      "requests": "Requests",
+      "chat": "Group chat"
+    },
     "metaTitle": "{name}, organizer",
     "newOrganizer": "New organizer",
     "heroSelf": "Your first adventure is waiting.",
