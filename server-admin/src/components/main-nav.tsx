@@ -9,7 +9,6 @@ import { getSession } from "@/lib/session";
 
 const links = [
   { href: "/#home", key: "home" },
-  { href: "/#trips", key: "trips" },
   { href: "/#about", key: "about" },
   { href: "/#contact", key: "contact" },
 ] as const;

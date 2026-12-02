@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NEW_TRIP_LOGIN_HREF, homeNewTripUrl, isNewTripOpen } from "./new-trip-url";
+import { JOIN_TRIP_LOGIN_HREF, NEW_TRIP_LOGIN_HREF, homeNewTripUrl, isNewTripOpen } from "./new-trip-url";
 import { safeNext } from "./safe-next";
 
 describe("homeNewTripUrl", () => {
@@ -29,6 +29,14 @@ describe("NEW_TRIP_LOGIN_HREF", () => {
     const next = new URL(NEW_TRIP_LOGIN_HREF, "http://x").searchParams.get("next");
     expect(next).toBe("/?new=1");
     expect(safeNext(next)).toBe("/?new=1");
+  });
+});
+
+describe("JOIN_TRIP_LOGIN_HREF", () => {
+  it("carries next=/#trips and safeNext accepts it", () => {
+    const next = new URL(JOIN_TRIP_LOGIN_HREF, "http://x").searchParams.get("next");
+    expect(next).toBe("/#trips");
+    expect(safeNext(next)).toBe("/#trips");
   });
 });
 
