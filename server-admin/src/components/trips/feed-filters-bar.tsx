@@ -22,6 +22,7 @@ import {
   type FeedFilters,
   type FeedPlace,
 } from "@/lib/feed-filters";
+import { countryName } from "@/lib/country-name";
 import { cn } from "@/lib/utils";
 
 const ALL = "__all__";
@@ -129,6 +130,7 @@ export function FeedFiltersBar({
   children?: ReactNode;
 }) {
   const t = useTranslations("feed");
+  const intlLocale = INTL_LOCALE[useLocale() as Locale];
   const [search, setSearch] = useState("");
   // Shared links may spell a place in any case (the server matches case-insensitively): show the list's spelling.
   const country = canonical(countriesOf(places), filters.country);
@@ -137,8 +139,11 @@ export function FeedFiltersBar({
   const countryItems = useMemo(() => {
     const list = countriesOf(places);
     if (country && !list.includes(country)) list.push(country);
-    return [{ value: ALL, label: t("allCountries") }, ...list.map((c) => ({ value: c, label: c }))];
-  }, [places, country, t]);
+    const items = list
+      .map((c) => ({ value: c, label: countryName(c, intlLocale) }))
+      .sort((a, b) => a.label.localeCompare(b.label, intlLocale));
+    return [{ value: ALL, label: t("allCountries") }, ...items];
+  }, [places, country, t, intlLocale]);
 
   const cityList = useMemo(() => {
     const list = citiesFor(places, country);

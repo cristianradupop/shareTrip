@@ -8,13 +8,14 @@ import { TripCover } from "@/components/trips/trip-cover";
 import { inboxHref } from "@/lib/chat";
 import { RequestStatusBadge } from "@/components/joiner/request-status-badge";
 import { INTL_LOCALE, type Locale } from "@/i18n/config";
+import { countryName } from "@/lib/country-name";
 import { formatDateRange } from "@/lib/format";
 import { canCancelRequest } from "@/lib/joiner";
 
 export function JoinerRequestCard({ request }: { request: JoinerRequest }) {
   const t = useTranslations("joiner");
   const intlLocale = INTL_LOCALE[useLocale() as Locale];
-  const destination = `${request.destinationCity}, ${request.destinationCountry}`;
+  const destination = `${request.destinationCity}, ${countryName(request.destinationCountry, intlLocale)}`;
   return (
     <article className="flex flex-col gap-3 rounded-2xl bg-card p-3 ring-1 ring-border sm:flex-row sm:items-center sm:gap-4">
       <div className="flex min-w-0 flex-1 items-center gap-3">

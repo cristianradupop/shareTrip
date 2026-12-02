@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import type { JoinerTrip } from "server-app/shared";
 import { OrganizerRatingBadge } from "@/components/ratings/organizer-rating-badge";
 import { INTL_LOCALE, type Locale } from "@/i18n/config";
+import { countryName } from "@/lib/country-name";
 import { inboxHref } from "@/lib/chat";
 import { formatDateRange } from "@/lib/format";
 import { joinerTripStatus } from "@/lib/joiner";
@@ -37,7 +38,7 @@ export function JoinerTripCard({ trip }: { trip: JoinerTrip }) {
         </div>
         <div className="[text-shadow:0_1px_8px_rgb(0_0_0/0.45)]">
           <h3 className="text-2xl font-semibold leading-tight">{trip.destinationCity}</h3>
-          <p className="text-sm text-white/85">{trip.destinationCountry}</p>
+          <p className="text-sm text-white/85">{countryName(trip.destinationCountry, intlLocale)}</p>
         </div>
       </div>
       <dl className="grid gap-4 p-5 text-sm sm:grid-cols-2 sm:p-6">
@@ -55,7 +56,7 @@ export function JoinerTripCard({ trip }: { trip: JoinerTrip }) {
           {trip.canRate && trip.organizerId && (
             <ReviewTripDialog
               tripId={trip.id}
-              destination={`${trip.destinationCity}, ${trip.destinationCountry}`}
+              destination={`${trip.destinationCity}, ${countryName(trip.destinationCountry, intlLocale)}`}
               organizerName={trip.organizerName}
             />
           )}

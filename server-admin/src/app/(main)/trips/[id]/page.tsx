@@ -13,6 +13,7 @@ import { UserAvatar } from "@/components/user-menu";
 import { apiFetch } from "@/lib/api";
 import { feedCardView } from "@/lib/feed-card";
 import { INTL_LOCALE, type Locale } from "@/i18n/config";
+import { countryName } from "@/lib/country-name";
 import { enumLabel } from "@/i18n/enum-label";
 import { formatDateRange, formatDay, formatMoney } from "@/lib/format";
 import { metaDescription, tripLengthDays } from "@/lib/trip-detail";
@@ -75,7 +76,7 @@ export default async function TripDetailPage({ params }: PageProps<"/trips/[id]"
           <h1 className="min-w-0 break-words text-4xl font-semibold leading-[1.05] tracking-tight sm:text-6xl">
             {trip.city}
           </h1>
-          <p className="mt-2 min-w-0 break-words text-lg text-white/85">{trip.country}</p>
+          <p className="mt-2 min-w-0 break-words text-lg text-white/85">{countryName(trip.country, intl)}</p>
         </div>
       </section>
 
