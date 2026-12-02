@@ -20,6 +20,7 @@
     "db:studio": "pnpm --filter server-app db:studio",
     "db:seed-admin": "pnpm --filter server-app db:seed-admin",
     "db:seed-demo": "pnpm --filter server-app db:seed-demo",
+    "db:seed-ratings": "pnpm --filter server-app db:seed-ratings",
     "db:setup-storage": "pnpm --filter server-app db:setup-storage",
     "db:backfill-gender": "pnpm --filter server-app db:backfill-gender",
     "db:backfill-audit": "pnpm --filter server-app db:backfill-audit",
