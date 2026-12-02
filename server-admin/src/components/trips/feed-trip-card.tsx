@@ -11,6 +11,7 @@ import { feedCardView, type TransportKey } from "@/lib/feed-card";
 import { isPlainClick } from "@/lib/feed-restore";
 import { INTL_LOCALE, type Locale } from "@/i18n/config";
 import { enumLabel } from "@/i18n/enum-label";
+import { countryName } from "@/lib/country-name";
 import { formatDay, formatMoney } from "@/lib/format";
 import { OrganizerRatingBadge } from "@/components/ratings/organizer-rating-badge";
 import { VerifiedBadge } from "@/components/verified-badge";
@@ -45,6 +46,7 @@ export function FeedTripCard({
   const t = useTranslations("card");
   const tEnums = useTranslations("enums");
   const intlLocale = INTL_LOCALE[useLocale() as Locale];
+  const country = countryName(trip.country, intlLocale);
   const view = feedCardView(trip);
   const TransportIcon = ICONS[view.icon];
   return (
@@ -67,7 +69,7 @@ export function FeedTripCard({
           }
           className="absolute inset-0 z-10 rounded-[1.75rem] outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
-          <span className="sr-only">{t("viewTrip", { city: trip.city, country: trip.country })}</span>
+          <span className="sr-only">{t("viewTrip", { city: trip.city, country })}</span>
         </Link>
       )}
       <div className={cn("relative isolate flex min-h-48 flex-col justify-between overflow-hidden rounded-[1.35rem] bg-gradient-to-br p-4 text-white", view.gradient)}>
@@ -82,7 +84,7 @@ export function FeedTripCard({
         </div>
         <div>
           <h3 className="min-w-0 break-words text-2xl font-semibold leading-tight tracking-tight">{trip.city}</h3>
-          <p className="min-w-0 break-words text-sm text-white/85">{trip.country}</p>
+          <p className="min-w-0 break-words text-sm text-white/85">{country}</p>
         </div>
       </div>
 

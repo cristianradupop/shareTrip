@@ -10,6 +10,7 @@ import type { FeedTrip, JoinState } from "server-app/shared";
 import { trackInteraction } from "@/lib/analytics";
 import { clientFetch } from "@/lib/client-api";
 import { INTL_LOCALE, type Locale } from "@/i18n/config";
+import { countryName } from "@/lib/country-name";
 import { enumLabel } from "@/i18n/enum-label";
 import { formatDateRange, formatMoney } from "@/lib/format";
 import { joinActionView } from "@/lib/join-action";
@@ -97,7 +98,7 @@ export function JoinAction({
       <Dialog open={confirming} onOpenChange={(open) => !busy && setConfirming(open)}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>{t("dialogTitle", { city: trip.city, country: trip.country })}</DialogTitle>
+            <DialogTitle>{t("dialogTitle", { city: trip.city, country: countryName(trip.country, intlLocale) })}</DialogTitle>
             <DialogDescription>{t("dialogBody", { name: trip.organizerName })}</DialogDescription>
           </DialogHeader>
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
