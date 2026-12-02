@@ -1,7 +1,9 @@
 ﻿import { ArrowRight, CalendarDays, Compass, Plane } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import Image from "next/image";
 import Link from "next/link";
+import balloonsPhoto from "../../../../public/photos/balloons.jpg";
 import { JoinerRequestCard } from "@/components/joiner/joiner-request-card";
 import { JoinerTripCard } from "@/components/joiner/joiner-trip-card";
 import { QuickGuide } from "@/components/joiner/quick-guide";
@@ -37,20 +39,27 @@ export default async function JoinerPage() {
 
   return (
     <div className="space-y-8">
-      <section className="relative overflow-hidden rounded-[2rem] bg-card p-6 ring-1 ring-border sm:p-8 lg:p-10">
-        <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-br from-primary/15 via-primary/5 to-transparent" />
-        <p className="relative text-sm font-medium">{t("eyebrow")}</p>
+      <section className="relative isolate overflow-hidden rounded-[2rem] bg-card p-6 shadow-sm ring-1 ring-border sm:p-8 lg:p-10">
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-br from-primary/15 via-primary/5 to-transparent" />
+        {/* Scenic photo on the right (md and up), faded into the card so the text side stays clean. */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 right-0 -z-10 hidden w-[60%] opacity-90 [mask-image:linear-gradient(to_right,transparent,black_55%)] md:block"
+        >
+          <Image src={balloonsPhoto} alt="" fill placeholder="blur" sizes="(max-width: 1280px) 60vw, 760px" className="object-cover" />
+        </div>
+        <p className="relative text-sm font-medium text-primary">{t("eyebrow")}</p>
         <h1 className="relative mt-2 max-w-2xl text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">{t("heading", { name: user.firstName })}</h1>
-        <p className="relative mt-3 max-w-xl text-sm leading-relaxed sm:text-base">{t("lead")}</p>
+        <p className="relative mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">{t("lead")}</p>
         <Link href="/#trips" data-track="joiner-explore" className="group relative mt-6 inline-flex h-12 items-center gap-3 rounded-full bg-primary py-1 pl-5 pr-1.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90">
           {t("explore")} <span className="flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground"><ArrowRight className="size-4" /></span>
         </Link>
       </section>
 
       <section aria-label={t("summaryLabel")} className="grid gap-4 sm:grid-cols-3">
-        <SummaryCard icon={<Plane className="size-5" />} value={overview.trips} label={t("summary.trips")} href="/joiner/trips" track="joiner-summary-trips" tone="primary" />
-        <SummaryCard icon={<CalendarDays className="size-5" />} value={overview.upcoming} label={t("summary.upcoming")} href="/joiner/trips" track="joiner-summary-upcoming" tone="primary" />
-        <SummaryCard icon={<Compass className="size-5" />} value={overview.requests.pending} label={t("summary.pending")} href="/joiner/requests" track="joiner-summary-pending" tone="card" />
+        <SummaryCard icon={<Plane className="size-5" />} value={overview.trips} label={t("summary.trips")} href="/joiner/trips" track="joiner-summary-trips" tone="blue" />
+        <SummaryCard icon={<CalendarDays className="size-5" />} value={overview.upcoming} label={t("summary.upcoming")} href="/joiner/trips" track="joiner-summary-upcoming" tone="emerald" />
+        <SummaryCard icon={<Compass className="size-5" />} value={overview.requests.pending} label={t("summary.pending")} href="/joiner/requests" track="joiner-summary-pending" tone="amber" />
       </section>
 
       <QuickGuide profileComplete={profileComplete} hasRequested={hasRequested} hasChatted={chat.hasSent} />
@@ -101,15 +110,22 @@ export default async function JoinerPage() {
   );
 }
 
-function SummaryCard({ icon, value, label, href, track, tone }: { icon: React.ReactNode; value: number; label: string; href: string; track: string; tone: "primary" | "card" }) {
-  const styles = {
-    primary: "bg-primary text-primary-foreground",
-    card: "bg-card text-card-foreground ring-1 ring-border",
-  };
+// One card style for all three metrics: white, soft border and shadow, a coloured icon badge per metric.
+const SUMMARY_ICON = {
+  blue: "bg-blue-500/12 text-blue-600 dark:text-blue-300",
+  emerald: "bg-emerald-500/12 text-emerald-600 dark:text-emerald-300",
+  amber: "bg-amber-500/15 text-amber-600 dark:text-amber-300",
+} as const;
+
+function SummaryCard({ icon, value, label, href, track, tone }: { icon: React.ReactNode; value: number; label: string; href: string; track: string; tone: keyof typeof SUMMARY_ICON }) {
   return (
-    <Link href={href} data-track={track} className={`flex min-h-36 flex-col justify-between rounded-[1.5rem] p-5 transition-transform hover:-translate-y-0.5 ${styles[tone]}`}>
-      <span className={`flex size-10 items-center justify-center rounded-full ${tone === "card" ? "bg-muted text-foreground" : "bg-white/12"}`}>{icon}</span>
-      <span><span className="block text-3xl font-semibold leading-none">{value}</span><span className={`mt-2 block text-sm ${tone === "card" ? "text-muted-foreground" : "opacity-80"}`}>{label}</span></span>
+    <Link
+      href={href}
+      data-track={track}
+      className="flex min-h-36 flex-col justify-between rounded-[1.5rem] border border-border bg-card p-5 text-card-foreground shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md sm:p-6"
+    >
+      <span className={`flex size-11 items-center justify-center rounded-2xl ${SUMMARY_ICON[tone]}`}>{icon}</span>
+      <span><span className="block text-3xl font-semibold leading-none">{value}</span><span className="mt-2 block text-sm text-muted-foreground">{label}</span></span>
     </Link>
   );
 }
