@@ -24,7 +24,7 @@ jobs:
     steps:
       - name: Pages answer, protected area redirects, API is reachable through the rewrite
         env:
-          URL: https://share-trip-inky.vercel.app
+          URL: https://www.sharetrip.win
         run: |
           set -euo pipefail
           code() { curl -s -o /dev/null -w '%{http_code}' --retry 3 --retry-delay 5 "$@"; }

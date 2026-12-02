@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-TripTogether (workspace `tripshare`: `server-app` + `server-admin`): Next.js 16 / React 19 proof-of-concept where users organize or join trips. Two-person course project, demoed live. Live at https://share-trip-inky.vercel.app (Vercel Hobby, two projects, auto-deploy from `main`, region `fra1`). The user prefers answers in Romanian. Hosting must stay free: no Docker, VPS or workers. See `README.md` for setup, demo logins, zone owners and the two Vercel projects.
+TripTogether (workspace `tripshare`: `server-app` + `server-admin`): Next.js 16 / React 19 proof-of-concept where users organize or join trips. Two-person course project, demoed live. Live at https://www.sharetrip.win (domain registered on Cloudflare, DNS-only CNAMEs to Vercel; `sharetrip.win` and the old https://share-trip-inky.vercel.app redirect to it; Vercel Hobby, two projects, auto-deploy from `main`, region `fra1`). The user prefers answers in Romanian. Hosting must stay free: no Docker, VPS or workers. See `README.md` for setup, demo logins, zone owners and the two Vercel projects.
 
 ## Next.js is not the one you know
 
