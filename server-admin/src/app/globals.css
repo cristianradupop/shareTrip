@@ -12,6 +12,9 @@
   --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
   --font-heading: var(--font-sans);
   --color-ink: var(--ink);
+  --color-sand: var(--sand);
+  --color-charcoal: #1c1917;
+  --color-coral: #e8957f;
   --color-ink-foreground: var(--ink-foreground);
   --color-joiner: var(--joiner);
   --color-joiner-foreground: var(--joiner-foreground);
@@ -66,6 +69,7 @@
   --joiner: oklch(0.56 0.147 262.5);
   --joiner-foreground: oklch(0.99 0 0);
   --ink: oklch(0.09 0.01 265);
+  --sand: #faf7f2;
   --ink-foreground: oklch(0.98 0.001 0);
   --secondary: oklch(0.98 0.001 0);
   --secondary-foreground: oklch(0.4 0.01 265);
@@ -106,6 +110,7 @@
   --joiner: oklch(0.6 0.16 262.5);
   --joiner-foreground: oklch(0.99 0 0);
   --ink: oklch(0.09 0.008 265);
+  --sand: #241e1a;
   --ink-foreground: oklch(0.97 0.003 0);
   --secondary: oklch(0.23 0.012 265);
   --secondary-foreground: oklch(0.97 0.003 0);
@@ -142,6 +147,19 @@
   html {
     @apply font-sans;
   }
+}
+
+/* Warm accent for the Contact section: terracotta instead of blue, dark enough for white button text (AA). */
+.warm {
+  --primary: #b8492f;
+  --primary-foreground: #ffffff;
+  --ring: #b8492f;
+}
+.dark .warm {
+  --card: #1c1917;
+  --primary: #e06d53;
+  --primary-foreground: #1c1917;
+  --ring: #e06d53;
 }
 
 /* A slow marquee for the footer wordmark; paused for people who prefer less motion. */

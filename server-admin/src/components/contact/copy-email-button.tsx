@@ -32,7 +32,7 @@ export function CopyEmailButton({ email }: { email: string }) {
         type="button"
         onClick={copy}
         data-track="contact-copy-email"
-        className="inline-flex h-12 max-w-full items-center gap-2.5 rounded-full bg-white px-6 text-sm font-semibold text-ink transition-colors hover:bg-white/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        className="inline-flex h-9 max-w-full items-center gap-2 rounded-full bg-card px-4 text-sm font-medium text-foreground shadow-sm ring-1 ring-primary/20 transition-colors hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
         {copied ? <Check aria-hidden className="size-4 shrink-0 text-primary" /> : <Copy aria-hidden className="size-4 shrink-0 text-primary" />}
         <span>{copied ? t("copied") : t("copyEmail")}</span>
