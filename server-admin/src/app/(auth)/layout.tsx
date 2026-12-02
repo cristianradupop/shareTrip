@@ -1,16 +1,18 @@
+import { getTranslations } from "next-intl/server";
 import Image from "next/image";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import alpsPhoto from "../../../public/photos/alps-clouds.jpg";
 
 // Split screen: a big rounded photo on the left (wide screens), the form on the right.
-export default function AuthLayout({ children }: LayoutProps<"/">) {
+export default async function AuthLayout({ children }: LayoutProps<"/">) {
+  const t = await getTranslations("auth.layout");
   return (
     <div className="mx-auto grid min-h-screen w-full max-w-[1920px] gap-3 p-3 sm:gap-4 sm:p-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <aside className="relative isolate hidden overflow-hidden rounded-[2rem] bg-ink text-white lg:flex lg:flex-col lg:justify-between lg:p-10">
         <Image
           src={alpsPhoto}
-          alt="Snowy mountain peaks above a sea of clouds at sunset"
+          alt={t("photoAlt")}
           fill
           priority
           placeholder="blur"
@@ -21,9 +23,9 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
         <Logo className="[&_span_span]:text-white" />
         <div>
           <p className="max-w-md text-4xl font-semibold leading-tight tracking-tight xl:text-5xl">
-            Every great trip starts with the right people.
+            {t("headline")}
           </p>
-          <p className="mt-4 max-w-sm text-white/75">Organize your own adventure or join a crew that is already on its way.</p>
+          <p className="mt-4 max-w-sm text-white/75">{t("subline")}</p>
         </div>
       </aside>
 

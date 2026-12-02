@@ -1,0 +1,55 @@
+import { useTranslations } from "next-intl";
+import {
+  PASSWORDS_DIFFER,
+  PASSWORD_RESET_DONE,
+  PHONE_FORMAT_MESSAGE,
+  RESET_LINK_INVALID,
+  RESET_REQUEST_SENT,
+} from "server-app/shared";
+
+/** The exact English text of the shared zod messages, mapped to the `validation.*` key that translates it. */
+export const VALIDATION_KEYS: Record<string, string> = {
+  // Depends on zod's English locale text; guarded by the "signup empty" test.
+  "Invalid input: expected string, received undefined": "validation.required",
+  "Username or email is required": "validation.identifierRequired",
+  "Username or email is too long": "validation.identifierTooLong",
+  "Password is required": "validation.passwordRequired",
+  "Enter a valid email address": "validation.emailInvalid",
+  "At least 10 characters": "validation.passwordMin",
+  "At most 128 characters": "validation.passwordMax",
+  "Add a lowercase letter": "validation.passwordLower",
+  "Add an uppercase letter": "validation.passwordUpper",
+  "Add a number": "validation.passwordNumber",
+  "Pick a valid date": "validation.dateInvalid",
+  "Birth date must be in the past": "validation.birthDatePast",
+  "Choose your gender": "validation.genderRequired",
+  "At least 3 characters": "validation.usernameMin",
+  "At most 30 characters": "validation.usernameMax",
+  "Letters, numbers, _ and . only": "validation.usernameChars",
+  "First name is required": "validation.firstNameRequired",
+  "First name is too long": "validation.firstNameTooLong",
+  "Last name is required": "validation.lastNameRequired",
+  "Last name is too long": "validation.lastNameTooLong",
+  "Address is required": "validation.addressRequired",
+  "Address is too long": "validation.addressTooLong",
+  [PHONE_FORMAT_MESSAGE]: "validation.phoneFormat",
+  [PASSWORDS_DIFFER]: "validation.passwordsDiffer",
+  [RESET_LINK_INVALID]: "validation.resetLinkInvalid",
+  [RESET_REQUEST_SENT]: "validation.resetRequestSent",
+  [PASSWORD_RESET_DONE]: "validation.passwordResetDone",
+};
+
+/** The `validation.*` key of a known English message, or undefined for an empty or unknown one. */
+export function validationKey(msg?: string): string | undefined {
+  if (!msg) return undefined;
+  return Object.hasOwn(VALIDATION_KEYS, msg) ? VALIDATION_KEYS[msg] : undefined;
+}
+
+/** Translates a known shared validation message; an unknown one (e.g. from the API) is returned unchanged. */
+export function useValidationMessage(): (msg?: string) => string | undefined {
+  const t = useTranslations();
+  return (msg) => {
+    const key = validationKey(msg);
+    return key ? t(key) : msg;
+  };
+}

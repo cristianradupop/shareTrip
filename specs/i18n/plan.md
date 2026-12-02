@@ -114,14 +114,14 @@ Use next-intl in server-admin without i18n routing.
   - files: the 6 json files, `messages.test.ts`
   - tests: parity; ru `card.spotsLeft` for 1, 3, 5 and 21 uses the one/few/many forms; zh, da and de render without throwing.
   - done when: `pnpm check` is green, and nothing overflows at 360px and desktop width (DE, RU, ZH) in the header, switcher, card, badges and buttons.
-- [ ] T7 (PR2) Auth pages and validation
+- [x] T7 (PR2) Auth pages and validation
   - files:
     - `(auth)/{login,signup,forgot-password,reset-password}/page.tsx`, `(auth)/layout.tsx`, `components/auth/*.tsx`.
     - `src/i18n/validation.ts`: `VALIDATION_KEYS: Record<string,string>` maps each English shared message to a `validation.*` key; `useValidationMessage(): (msg?: string) => string | undefined` returns an unknown message unchanged.
     - en.json: `auth`, `validation`, `enums.accountGender`, and `auth.idCheck.<IdCheckCode>` for ID_CHECK_MESSAGES.
   - tests (`validation.test.ts`): feed bad inputs to loginSchema, signUpFormSchema, forgotPasswordSchema and resetPasswordFormSchema (plus PASSWORDS_DIFFER, RESET_LINK_INVALID, RESET_REQUEST_SENT and PASSWORD_RESET_DONE), and assert that every issue message maps to an existing en key.
   - done when: the forms show localized errors, and the existing English auth e2e stay green.
-- [ ] T8 (PR2) Translate the auth and validation keys in the 6 locales
+- [x] T8 (PR2) Translate the auth and validation keys in the 6 locales
   - tests: parity; e2e on `/login` with `locale: "fr-FR"` gives `html[lang=fr]` and a heading other than "Welcome back".
   - done when: `pnpm check` and `pnpm e2e` are green.
 
@@ -142,3 +142,5 @@ Use next-intl in server-admin without i18n routing.
 
 ## Run notes
 - VERIFY/REVIEW round 1: zh `home.destinations` printed the number twice (ICU `#` after a number the page already shows), the anonymous 360px header clipped the Login button (logo wordmark + switcher + toggle), switcher items lacked the "DE — Deutsch" code, some in-scope strings and alts stayed English, untagged buttons were logged by translated text, next-intl's skipped build scripts were implicit → tests added (no `#`, merge fallback, join label coverage, item label), wordmark sr-only below sm, data-track added, allowBuilds false; re-verified at 360px in 5 locales.
+- REVIEW PR2 round 1: the signup gender SelectTrigger had no data-track (learnings rule hit again, third time), the password toggle aria-label was hard-coded English, the fr-FR e2e only asserted "not English" → data-track added, toggle translated in 7 files, e2e asserts the fr.json text. The "email > 254 chars untranslated" finding was wrong (the .max issue reuses the custom message) and stays as a regression test.
+- REVIEW PR2 round 2: translated strings stored in client state (login wrongCredentials, signup photo/id errors, idNotice) stayed in the old language after a footer switch, because router.refresh() keeps client state → store keys/codes in state and translate at render time.

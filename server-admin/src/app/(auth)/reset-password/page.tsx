@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { InvalidResetLink } from "@/components/auth/invalid-reset-link";
 import { ResetPasswordForm } from "@/components/auth/reset-password-form";
 import { apiFetch } from "@/lib/api";
 import { resetTokenSchema } from "server-app/shared";
 
 // The token is in the URL: never send it on as a Referer header.
-export const metadata: Metadata = { title: "Reset password", referrer: "no-referrer" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("auth.meta"))("reset"), referrer: "no-referrer" };
+}
 
 async function isTokenValid(token: string): Promise<boolean> {
   try {
@@ -23,14 +26,15 @@ async function isTokenValid(token: string): Promise<boolean> {
 
 export default async function ResetPasswordPage({ searchParams }: PageProps<"/reset-password">) {
   const { token } = await searchParams;
+  const t = await getTranslations("auth.reset");
   // A missing or malformed token is invalid without asking the API.
   const parsed = resetTokenSchema.safeParse(token);
   const valid = parsed.success && (await isTokenValid(parsed.data));
 
   return (
     <>
-      <h1 className="mb-2 text-4xl font-semibold tracking-tight">Choose a new password</h1>
-      <p className="mb-8 text-muted-foreground">You will be signed out everywhere and asked to log in again.</p>
+      <h1 className="mb-2 text-4xl font-semibold tracking-tight">{t("heading")}</h1>
+      <p className="mb-8 text-muted-foreground">{t("body")}</p>
       {valid && parsed.success ? <ResetPasswordForm token={parsed.data} /> : <InvalidResetLink />}
     </>
   );

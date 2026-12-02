@@ -1,14 +1,15 @@
+import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { RESET_LINK_INVALID } from "server-app/shared";
 
 export function InvalidResetLink() {
+  const t = useTranslations();
   return (
     <div className="space-y-4">
       <p className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive" role="alert">
-        {RESET_LINK_INVALID}
+        {t("validation.resetLinkInvalid")}
       </p>
-      <Link href="/forgot-password" className="block text-center text-sm font-medium text-primary hover:underline">
-        Request a new link
+      <Link href="/forgot-password" data-track="reset-request-new-link" className="block text-center text-sm font-medium text-primary hover:underline">
+        {t("auth.reset.requestNew")}
       </Link>
     </div>
   );
