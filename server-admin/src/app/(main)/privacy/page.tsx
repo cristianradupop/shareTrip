@@ -1,3 +1,4 @@
+import { CONTACT_EMAIL } from "@/lib/contact-info";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
@@ -34,7 +35,7 @@ export default async function PrivacyPage() {
       <p className="mt-2">
         {t.rich("controllerBody", {
           mail: (chunks) => (
-            <a className="underline underline-offset-4" href="mailto:contact@triptogether.example">
+            <a className="underline underline-offset-4" href={`mailto:${CONTACT_EMAIL}`}>
               {chunks}
             </a>
           ),

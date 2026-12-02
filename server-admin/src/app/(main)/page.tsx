@@ -1,4 +1,4 @@
-import { BadgeCheck, ChevronDown, MapPinned, MessagesSquare, ShieldCheck, Ticket, UserCheck, Users, Wallet } from "lucide-react";
+import { BadgeCheck, ChevronDown, CircleQuestionMark, Mail, MapPinned, MessagesSquare, Phone, ShieldCheck, Ticket, UserCheck, Users, Wallet } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -6,11 +6,13 @@ import { getTranslations } from "next-intl/server";
 import { ArrowBadge } from "@/components/arrow-badge";
 import { ContactForm } from "@/components/contact/contact-form";
 import { CopyEmailButton } from "@/components/contact/copy-email-button";
+import { SocialLinks } from "@/components/contact/social-links";
 import { MainNav } from "@/components/main-nav";
 import { FeedClient } from "@/components/trips/feed-client";
 import { HomeOrganizeButton } from "@/components/trips/home-organize-button";
 import { FeedCounter, FeedCounterProvider } from "@/components/trips/feed-counter";
 import { apiGet } from "@/lib/api";
+import { CONTACT_EMAIL, CONTACT_PHONE } from "@/lib/contact-info";
 import { hasFilters, parseFilters, type FeedPlace } from "@/lib/feed-filters";
 import { feedQuery } from "@/lib/feed-state";
 import { JOIN_TRIP_LOGIN_HREF, NEW_TRIP_LOGIN_HREF } from "@/lib/new-trip-url";
@@ -49,7 +51,6 @@ const ABOUT_STATS = [
 
 const FAQ = ["join", "booking", "verify", "ratings"] as const;
 
-const CONTACT_EMAIL = "contact@triptogether.example";
 
 export default async function HomePage({ searchParams }: PageProps<"/">) {
   const query = await searchParams;
@@ -311,29 +312,53 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
       {/* CONTACT */}
       <section
         id="contact"
-        className="grid scroll-mt-4 gap-10 rounded-[2rem] bg-primary p-7 text-primary-foreground sm:p-10 md:grid-cols-2 md:items-center lg:gap-16"
+        className="warm grid scroll-mt-4 gap-10 rounded-[2rem] bg-sand bg-gradient-to-br from-primary/15 via-transparent to-primary/5 p-7 text-foreground ring-1 ring-primary/10 sm:p-10 md:grid-cols-2 md:items-center lg:gap-16"
       >
         <div className="min-w-0">
-          <span className="inline-block rounded-full bg-white/15 px-4 py-1.5 text-xs font-medium">{t("contactBadge")}</span>
+          <span className="inline-block rounded-full bg-primary/10 px-4 py-1.5 text-xs font-medium text-foreground">{t("contactBadge")}</span>
           <h2 className="mt-5 break-words text-4xl font-semibold tracking-tight sm:text-5xl">{t("contactHeading")}</h2>
-          <p className="mt-4 max-w-md text-lg text-primary-foreground/85">{t("contactBody")}</p>
-          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-            <CopyEmailButton email={CONTACT_EMAIL} />
-            <a
-              href="#faq"
-              data-track="contact-jump-faq"
-              className="rounded-md text-sm font-medium underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-            >
-              {t("jumpFaq")}
-            </a>
-          </div>
-          <p className="mt-3 break-all text-sm text-primary-foreground/80">{CONTACT_EMAIL}</p>
-          <p className="mt-8 text-xs text-primary-foreground/75">{t("demoNotice")}</p>
+          <p className="mt-4 max-w-md text-lg text-foreground/75">{t("contactBody")}</p>
+          <ul className="mt-8 space-y-4">
+            <li className="flex items-center gap-4">
+              <ContactIcon><Mail aria-hidden className="size-5" /></ContactIcon>
+              <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
+                <span className="min-w-0">
+                  <span className="block text-xs text-foreground/70">{t("emailLabel")}</span>
+                  <a href={`mailto:${CONTACT_EMAIL}`} data-track="contact-email" className="text-sm font-medium break-all sm:text-base underline-offset-4 hover:text-primary hover:underline">
+                    {CONTACT_EMAIL}
+                  </a>
+                </span>
+                <CopyEmailButton email={CONTACT_EMAIL} />
+              </div>
+            </li>
+            <li className="flex items-center gap-4">
+              <ContactIcon><Phone aria-hidden className="size-5" /></ContactIcon>
+              <span>
+                <span className="block text-xs text-foreground/70">{t("phoneLabel")}</span>
+                <a href={`tel:${CONTACT_PHONE}`} data-track="contact-phone" className="font-medium underline-offset-4 hover:text-primary hover:underline">
+                  {CONTACT_PHONE}
+                </a>
+              </span>
+            </li>
+            <li className="flex items-center gap-4">
+              <ContactIcon><CircleQuestionMark aria-hidden className="size-5" /></ContactIcon>
+              <a href="#faq" data-track="contact-jump-faq" className="font-medium underline-offset-4 hover:text-primary hover:underline">
+                {t("jumpFaq")}
+              </a>
+            </li>
+          </ul>
+          <p className="mt-8 mb-3 text-sm font-medium">{t("followUs")}</p>
+          <SocialLinks track="contact" className="bg-card text-primary shadow-sm ring-1 ring-primary/15 hover:bg-primary hover:text-primary-foreground" />
+          <p className="mt-8 text-xs text-foreground/70">{t("demoNotice")}</p>
         </div>
-        <div className="relative min-w-0 rounded-[1.5rem] bg-card p-6 text-card-foreground sm:p-8">
+        <div className="relative min-w-0 rounded-[1.5rem] bg-card p-6 text-card-foreground shadow-xl shadow-primary/10 sm:p-8">
           <ContactForm />
         </div>
       </section>
     </main>
   );
+}
+
+function ContactIcon({ children }: { children: React.ReactNode }) {
+  return <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">{children}</span>;
 }
