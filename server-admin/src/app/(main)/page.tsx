@@ -13,7 +13,7 @@ import { FeedCounter, FeedCounterProvider } from "@/components/trips/feed-counte
 import { apiGet } from "@/lib/api";
 import { hasFilters, parseFilters, type FeedPlace } from "@/lib/feed-filters";
 import { feedQuery } from "@/lib/feed-state";
-import { NEW_TRIP_LOGIN_HREF } from "@/lib/new-trip-url";
+import { JOIN_TRIP_LOGIN_HREF, NEW_TRIP_LOGIN_HREF } from "@/lib/new-trip-url";
 import { getSession } from "@/lib/session";
 import type { FeedTrip } from "server-app/shared";
 import { cn } from "@/lib/utils";
@@ -128,7 +128,8 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
                 </Link>
               )}
               <Link
-                href="/#trips"
+                href={session ? "/#trips" : JOIN_TRIP_LOGIN_HREF}
+                data-track="home-join"
                 className="group inline-flex h-12 items-center gap-3 rounded-full py-1 pl-6 pr-1.5 text-sm font-semibold text-white ring-1 ring-white/40 backdrop-blur-md transition-colors hover:bg-white/10"
               >
                 <MapPinned className="size-4" /> {t("join")} <ArrowBadge direction="right" tone="light" className="size-9" />

@@ -28,6 +28,15 @@ test("Organize a trip without a session links to /login with next=/?new=1", asyn
   expect(new URL(page.url()).searchParams.get("next")).toBe("/?new=1");
 });
 
+test("Join a trip without a session links to /login with next=/#trips; the navbar has no Trips or Dashboard", async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: "tt_consent", value: "1.denied", url: baseURL! }]);
+  await page.goto("/");
+  await expect(page.locator("header nav a")).toHaveText(["Home", "About", "Contact"]);
+  await page.locator('a[data-track="home-join"]').click();
+  await expect(page).toHaveURL(/\/login\?/);
+  expect(new URL(page.url()).searchParams.get("next")).toBe("/#trips");
+});
+
 test("/?new=1 without a session opens no create form", async ({ page, context, baseURL }) => {
   await context.addCookies([{ name: "tt_consent", value: "1.denied", url: baseURL! }]);
   const res = await page.goto("/?new=1");
