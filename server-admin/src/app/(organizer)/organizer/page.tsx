@@ -1,4 +1,4 @@
-import { Briefcase, CalendarClock, Inbox, Star, Users } from "lucide-react";
+import { Briefcase, CalendarClock, Inbox, MapPin, Star, Users } from "lucide-react";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -9,6 +9,7 @@ import { CreateTripButton } from "@/components/trips/create-trip-dialog";
 import { EditTripButton } from "@/components/trips/edit-trip-button";
 import { OrganizerRequestActions } from "@/components/trips/organizer-request-actions";
 import { OrganizerTripCard } from "@/components/trips/organizer-trip-card";
+import { TripCover } from "@/components/trips/trip-cover";
 import { buttonVariants } from "@/components/ui/button";
 import { UserAvatar } from "@/components/user-menu";
 import { VerifiedBadge } from "@/components/verified-badge";
@@ -41,8 +42,7 @@ export default async function OrganizerDashboard({ searchParams }: PageProps<"/o
   ]);
 
   const today = todayUtc();
-  // Taken from the newest 6 trips only: with more than 6 trips an earlier departure outside them is missed.
-  const next = nextTrip;
+  const next = nextTrip; // the nearest upcoming trip across all of the organizer's trips (server-side)
   const nextLeft = next ? countdown(next.departureDate, today) : null;
 
   function countdownText(c: Countdown): string {
@@ -59,12 +59,34 @@ export default async function OrganizerDashboard({ searchParams }: PageProps<"/o
 
   return (
     <div className="space-y-8">
-      <header className="flex flex-wrap items-center justify-between gap-4 pt-2">
-        <div>
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("welcome", { name: user.firstName })}</h1>
-          <p className="mt-1 text-muted-foreground">{subtitle}</p>
+      <header className="relative isolate overflow-hidden rounded-[2rem] bg-card p-6 shadow-sm ring-1 ring-border sm:p-8 lg:p-10">
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-br from-primary/15 via-primary/5 to-transparent" />
+        {/* Phones: the same photo, softly behind the text. */}
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-20 opacity-25 md:hidden">
+          <TripCover seed={next?.destinationCity ?? "TripTogether"} photoUrl={next?.photoUrl} sizes="100vw" />
         </div>
-        <CreateTripButton defaultOpen={openNew === "1"} label={t("createTrip")} />
+        {/* The next trip's own cover (or a travel photo), faded into the card so the text side stays readable. */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 right-0 -z-10 hidden w-[60%] [mask-image:linear-gradient(to_right,transparent,black_55%)] md:block"
+        >
+          <TripCover seed={next?.destinationCity ?? "TripTogether"} photoUrl={next?.photoUrl} sizes="(max-width: 1280px) 60vw, 760px" />
+        </div>
+        <div className="relative flex min-h-36 flex-col justify-center gap-5 sm:min-h-44">
+          <div className="max-w-xl">
+            <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("welcome", { name: user.firstName })}</h1>
+            <p className="mt-2 text-muted-foreground sm:text-lg">{subtitle}</p>
+          </div>
+          <div>
+            <CreateTripButton defaultOpen={openNew === "1"} label={t("createTrip")} />
+          </div>
+        </div>
+        {next && (
+          <p className="absolute bottom-4 right-4 hidden items-center gap-1.5 rounded-full bg-black/45 px-3 py-1.5 text-xs font-medium text-white backdrop-blur md:inline-flex">
+            <MapPin className="size-3.5" aria-hidden />
+            {next.destinationCity}, {next.destinationCountry} · {formatDateRange(next.departureDate, next.returnDate, intlLocale)}
+          </p>
+        )}
       </header>
 
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
