@@ -7,6 +7,7 @@ import { cache } from "react";
 import { MainNav } from "@/components/main-nav";
 import { TripCover } from "@/components/trips/trip-cover";
 import { TripDetailJoin } from "@/components/trips/trip-detail-join";
+import { TranslatableText } from "@/components/trips/translatable-text";
 import { buttonVariants } from "@/components/ui/button";
 import { UserAvatar } from "@/components/user-menu";
 import { apiFetch } from "@/lib/api";
@@ -86,7 +87,9 @@ export default async function TripDetailPage({ params }: PageProps<"/trips/[id]"
         <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
           <div className="min-w-0">
             <h2 className="text-sm font-medium text-primary">{t("about")}</h2>
-            <p className="mt-3 whitespace-pre-line break-words text-lg leading-relaxed">{trip.theme}</p>
+            <div className="mt-3">
+              <TranslatableText text={trip.theme} className="whitespace-pre-line break-words text-lg leading-relaxed" />
+            </div>
 
             <div className="mt-8 flex items-center gap-3">
               <UserAvatar name={trip.organizerName} image={trip.organizerImage} className="size-10" />

@@ -104,7 +104,10 @@
     "coverAltAuto": "{city}的旅行照片"
   },
   "auth": {
-    "passwordToggle": { "show": "显示密码", "hide": "隐藏密码" },
+    "passwordToggle": {
+      "show": "显示密码",
+      "hide": "隐藏密码"
+    },
     "meta": {
       "login": "登录",
       "signup": "创建账号",
@@ -501,6 +504,7 @@
     "processorSupabase": "Supabase：数据库和照片存储（区域：法兰克福，欧盟）。",
     "processorVercel": "Vercel：托管（区域 fra1，法兰克福）。",
     "processorGoogle": "Google（Gmail）：发送密码重置邮件，因此会收到你的邮箱地址和重置链接。每封邮件的副本会保留在发件人的“已发送”文件夹中（你的地址和一个最长 1 小时有效的链接）。",
+    "translation": "旅行描述的“翻译”按钮（仅限桌面版 Chrome）：翻译在你的设备上由浏览器内置的翻译功能完成。TripTogether 不会发送任何内容，Chrome 首次使用时可能会从 Google 下载语言模型。",
     "rightsHeading": "你的权利",
     "rightsBody": "你可以通过联系上述联系方式，要求访问、更正、删除、限制处理或获取你的数据副本，并可反对基于合法利益的处理。你可以随时通过页脚的“Cookie 设置”按钮撤回同意。你也可以向罗马尼亚数据保护机构 ANSPDCP（dataprotection.ro）投诉。",
     "signals": "如果你的浏览器发送了“全球隐私控制”（Global Privacy Control）或“请勿跟踪”（Do Not Track）信号，我们会将其视为拒绝分析。",
@@ -554,5 +558,13 @@
     "colUse": "用途",
     "colLicense": "许可证",
     "hosting": "托管与基础设施：Vercel 和 Supabase。图片：Unsplash。"
+  },
+  "translate": {
+    "translate": "翻译",
+    "showOriginal": "查看原文",
+    "note": "由你的浏览器翻译",
+    "downloading": "正在下载语言… {percent}%",
+    "translating": "正在翻译…",
+    "unavailable": "无法翻译"
   }
 }

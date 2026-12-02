@@ -104,7 +104,10 @@
     "coverAltAuto": "Reisefoto für {city}"
   },
   "auth": {
-    "passwordToggle": { "show": "Passwort anzeigen", "hide": "Passwort verbergen" },
+    "passwordToggle": {
+      "show": "Passwort anzeigen",
+      "hide": "Passwort verbergen"
+    },
     "meta": {
       "login": "Anmelden",
       "signup": "Konto erstellen",
@@ -501,6 +504,7 @@
     "processorSupabase": "Supabase: Datenbank und Fotospeicher (Region: Frankfurt, EU).",
     "processorVercel": "Vercel: Hosting (Region fra1, Frankfurt).",
     "processorGoogle": "Google (Gmail): versendet die E-Mails zum Zurücksetzen des Passworts und erhält daher deine E-Mail-Adresse und den Link zum Zurücksetzen. Eine Kopie jeder E-Mail bleibt im Ordner Gesendet des Absenders (deine Adresse und ein höchstens 1 Stunde gültiger Link).",
+    "translation": "Übersetzen-Schaltfläche bei Reisebeschreibungen (nur Chrome am Desktop): Die Übersetzung läuft auf deinem Gerät mit dem eingebauten Übersetzer des Browsers. TripTogether sendet nichts, und Chrome lädt beim ersten Mal eventuell ein Sprachmodell von Google herunter.",
     "rightsHeading": "Deine Rechte",
     "rightsBody": "Du kannst Auskunft, Berichtigung, Löschung, Einschränkung oder eine Kopie deiner Daten verlangen und der Verarbeitung auf Grundlage berechtigter Interessen widersprechen, indem du an den oben genannten Kontakt schreibst. Deine Einwilligung kannst du jederzeit über die Schaltfläche Cookie-Einstellungen im Footer widerrufen. Außerdem kannst du dich bei der rumänischen Datenschutzbehörde ANSPDCP (dataprotection.ro) beschweren.",
     "signals": "Wenn dein Browser ein Global-Privacy-Control- oder Do-Not-Track-Signal sendet, behandeln wir es als Ablehnung der Analyse.",
@@ -554,5 +558,13 @@
     "colUse": "Verwendet für",
     "colLicense": "Lizenz",
     "hosting": "Hosting und Infrastruktur: Vercel und Supabase. Fotos: Unsplash."
+  },
+  "translate": {
+    "translate": "Übersetzen",
+    "showOriginal": "Original anzeigen",
+    "note": "Von deinem Browser übersetzt",
+    "downloading": "Sprache wird geladen… {percent} %",
+    "translating": "Wird übersetzt…",
+    "unavailable": "Übersetzung nicht verfügbar"
   }
 }
