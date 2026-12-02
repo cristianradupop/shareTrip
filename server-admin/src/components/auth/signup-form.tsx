@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckCircle2, FileText, ImagePlus, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
@@ -13,33 +14,40 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { trackInteraction } from "@/lib/analytics";
 import { downscaleImage } from "@/lib/image-downscale";
 import { safeNext } from "@/lib/safe-next";
-import { ACCOUNT_GENDER_OPTIONS, ID_CHECK_MESSAGES, type IdCheckCode, PASSWORDS_DIFFER, PHOTO_MAX_BYTES, signUpFormSchema, type SignUpFormInput } from "server-app/shared";
+import { ACCOUNT_GENDER_OPTIONS, type IdCheckCode, PASSWORDS_DIFFER, PHOTO_MAX_BYTES, signUpFormSchema, type SignUpFormInput } from "server-app/shared";
 import { clientFetch } from "@/lib/client-api";
+import { useValidationMessage } from "@/i18n/validation";
 
+// `label` is a key of the `auth.signup` namespace.
 const FIELDS: { name: keyof SignUpFormInput; label: string; type?: string; autoComplete?: string }[] = [
-  { name: "username", label: "Username", autoComplete: "username" },
-  { name: "password", label: "Password", type: "password", autoComplete: "new-password" },
-  { name: "confirmPassword", label: "Confirm password", type: "password", autoComplete: "new-password" },
-  { name: "firstName", label: "First name", autoComplete: "given-name" },
-  { name: "lastName", label: "Last name", autoComplete: "family-name" },
-  { name: "email", label: "Email address", type: "email", autoComplete: "email" },
-  { name: "phone", label: "Phone number", type: "tel", autoComplete: "tel" },
-  { name: "birthDate", label: "Birth date", type: "date", autoComplete: "bday" },
-  { name: "address", label: "Home address", autoComplete: "street-address" },
+  { name: "username", label: "username", autoComplete: "username" },
+  { name: "password", label: "password", type: "password", autoComplete: "new-password" },
+  { name: "confirmPassword", label: "confirmPassword", type: "password", autoComplete: "new-password" },
+  { name: "firstName", label: "firstName", autoComplete: "given-name" },
+  { name: "lastName", label: "lastName", autoComplete: "family-name" },
+  { name: "email", label: "email", type: "email", autoComplete: "email" },
+  { name: "phone", label: "phone", type: "tel", autoComplete: "tel" },
+  { name: "birthDate", label: "birthDate", type: "date", autoComplete: "bday" },
+  { name: "address", label: "address", autoComplete: "street-address" },
 ];
 
 export function SignUpForm({ next }: { next?: string }) {
+  const t = useTranslations("auth.signup");
+  const tId = useTranslations("auth.idCheck");
+  const tEnum = useTranslations("enums.accountGender");
+  const vm = useValidationMessage();
+  const genderItems = ACCOUNT_GENDER_OPTIONS.map((g) => ({ value: g.value, label: tEnum(g.value) }));
   const fileRef = useRef<HTMLInputElement>(null);
   const [photo, setPhoto] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
-  const [photoError, setPhotoError] = useState<string | null>(null);
+  const [photoError, setPhotoError] = useState<"photoType" | "photoSize" | null>(null);
   const [showAll, setShowAll] = useState(false); // highlight every invalid field (after a click on the disabled button)
   const [serverError, setServerError] = useState<string | null>(null);
   const [created, setCreated] = useState(false);
-  const [idNotice, setIdNotice] = useState<string | null>(null);
+  const [idNotice, setIdNotice] = useState<IdCheckCode | null>(null);
   const idRef = useRef<HTMLInputElement>(null);
   const [idDoc, setIdDoc] = useState<File | null>(null);
-  const [idError, setIdError] = useState<string | null>(null);
+  const [idError, setIdError] = useState<"idType" | "idRead" | null>(null);
 
   const {
     register,
@@ -58,7 +66,7 @@ export function SignUpForm({ next }: { next?: string }) {
   const [password, confirmPassword] = useWatch({ control, name: ["password", "confirmPassword"] });
   const mismatch = password !== "" && confirmPassword !== "" && password !== confirmPassword;
   const fieldError = (name: keyof SignUpFormInput) =>
-    errors[name]?.message ?? (name === "confirmPassword" && mismatch ? PASSWORDS_DIFFER : undefined);
+    vm(errors[name]?.message ?? (name === "confirmPassword" && mismatch ? PASSWORDS_DIFFER : undefined));
 
   const canSubmit = isValid && !mismatch && photo !== null && !photoError;
   const showInvalid = (name: keyof SignUpFormInput) => Boolean(fieldError(name)) && (showAll || Boolean(touchedFields[name]));
@@ -66,11 +74,11 @@ export function SignUpForm({ next }: { next?: string }) {
   function onPhotoChange(file: File | undefined) {
     if (!file) return;
     if (!["image/jpeg", "image/png"].includes(file.type)) {
-      setPhoto(null); setPreview(null); setPhotoError("Photo must be a JPG or PNG image");
+      setPhoto(null); setPreview(null); setPhotoError("photoType");
       return;
     }
     if (file.size > PHOTO_MAX_BYTES) {
-      setPhoto(null); setPreview(null); setPhotoError("Photo must be 2 MB or smaller");
+      setPhoto(null); setPreview(null); setPhotoError("photoSize");
       return;
     }
     setPhotoError(null);
@@ -82,7 +90,7 @@ export function SignUpForm({ next }: { next?: string }) {
     if (!file) return;
     setServerError(null);
     if (!["image/jpeg", "image/png"].includes(file.type)) {
-      setIdDoc(null); setIdError("The document must be a JPG or PNG image");
+      setIdDoc(null); setIdError("idType");
       return;
     }
     setIdError(null);
@@ -105,7 +113,7 @@ export function SignUpForm({ next }: { next?: string }) {
       try {
         data.append("document", await downscaleImage(idDoc));
       } catch {
-        setIdError("We could not read this image. Try another file or continue without it");
+        setIdError("idRead");
         return;
       }
     }
@@ -114,7 +122,7 @@ export function SignUpForm({ next }: { next?: string }) {
       setServerError(result.error);
       return;
     }
-    if (result.idError && result.idError in ID_CHECK_MESSAGES) setIdNotice(ID_CHECK_MESSAGES[result.idError]);
+    if (result.idError && tId.has(result.idError)) setIdNotice(result.idError);
     // Do not refresh here: /signup redirects logged-in users, which would hide the success message.
     trackInteraction("signup");
     setCreated(true);
@@ -131,17 +139,15 @@ export function SignUpForm({ next }: { next?: string }) {
     return (
       <div className="flex flex-col items-center gap-3 py-10 text-center" role="status">
         <CheckCircle2 className="size-14 text-emerald-500" />
-        <p className="text-xl font-semibold">Your account has been successfully created</p>
+        <p className="text-xl font-semibold">{t("successTitle")}</p>
         {idNotice ? (
           <>
-            <p className="max-w-md text-sm text-destructive">{idNotice}</p>
-            <p className="max-w-md text-sm text-muted-foreground">
-              Your account was created without identity verification. You can upload another document later from Edit profile.
-            </p>
-            <Button type="button" onClick={goNext}>Continue</Button>
+            <p className="max-w-md text-sm text-destructive">{tId(idNotice)}</p>
+            <p className="max-w-md text-sm text-muted-foreground">{t("idNotVerified")}</p>
+            <Button type="button" onClick={goNext} data-track="signup-continue">{t("continue")}</Button>
           </>
         ) : (
-          <p className="text-sm text-muted-foreground">Taking you to the home page…</p>
+          <p className="text-sm text-muted-foreground">{t("redirecting")}</p>
         )}
       </div>
     );
@@ -150,7 +156,7 @@ export function SignUpForm({ next }: { next?: string }) {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
       <p className="text-center text-sm font-medium text-destructive">
-        {canSubmit ? "" : "Please fill in all the fields"}
+        {canSubmit ? "" : t("fillAll")}
       </p>
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -160,7 +166,7 @@ export function SignUpForm({ next }: { next?: string }) {
           return (
             <FormField
               key={f.name}
-              label={f.label}
+              label={t(f.label)}
               htmlFor={f.name}
               error={fieldError(f.name)}
               invalid={invalid}
@@ -177,7 +183,7 @@ export function SignUpForm({ next }: { next?: string }) {
                 <Input
                   id={f.name}
                   type={f.type ?? "text"}
-                  placeholder={f.name === "phone" ? "+40712345678" : undefined}
+                  placeholder={f.name === "phone" ? t("phonePlaceholder") : undefined}
                   autoComplete={f.autoComplete}
                   aria-invalid={invalid}
                   {...register(f.name)}
@@ -186,22 +192,22 @@ export function SignUpForm({ next }: { next?: string }) {
             </FormField>
           );
         })}
-        <FormField label="Gender" htmlFor="gender" error={errors.gender?.message} invalid={showInvalid("gender")}>
+        <FormField label={t("gender")} htmlFor="gender" error={vm(errors.gender?.message)} invalid={showInvalid("gender")}>
           <Controller
             control={control}
             name="gender"
             render={({ field: f }) => (
               <Select
-                items={ACCOUNT_GENDER_OPTIONS}
+                items={genderItems}
                 value={f.value ?? null}
                 onValueChange={(v) => f.onChange(v ?? undefined)}
                 onOpenChange={(open) => !open && f.onBlur()}
               >
-                <SelectTrigger id="gender" className="w-full" aria-invalid={showInvalid("gender")}>
-                  <SelectValue placeholder="Choose your gender" />
+                <SelectTrigger id="gender" className="w-full" data-track="signup-gender" aria-invalid={showInvalid("gender")}>
+                  <SelectValue placeholder={t("genderPlaceholder")} />
                 </SelectTrigger>
                 <SelectContent>
-                  {ACCOUNT_GENDER_OPTIONS.map((g) => (
+                  {genderItems.map((g) => (
                     <SelectItem key={g.value} value={g.value}>
                       {g.label}
                     </SelectItem>
@@ -215,7 +221,7 @@ export function SignUpForm({ next }: { next?: string }) {
 
       <div className="space-y-1.5">
         <p className={`text-sm font-medium ${photoError || (showAll && !photo) ? "text-destructive" : ""}`}>
-          Upload your photo here
+          {t("photoLabel")}
         </p>
         <div className="flex items-center gap-3">
           <input
@@ -225,22 +231,22 @@ export function SignUpForm({ next }: { next?: string }) {
             className="hidden"
             onChange={(e) => onPhotoChange(e.target.files?.[0])}
           />
-          <Button type="button" variant="outline" onClick={() => fileRef.current?.click()}>
-            <ImagePlus /> {photo ? "Change photo" : "Choose photo"}
+          <Button type="button" variant="outline" onClick={() => fileRef.current?.click()} data-track="signup-photo-choose">
+            <ImagePlus /> {photo ? t("photoChange") : t("photoChoose")}
           </Button>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {preview && <img src={preview} alt="Your photo" className="size-12 rounded-full object-cover" />}
-          {photo && !photoError && <span className="text-xs text-emerald-600">Photo successfully uploaded</span>}
+          {preview && <img src={preview} alt={t("photoAlt")} className="size-12 rounded-full object-cover" />}
+          {photo && !photoError && <span className="text-xs text-emerald-600">{t("photoUploaded")}</span>}
         </div>
         {(photoError || (showAll && !photo)) && (
           <p className="text-xs text-destructive" role="alert">
-            {photoError ?? "Upload at least one photo (JPG or PNG, max 2 MB)"}
+            {photoError ? t(photoError) : t("photoRequired")}
           </p>
         )}
       </div>
 
       <div className="space-y-1.5">
-        <p className="text-sm font-medium">ID card or passport (optional)</p>
+        <p className="text-sm font-medium">{t("idLabel")}</p>
         <div className="flex flex-wrap items-center gap-3">
           <input
             ref={idRef}
@@ -249,22 +255,20 @@ export function SignUpForm({ next }: { next?: string }) {
             className="hidden"
             onChange={(e) => onIdChange(e.target.files?.[0])}
           />
-          <Button type="button" variant="outline" onClick={() => idRef.current?.click()}>
-            <FileText /> {idDoc ? "Change document" : "Choose document"}
+          <Button type="button" variant="outline" onClick={() => idRef.current?.click()} data-track="signup-document-choose">
+            <FileText /> {idDoc ? t("idChange") : t("idChoose")}
           </Button>
           {idDoc && (
             <>
               <span className="max-w-48 truncate text-xs text-muted-foreground">{idDoc.name}</span>
-              <Button type="button" variant="ghost" size="sm" onClick={clearId}>
-                <X /> Remove
+              <Button type="button" variant="ghost" size="sm" onClick={clearId} data-track="signup-document-remove">
+                <X /> {t("idRemove")}
               </Button>
             </>
           )}
         </div>
-        <p className="text-xs text-muted-foreground">
-          JPG or PNG. Used only to verify your identity. Only you can see it. Add it to get the Verified user badge.
-        </p>
-        {idError && <p className="text-xs text-destructive" role="alert">{idError}</p>}
+        <p className="text-xs text-muted-foreground">{t("idHint")}</p>
+        {idError && <p className="text-xs text-destructive" role="alert">{t(idError)}</p>}
       </div>
 
       {serverError && (
@@ -275,15 +279,15 @@ export function SignUpForm({ next }: { next?: string }) {
 
       {/* A disabled button swallows clicks, so the wrapper reveals what is still missing. */}
       <span className="block" onClick={() => !canSubmit && setShowAll(true)}>
-        <Button type="submit" size="lg" className="h-12 w-full text-base" disabled={!canSubmit || isSubmitting} style={canSubmit ? undefined : { pointerEvents: "none" }}>
-          {isSubmitting ? "Creating account…" : "Create account"}
+        <Button type="submit" size="lg" className="h-12 w-full text-base" disabled={!canSubmit || isSubmitting} style={canSubmit ? undefined : { pointerEvents: "none" }} data-track="signup-submit">
+          {isSubmitting ? t("submitting") : t("submit")}
         </Button>
       </span>
 
       <p className="text-center text-sm text-muted-foreground">
-        Already registered?{" "}
-        <Link href="/login" className="font-medium text-primary hover:underline">
-          Log in here
+        {t("haveAccount")}{" "}
+        <Link href="/login" data-track="signup-login-link" className="font-medium text-primary hover:underline">
+          {t("logIn")}
         </Link>
       </p>
     </form>

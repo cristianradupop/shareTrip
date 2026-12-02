@@ -1,4 +1,12 @@
 import { expect, test } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+// French strings read from the message file at load time (the e2e runs from the repo root).
+const fr = JSON.parse(readFileSync(resolve(process.cwd(), "server-admin/src/i18n/messages/fr.json"), "utf8")) as {
+  auth: { login: { heading: string } };
+  validation: { identifierRequired: string; passwordRequired: string };
+};
 
 // Smoke tests: no database, no real secrets. They prove the production build boots and the public
 // surface and the auth redirects (server-admin/src/proxy.ts) behave. Deeper flows need a test database (see docs/adr).
@@ -221,6 +229,33 @@ test.describe("browser language ro-RO", () => {
     await page.goto("/privacy");
     await expect(page.locator("html")).toHaveAttribute("lang", "ro");
     expect((await context.cookies()).some((c) => c.name === "NEXT_LOCALE")).toBe(false);
+  });
+});
+
+test.describe("browser language fr-FR on the auth pages", () => {
+  test.use({ locale: "fr-FR" });
+
+  test("/login is French: html[lang=fr] and the heading is not 'Welcome back'", async ({ page, context, baseURL }) => {
+    await context.addCookies([{ name: "tt_consent", value: "1.denied", url: baseURL! }]);
+    await page.goto("/login");
+    await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+    const heading = page.getByRole("heading", { level: 1 });
+    await expect(heading).toBeVisible();
+    await expect(heading).toHaveText(fr.auth.login.heading);
+    await expect(heading).not.toHaveText("Welcome back");
+    await expect(page.getByRole("heading", { name: "Welcome back" })).toHaveCount(0);
+  });
+
+  test("submitting the empty login form shows a validation message that is not English (client-side only)", async ({ page, context, baseURL }) => {
+    await context.addCookies([{ name: "tt_consent", value: "1.denied", url: baseURL! }]);
+    await page.goto("/login");
+    await page.locator("form button[type=submit]").click();
+    await expect(page.locator("#identifier")).toHaveAttribute("aria-invalid", "true");
+    await expect(page.locator("#password")).toHaveAttribute("aria-invalid", "true");
+    await expect(page.locator("form")).toContainText(fr.validation.identifierRequired);
+    await expect(page.locator("form")).toContainText(fr.validation.passwordRequired);
+    await expect(page.locator("form")).not.toContainText("Username or email is required");
+    await expect(page.locator("form")).not.toContainText("Password is required");
   });
 });
 

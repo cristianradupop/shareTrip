@@ -29,6 +29,14 @@ describe("en messages", () => {
   });
 });
 
+describe("password toggle labels", () => {
+  it("auth.passwordToggle.show / hide exist in en with the English e2e wording", () => {
+    const t = tr("en", en);
+    expect(t("auth.passwordToggle.show")).toBe("Show password");
+    expect(t("auth.passwordToggle.hide")).toBe("Hide password");
+  });
+});
+
 describe("ru plurals (one / few / many)", () => {
   const t = tr("ru", ru);
   const word = (n: number) => t("card.spotsLeft", { count: n }).replace(String(n), "").trim();
