@@ -246,7 +246,173 @@
     "label": "★ {average} ({count})",
     "newOrganizer": "Organizator nou",
     "reviews": "{count, plural, one {# recenzie} few {# recenzii} other {# de recenzii}}",
-    "outOfFive": "{stars} din 5 stele"
+    "outOfFive": "{stars} din 5 stele",
+    "stars": "{count, plural, one {# stea} few {# stele} other {# de stele}}",
+    "form": {
+      "prompt": "Cum a fost excursia ta cu {name}? Poți oferi o singură evaluare.",
+      "choose": "Alege mai întâi numărul de stele",
+      "thanks": "Mulțumim pentru recenzie",
+      "comment": "Comentariu",
+      "commentPlaceholder": "Adaugă un comentariu (opțional)",
+      "submit": "Trimite recenzia",
+      "group": "Evaluare"
+    }
+  },
+  "joiner": {
+    "meta": {
+      "dashboard": "Panou participant",
+      "trips": "Excursiile mele",
+      "tripDetail": "Detaliile excursiei",
+      "requests": "Cererile mele",
+      "messages": "Mesaje",
+      "profile": "Profilul meu",
+      "settings": "Setări"
+    },
+    "nav": {
+      "label": "Navigare participant",
+      "dashboard": "Panou",
+      "trips": "Excursiile mele",
+      "requests": "Cererile mele",
+      "messages": "Mesaje",
+      "profile": "Profilul meu",
+      "settings": "Setări",
+      "discover": "Descoperă excursii",
+      "unread": "{count, plural, one {# mesaj necitit} few {# mesaje necitite} other {# de mesaje necitite}}",
+      "openProfile": "Deschide profilul meu",
+      "travelerAccount": "Cont de călător",
+      "workspace": "Spațiul călătorului",
+      "welcome": "Bine ai revenit, {name}",
+      "notifications": "Notificări",
+      "openMenu": "Deschide meniul de navigare",
+      "closeMenu": "Închide meniul de navigare"
+    },
+    "dashboard": {
+      "eyebrow": "Panoul tău de călător",
+      "heading": "Ești gata pentru următoarea aventură, {name}?",
+      "lead": "Ține evidența excursiilor, urmărește-ți cererile și descoperă o echipă cu care să călătorești.",
+      "explore": "Explorează excursii",
+      "summaryLabel": "Rezumatul activității de participant",
+      "summary": {
+        "trips": "Excursii la care participi",
+        "upcoming": "Aventuri în curând",
+        "pending": "Cereri în așteptarea unui răspuns"
+      },
+      "calendarEyebrow": "În calendarul tău",
+      "nextTrips": "Următoarele tale excursii",
+      "allTrips": "Toate excursiile mele",
+      "emptyTitle": "Următoarea ta aventură te așteaptă",
+      "emptyBody": "Răsfoiește excursiile comunității și trimite o cerere pentru a te alătura unui grup potrivit planurilor tale.",
+      "discover": "Descoperă excursii",
+      "handpicked": "Alese special pentru tine",
+      "loopEyebrow": "Rămâi la curent",
+      "recent": "Cereri recente",
+      "allRequests": "Toate cererile",
+      "noRequests": "Nicio cerere încă",
+      "noRequestsBody": "Când soliciți să te alături unei excursii, progresul ei va apărea aici."
+    },
+    "trips": {
+      "eyebrow": "Planurile tale de călătorie",
+      "title": "Excursiile mele",
+      "lead": "Excursiile la care organizatorul ți-a aprobat cererea.",
+      "find": "Găsește o excursie",
+      "filterLabel": "Filtru excursii",
+      "all": "Toate",
+      "past": "Excursii trecute",
+      "noPast": "Nicio excursie trecută încă",
+      "noPastBody": "Excursiile la care ai participat apar aici după ce se termină, iar atunci îți poți evalua organizatorul.",
+      "readyTitle": "Ești gata să te alături unei excursii?",
+      "readyBody": "Explorează excursiile disponibile și trimite o cerere. Imediat ce un organizator îți aprobă cererea, excursia va apărea în excursiile tale.",
+      "explore": "Explorează excursiile comunității"
+    },
+    "tripDetail": {
+      "back": "Înapoi la cererile mele",
+      "yourStatus": "Starea ta",
+      "yourReview": "Recenzia ta",
+      "rateTitle": "Evaluează organizatorul"
+    },
+    "requests": {
+      "eyebrow": "Cereri de alăturare",
+      "title": "Cererile mele",
+      "lead": "Urmărește fiecare cerere, de la trimitere până la aprobare sau refuz.",
+      "pending": "{count, plural, one {# cerere așteaptă un răspuns.} few {# cereri așteaptă un răspuns.} other {# de cereri așteaptă un răspuns.}}",
+      "pendingHint": "Aici vei vedea cea mai recentă stare.",
+      "caughtUp": "Ești la zi. Iată noutățile despre cererile tale.",
+      "emptyTitle": "Nicio cerere de excursie încă",
+      "emptyBody": "Ai găsit o excursie care ți se potrivește? Trimite o cerere de alăturare și revino aici să-i urmărești starea.",
+      "discover": "Descoperă excursii"
+    },
+    "messages": {
+      "eyebrow": "Mesaje primite",
+      "title": "Mesaje",
+      "lead": "Chat-urile de grup ale excursiilor și întrebările către organizatori."
+    },
+    "profile": {
+      "eyebrow": "Contul tău",
+      "title": "Profilul meu",
+      "lead": "Datele tale de călător și informațiile de contact."
+    },
+    "settings": {
+      "eyebrow": "Contul tău",
+      "title": "Setări",
+      "passwordTitle": "Schimbă parola",
+      "passwordHint": "Celelalte dispozitive vor fi deconectate."
+    },
+    "card": {
+      "travelDates": "Date de călătorie",
+      "organizer": "Organizatorul excursiei",
+      "view": "Vezi excursia",
+      "chat": "Deschide chatul excursiei",
+      "ask": "Întreabă organizatorul"
+    },
+    "cancel": {
+      "button": "Anulează cererea",
+      "title": "Anulezi această cerere?",
+      "description": "Cererea ta de a te alătura excursiei către {destination} va fi retrasă. Poți trimite o nouă cerere mai târziu.",
+      "keep": "Păstrează cererea",
+      "confirm": "Anulează cererea",
+      "done": "Cerere anulată"
+    },
+    "guide": {
+      "label": "Ghid rapid",
+      "dismiss": "Închide ghidul rapid",
+      "eyebrow": "Primii pași",
+      "title": "Ghidul tău rapid",
+      "done": "Gata",
+      "profile": {
+        "title": "Completează-ți profilul",
+        "hint": "Adaugă-ți fotografia și datele ca organizatorii să te cunoască.",
+        "cta": "Deschide profilul"
+      },
+      "request": {
+        "title": "Cere să te alături unei echipe",
+        "hint": "Alege o excursie din listă și trimite o cerere.",
+        "cta": "Răsfoiește excursii"
+      },
+      "chat": {
+        "title": "Planifică împreună în chatul excursiei",
+        "hint": "Trimite un mesaj organizatorului sau echipei.",
+        "cta": "Deschide mesajele"
+      }
+    },
+    "strength": {
+      "title": "Completitudinea profilului",
+      "complete": "Profilul tău este complet",
+      "cta": "Completează profilul"
+    },
+    "status": {
+      "request": {
+        "pending": "Așteaptă organizatorul",
+        "approved": "Aprobată",
+        "declined": "Neaprobată"
+      },
+      "trip": {
+        "upcoming": "În curând",
+        "full": "Completă",
+        "completed": "Încheiată",
+        "cancelled": "Anulată"
+      }
+    },
+    "organizedBy": "Organizată de {name}"
   },
   "join": {
     "join": "Alătură-te",

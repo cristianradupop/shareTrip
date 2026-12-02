@@ -246,7 +246,173 @@
     "label": "★ {average} ({count})",
     "newOrganizer": "Ny arrangør",
     "reviews": "{count, plural, one {# anmeldelse} other {# anmeldelser}}",
-    "outOfFive": "{stars} ud af 5 stjerner"
+    "outOfFive": "{stars} ud af 5 stjerner",
+    "stars": "{count, plural, one {# stjerne} other {# stjerner}}",
+    "form": {
+      "prompt": "Hvordan var din rejse med {name}? Du kan kun bedømme én gang.",
+      "choose": "Vælg først et antal stjerner",
+      "thanks": "Tak for din anmeldelse",
+      "comment": "Kommentar",
+      "commentPlaceholder": "Tilføj en kommentar (valgfrit)",
+      "submit": "Send anmeldelse",
+      "group": "Bedømmelse"
+    }
+  },
+  "joiner": {
+    "meta": {
+      "dashboard": "Rejsedeltager-oversigt",
+      "trips": "Mine rejser",
+      "tripDetail": "Rejsedetaljer",
+      "requests": "Mine anmodninger",
+      "messages": "Beskeder",
+      "profile": "Min profil",
+      "settings": "Indstillinger"
+    },
+    "nav": {
+      "label": "Navigation for rejsedeltagere",
+      "dashboard": "Oversigt",
+      "trips": "Mine rejser",
+      "requests": "Mine anmodninger",
+      "messages": "Beskeder",
+      "profile": "Min profil",
+      "settings": "Indstillinger",
+      "discover": "Find rejser",
+      "unread": "{count, plural, one {# ulæst besked} other {# ulæste beskeder}}",
+      "openProfile": "Åbn min profil",
+      "travelerAccount": "Rejsekonto",
+      "workspace": "Rejsearbejdsplads",
+      "welcome": "Velkommen tilbage, {name}",
+      "notifications": "Notifikationer",
+      "openMenu": "Åbn navigationsmenuen",
+      "closeMenu": "Luk navigationsmenuen"
+    },
+    "dashboard": {
+      "eyebrow": "Din rejseoversigt",
+      "heading": "Klar til dit næste eventyr, {name}?",
+      "lead": "Hold styr på dine rejser, følg dine anmodninger, og find nogle at rejse sammen med.",
+      "explore": "Udforsk rejser",
+      "summaryLabel": "Oversigt over din aktivitet",
+      "summary": {
+        "trips": "Rejser, du deltager i",
+        "upcoming": "Kommende eventyr",
+        "pending": "Anmodninger, der venter på svar"
+      },
+      "calendarEyebrow": "I din kalender",
+      "nextTrips": "Dine næste rejser",
+      "allTrips": "Alle mine rejser",
+      "emptyTitle": "Dit næste eventyr venter",
+      "emptyBody": "Gennemse fællesskabets rejser, og send en anmodning om at deltage i en gruppe, der passer til dine planer.",
+      "discover": "Find rejser",
+      "handpicked": "Udvalgt til dig",
+      "loopEyebrow": "Hold dig opdateret",
+      "recent": "Seneste anmodninger",
+      "allRequests": "Alle anmodninger",
+      "noRequests": "Ingen anmodninger endnu",
+      "noRequestsBody": "Når du beder om at deltage i en rejse, kan du følge forløbet her."
+    },
+    "trips": {
+      "eyebrow": "Dine rejseplaner",
+      "title": "Mine rejser",
+      "lead": "Rejser, hvor arrangøren har godkendt din anmodning.",
+      "find": "Find en rejse",
+      "filterLabel": "Rejsefilter",
+      "all": "Alle",
+      "past": "Tidligere rejser",
+      "noPast": "Ingen tidligere rejser endnu",
+      "noPastBody": "Rejser, du har deltaget i, vises her, når de er slut, og så kan du bedømme arrangøren.",
+      "readyTitle": "Klar til at deltage i en rejse?",
+      "readyBody": "Udforsk ledige rejser, og send en anmodning. Når en arrangør godkender din anmodning, vises rejsen blandt dine rejser.",
+      "explore": "Udforsk fællesskabets rejser"
+    },
+    "tripDetail": {
+      "back": "Tilbage til mine anmodninger",
+      "yourStatus": "Din status",
+      "yourReview": "Din anmeldelse",
+      "rateTitle": "Bedøm arrangøren"
+    },
+    "requests": {
+      "eyebrow": "Anmodninger om deltagelse",
+      "title": "Mine anmodninger",
+      "lead": "Følg hver anmodning fra afsendt til godkendt eller afvist.",
+      "pending": "{count, plural, one {# anmodning venter på svar.} other {# anmodninger venter på svar.}}",
+      "pendingHint": "Her viser vi den seneste status.",
+      "caughtUp": "Du er helt opdateret. Her er dine anmodninger.",
+      "emptyTitle": "Ingen rejseanmodninger endnu",
+      "emptyBody": "Har du fundet en rejse, der føles rigtig? Send en anmodning, og kom tilbage hertil for at følge status.",
+      "discover": "Find rejser"
+    },
+    "messages": {
+      "eyebrow": "Indbakke",
+      "title": "Beskeder",
+      "lead": "Gruppechats for rejser og spørgsmål til arrangører."
+    },
+    "profile": {
+      "eyebrow": "Din konto",
+      "title": "Min profil",
+      "lead": "Dine oplysninger som rejsende og dine kontaktoplysninger."
+    },
+    "settings": {
+      "eyebrow": "Din konto",
+      "title": "Indstillinger",
+      "passwordTitle": "Skift adgangskode",
+      "passwordHint": "Andre enheder bliver logget ud."
+    },
+    "card": {
+      "travelDates": "Rejsedatoer",
+      "organizer": "Rejsens arrangør",
+      "view": "Se rejsen",
+      "chat": "Åbn rejsechat",
+      "ask": "Spørg arrangøren"
+    },
+    "cancel": {
+      "button": "Annuller anmodning",
+      "title": "Vil du annullere denne anmodning?",
+      "description": "Din anmodning om at deltage i rejsen til {destination} bliver trukket tilbage. Du kan anmode igen senere.",
+      "keep": "Behold anmodning",
+      "confirm": "Annuller anmodning",
+      "done": "Anmodning annulleret"
+    },
+    "guide": {
+      "label": "Hurtig guide",
+      "dismiss": "Luk hurtig guide",
+      "eyebrow": "Kom godt i gang",
+      "title": "Din hurtige guide",
+      "done": "Færdig",
+      "profile": {
+        "title": "Udfyld din profil",
+        "hint": "Tilføj dit billede og dine oplysninger, så arrangører kan lære dig at kende.",
+        "cta": "Åbn profil"
+      },
+      "request": {
+        "title": "Anmod om at deltage i en gruppe",
+        "hint": "Vælg en rejse i feedet, og send en anmodning.",
+        "cta": "Gennemse rejser"
+      },
+      "chat": {
+        "title": "Planlæg sammen i rejsechatten",
+        "hint": "Send en besked til din arrangør eller gruppe.",
+        "cta": "Åbn beskeder"
+      }
+    },
+    "strength": {
+      "title": "Profilstyrke",
+      "complete": "Din profil er udfyldt",
+      "cta": "Udfyld profil"
+    },
+    "status": {
+      "request": {
+        "pending": "Venter på arrangør",
+        "approved": "Godkendt",
+        "declined": "Afvist"
+      },
+      "trip": {
+        "upcoming": "Kommende",
+        "full": "Fuld",
+        "completed": "Afsluttet",
+        "cancelled": "Aflyst"
+      }
+    },
+    "organizedBy": "Arrangeret af {name}"
   },
   "join": {
     "join": "Deltag",

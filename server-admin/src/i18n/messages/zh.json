@@ -246,7 +246,173 @@
     "label": "★ {average}（{count}）",
     "newOrganizer": "新组织者",
     "reviews": "{count, plural, other {# 条评价}}",
-    "outOfFive": "{stars} 星（满分 5 星）"
+    "outOfFive": "{stars} 星（满分 5 星）",
+    "stars": "{count, plural, other {# 星}}",
+    "form": {
+      "prompt": "你和 {name} 的旅行怎么样？每次旅行只能评价一次。",
+      "choose": "请先选择星级",
+      "thanks": "感谢你的评价",
+      "comment": "评论",
+      "commentPlaceholder": "写下你的评论（选填）",
+      "submit": "提交评价",
+      "group": "评分"
+    }
+  },
+  "joiner": {
+    "meta": {
+      "dashboard": "加入者主页",
+      "trips": "我的旅行",
+      "tripDetail": "旅行详情",
+      "requests": "我的申请",
+      "messages": "消息",
+      "profile": "我的资料",
+      "settings": "设置"
+    },
+    "nav": {
+      "label": "加入者导航",
+      "dashboard": "主页",
+      "trips": "我的旅行",
+      "requests": "我的申请",
+      "messages": "消息",
+      "profile": "我的资料",
+      "settings": "设置",
+      "discover": "发现旅行",
+      "unread": "{count, plural, other {# 条未读消息}}",
+      "openProfile": "打开我的资料",
+      "travelerAccount": "旅行者账号",
+      "workspace": "旅行者空间",
+      "welcome": "欢迎回来，{name}",
+      "notifications": "通知",
+      "openMenu": "打开导航菜单",
+      "closeMenu": "关闭导航菜单"
+    },
+    "dashboard": {
+      "eyebrow": "你的旅行者主页",
+      "heading": "{name}，准备好迎接下一次冒险了吗？",
+      "lead": "管理你的旅行，跟进你的申请，找到一起出发的伙伴。",
+      "explore": "探索旅行",
+      "summaryLabel": "加入者活动概览",
+      "summary": {
+        "trips": "你参加的旅行",
+        "upcoming": "即将开始的冒险",
+        "pending": "等待回复的申请"
+      },
+      "calendarEyebrow": "你的日程",
+      "nextTrips": "你的下一次旅行",
+      "allTrips": "全部旅行",
+      "emptyTitle": "下一次冒险正在等你",
+      "emptyBody": "浏览社区里的旅行，向合适的团队发送加入申请。",
+      "discover": "发现旅行",
+      "handpicked": "为你精选",
+      "loopEyebrow": "随时掌握动态",
+      "recent": "最近的申请",
+      "allRequests": "全部申请",
+      "noRequests": "还没有申请",
+      "noRequestsBody": "当你申请加入旅行后，进度会显示在这里。"
+    },
+    "trips": {
+      "eyebrow": "你的旅行计划",
+      "title": "我的旅行",
+      "lead": "组织者已通过你申请的旅行。",
+      "find": "找旅行",
+      "filterLabel": "旅行筛选",
+      "all": "全部",
+      "past": "过往旅行",
+      "noPast": "还没有过往旅行",
+      "noPastBody": "你参加过的旅行结束后会显示在这里，你可以为组织者评分。",
+      "readyTitle": "准备好加入旅行了吗？",
+      "readyBody": "探索可加入的旅行并发送申请。组织者通过后，这次旅行就会出现在你已加入的旅行中。",
+      "explore": "探索社区旅行"
+    },
+    "tripDetail": {
+      "back": "返回我的申请",
+      "yourStatus": "你的状态",
+      "yourReview": "你的评价",
+      "rateTitle": "为组织者评分"
+    },
+    "requests": {
+      "eyebrow": "加入申请",
+      "title": "我的申请",
+      "lead": "跟进每一份申请，从发送到通过或被拒绝。",
+      "pending": "{count, plural, other {有 # 份申请正在等待回复。}}",
+      "pendingHint": "最新状态会显示在这里。",
+      "caughtUp": "你已看完所有内容，以下是你的申请动态。",
+      "emptyTitle": "还没有旅行申请",
+      "emptyBody": "找到心仪的旅行了吗？发送加入申请，再回到这里查看进度。",
+      "discover": "发现旅行"
+    },
+    "messages": {
+      "eyebrow": "收件箱",
+      "title": "消息",
+      "lead": "旅行群聊，以及向组织者提出的问题。"
+    },
+    "profile": {
+      "eyebrow": "你的账号",
+      "title": "我的资料",
+      "lead": "你的旅行者信息和联系方式。"
+    },
+    "settings": {
+      "eyebrow": "你的账号",
+      "title": "设置",
+      "passwordTitle": "修改密码",
+      "passwordHint": "其他设备将被退出登录。"
+    },
+    "card": {
+      "travelDates": "旅行日期",
+      "organizer": "旅行组织者",
+      "view": "查看旅行",
+      "chat": "打开旅行聊天",
+      "ask": "联系组织者"
+    },
+    "cancel": {
+      "button": "取消申请",
+      "title": "取消这份申请？",
+      "description": "你加入前往 {destination} 的旅行的申请将被撤回，之后可以重新申请。",
+      "keep": "保留申请",
+      "confirm": "取消申请",
+      "done": "申请已取消"
+    },
+    "guide": {
+      "label": "快速指南",
+      "dismiss": "关闭快速指南",
+      "eyebrow": "入门",
+      "title": "你的快速指南",
+      "done": "已完成",
+      "profile": {
+        "title": "完善你的资料",
+        "hint": "添加照片和个人信息，让组织者更了解你。",
+        "cta": "打开资料"
+      },
+      "request": {
+        "title": "申请加入团队",
+        "hint": "从动态中选一次旅行并发送申请。",
+        "cta": "浏览旅行"
+      },
+      "chat": {
+        "title": "在旅行聊天中一起规划",
+        "hint": "给你的组织者或团队成员发一条消息。",
+        "cta": "打开消息"
+      }
+    },
+    "strength": {
+      "title": "资料完整度",
+      "complete": "你的资料已完善",
+      "cta": "完善资料"
+    },
+    "status": {
+      "request": {
+        "pending": "等待组织者",
+        "approved": "已通过",
+        "declined": "未通过"
+      },
+      "trip": {
+        "upcoming": "即将开始",
+        "full": "已满",
+        "completed": "已结束",
+        "cancelled": "已取消"
+      }
+    },
+    "organizedBy": "组织者：{name}"
   },
   "join": {
     "join": "加入",

@@ -246,7 +246,173 @@
     "label": "★ {average} ({count})",
     "newOrganizer": "Neuer Organisator",
     "reviews": "{count, plural, one {# Bewertung} other {# Bewertungen}}",
-    "outOfFive": "{stars} von 5 Sternen"
+    "outOfFive": "{stars} von 5 Sternen",
+    "stars": "{count, plural, one {# Stern} other {# Sterne}}",
+    "form": {
+      "prompt": "Wie war deine Reise mit {name}? Du kannst nur einmal bewerten.",
+      "choose": "Wähle zuerst eine Sternebewertung",
+      "thanks": "Danke für deine Bewertung",
+      "comment": "Kommentar",
+      "commentPlaceholder": "Kommentar hinzufügen (optional)",
+      "submit": "Bewertung absenden",
+      "group": "Bewertung"
+    }
+  },
+  "joiner": {
+    "meta": {
+      "dashboard": "Reisenden-Dashboard",
+      "trips": "Meine Reisen",
+      "tripDetail": "Reisedetails",
+      "requests": "Meine Anfragen",
+      "messages": "Nachrichten",
+      "profile": "Mein Profil",
+      "settings": "Einstellungen"
+    },
+    "nav": {
+      "label": "Navigation für Reisende",
+      "dashboard": "Dashboard",
+      "trips": "Meine Reisen",
+      "requests": "Meine Anfragen",
+      "messages": "Nachrichten",
+      "profile": "Mein Profil",
+      "settings": "Einstellungen",
+      "discover": "Reisen entdecken",
+      "unread": "{count, plural, one {# ungelesene Nachricht} other {# ungelesene Nachrichten}}",
+      "openProfile": "Mein Profil öffnen",
+      "travelerAccount": "Reisendenkonto",
+      "workspace": "Reisenden-Bereich",
+      "welcome": "Willkommen zurück, {name}",
+      "notifications": "Benachrichtigungen",
+      "openMenu": "Navigationsmenü öffnen",
+      "closeMenu": "Navigationsmenü schließen"
+    },
+    "dashboard": {
+      "eyebrow": "Dein Reisenden-Dashboard",
+      "heading": "Bereit für dein nächstes Abenteuer, {name}?",
+      "lead": "Behalte deine Reisen im Blick, verfolge deine Anfragen und finde eine Crew zum Mitreisen.",
+      "explore": "Reisen erkunden",
+      "summaryLabel": "Zusammenfassung deiner Aktivitäten",
+      "summary": {
+        "trips": "Reisen, bei denen du dabei bist",
+        "upcoming": "Bevorstehende Abenteuer",
+        "pending": "Anfragen, die auf Antwort warten"
+      },
+      "calendarEyebrow": "In deinem Kalender",
+      "nextTrips": "Deine nächsten Reisen",
+      "allTrips": "Alle meine Reisen",
+      "emptyTitle": "Dein nächstes Abenteuer wartet",
+      "emptyBody": "Stöbere in den Reisen der Community und sende eine Anfrage, um dich einer Gruppe anzuschließen, die zu deinen Plänen passt.",
+      "discover": "Reisen entdecken",
+      "handpicked": "Für dich ausgesucht",
+      "loopEyebrow": "Bleib auf dem Laufenden",
+      "recent": "Letzte Anfragen",
+      "allRequests": "Alle Anfragen",
+      "noRequests": "Noch keine Anfragen",
+      "noRequestsBody": "Wenn du anfragst, bei einer Reise dabei zu sein, siehst du hier den Fortschritt."
+    },
+    "trips": {
+      "eyebrow": "Deine Reisepläne",
+      "title": "Meine Reisen",
+      "lead": "Reisen, bei denen der Organisator deine Anfrage angenommen hat.",
+      "find": "Reise finden",
+      "filterLabel": "Reisefilter",
+      "all": "Alle",
+      "past": "Vergangene Reisen",
+      "noPast": "Noch keine vergangenen Reisen",
+      "noPastBody": "Reisen, an denen du teilgenommen hast, erscheinen hier, sobald sie vorbei sind. Dann kannst du den Organisator bewerten.",
+      "readyTitle": "Bereit, bei einer Reise dabei zu sein?",
+      "readyBody": "Erkunde verfügbare Reisen und sende eine Anfrage. Sobald ein Organisator deine Anfrage annimmt, erscheint die Reise unter deinen Reisen.",
+      "explore": "Reisen der Community erkunden"
+    },
+    "tripDetail": {
+      "back": "Zurück zu meinen Anfragen",
+      "yourStatus": "Dein Status",
+      "yourReview": "Deine Bewertung",
+      "rateTitle": "Organisator bewerten"
+    },
+    "requests": {
+      "eyebrow": "Beitrittsanfragen",
+      "title": "Meine Anfragen",
+      "lead": "Verfolge jede Anfrage vom Absenden bis zur Zusage oder Absage.",
+      "pending": "{count, plural, one {# Anfrage wartet auf eine Antwort.} other {# Anfragen warten auf eine Antwort.}}",
+      "pendingHint": "Hier zeigen wir dir den neuesten Status.",
+      "caughtUp": "Du bist auf dem neuesten Stand. Hier sind die Neuigkeiten zu deinen Anfragen.",
+      "emptyTitle": "Noch keine Reiseanfragen",
+      "emptyBody": "Eine Reise gefunden, die zu dir passt? Sende eine Beitrittsanfrage und schau hier wieder vorbei, um den Status zu verfolgen.",
+      "discover": "Reisen entdecken"
+    },
+    "messages": {
+      "eyebrow": "Posteingang",
+      "title": "Nachrichten",
+      "lead": "Gruppenchats der Reisen und Fragen an Organisatoren."
+    },
+    "profile": {
+      "eyebrow": "Dein Konto",
+      "title": "Mein Profil",
+      "lead": "Deine Reisendendaten und Kontaktinformationen."
+    },
+    "settings": {
+      "eyebrow": "Dein Konto",
+      "title": "Einstellungen",
+      "passwordTitle": "Passwort ändern",
+      "passwordHint": "Andere Geräte werden abgemeldet."
+    },
+    "card": {
+      "travelDates": "Reisedaten",
+      "organizer": "Organisator der Reise",
+      "view": "Reise ansehen",
+      "chat": "Reisechat öffnen",
+      "ask": "Organisator fragen"
+    },
+    "cancel": {
+      "button": "Anfrage zurückziehen",
+      "title": "Diese Anfrage zurückziehen?",
+      "description": "Deine Anfrage für die Reise nach {destination} wird zurückgezogen. Du kannst später erneut anfragen.",
+      "keep": "Anfrage behalten",
+      "confirm": "Anfrage zurückziehen",
+      "done": "Anfrage zurückgezogen"
+    },
+    "guide": {
+      "label": "Kurzanleitung",
+      "dismiss": "Kurzanleitung schließen",
+      "eyebrow": "Erste Schritte",
+      "title": "Deine Kurzanleitung",
+      "done": "Erledigt",
+      "profile": {
+        "title": "Vervollständige dein Profil",
+        "hint": "Füge dein Foto und deine Angaben hinzu, damit die Organisatoren dich kennenlernen.",
+        "cta": "Profil öffnen"
+      },
+      "request": {
+        "title": "Frag an, bei einer Crew dabei zu sein",
+        "hint": "Wähle eine Reise aus dem Feed und sende eine Anfrage.",
+        "cta": "Reisen durchstöbern"
+      },
+      "chat": {
+        "title": "Plant gemeinsam im Reisechat",
+        "hint": "Schreibe deinem Organisator oder deiner Crew eine Nachricht.",
+        "cta": "Nachrichten öffnen"
+      }
+    },
+    "strength": {
+      "title": "Profilstärke",
+      "complete": "Dein Profil ist vollständig",
+      "cta": "Profil vervollständigen"
+    },
+    "status": {
+      "request": {
+        "pending": "Wartet auf Organisator",
+        "approved": "Angenommen",
+        "declined": "Abgelehnt"
+      },
+      "trip": {
+        "upcoming": "Demnächst",
+        "full": "Voll",
+        "completed": "Beendet",
+        "cancelled": "Abgesagt"
+      }
+    },
+    "organizedBy": "Organisiert von {name}"
   },
   "join": {
     "join": "Beitreten",

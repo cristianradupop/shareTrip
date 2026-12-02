@@ -2,18 +2,20 @@
 
 import { Check, X } from "lucide-react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { QUICK_GUIDE_STORAGE_KEY, quickGuideState } from "@/lib/joiner";
 
-const STEP_COPY = {
-  profile: { title: "Complete your profile", hint: "Add your photo and details so organizers get to know you.", href: "/joiner/profile", cta: "Open profile" },
-  request: { title: "Request to join a crew", hint: "Pick a trip from the feed and send a request.", href: "/#trips", cta: "Browse trips" },
-  chat: { title: "Plan together in Trip Chat", hint: "Send a message to your organizer or crew.", href: "/joiner/messages", cta: "Open messages" },
+const STEP_HREF = {
+  profile: "/joiner/profile",
+  request: "/#trips",
+  chat: "/joiner/messages",
 } as const;
 
 type Props = { profileComplete: boolean; hasRequested: boolean; hasChatted: boolean };
 
 export function QuickGuide({ profileComplete, hasRequested, hasChatted }: Props) {
+  const t = useTranslations("joiner.guide");
   const [mounted, setMounted] = useState(false);
   const [dismissed, setDismissed] = useState(false);
 
@@ -42,20 +44,21 @@ export function QuickGuide({ profileComplete, hasRequested, hasChatted }: Props)
   if (!mounted || !visible) return null;
 
   return (
-    <section aria-label="Quick guide" className="relative rounded-[1.75rem] bg-card p-6 ring-1 ring-border sm:p-8">
+    <section aria-label={t("label")} className="relative rounded-[1.75rem] bg-card p-6 ring-1 ring-border sm:p-8">
       <button
         type="button"
         onClick={dismiss}
-        aria-label="Dismiss quick guide"
+        data-track="joiner-guide-dismiss"
+        aria-label={t("dismiss")}
         className="absolute right-4 top-4 flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
       >
         <X className="size-4" />
       </button>
-      <p className="text-sm font-medium text-primary">Getting started</p>
-      <h2 className="mt-1 text-2xl font-semibold tracking-tight text-foreground">Your quick guide</h2>
+      <p className="text-sm font-medium text-primary">{t("eyebrow")}</p>
+      <h2 className="mt-1 text-2xl font-semibold tracking-tight text-foreground">{t("title")}</h2>
       <ol className="mt-5">
         {steps.map((step, index) => {
-          const copy = STEP_COPY[step.id];
+          const href = STEP_HREF[step.id];
           const last = index === steps.length - 1;
           return (
             <li key={step.id} className="relative flex gap-4 pb-6 last:pb-0">
@@ -64,13 +67,13 @@ export function QuickGuide({ profileComplete, hasRequested, hasChatted }: Props)
                 className={`relative z-10 flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${step.done ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground ring-1 ring-border"}`}
               >
                 {step.done ? <Check className="size-4" aria-hidden /> : index + 1}
-                {step.done && <span className="sr-only">Done</span>}
+                {step.done && <span className="sr-only">{t("done")}</span>}
               </span>
               <div className="min-w-0 flex-1">
-                <p className={`font-medium ${step.done ? "text-muted-foreground line-through" : "text-foreground"}`}>{copy.title}</p>
-                <p className="text-sm text-muted-foreground">{copy.hint}</p>
-                {!step.done && copy.href && (
-                  <Link href={copy.href} className="mt-1 inline-block text-sm font-medium text-primary hover:underline">{copy.cta}</Link>
+                <p className={`font-medium ${step.done ? "text-muted-foreground line-through" : "text-foreground"}`}>{t(`${step.id}.title`)}</p>
+                <p className="text-sm text-muted-foreground">{t(`${step.id}.hint`)}</p>
+                {!step.done && (
+                  <Link href={href} data-track={`joiner-guide-${step.id}`} className="mt-1 inline-block text-sm font-medium text-primary hover:underline">{t(`${step.id}.cta`)}</Link>
                 )}
               </div>
             </li>

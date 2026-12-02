@@ -1,5 +1,6 @@
 import { createTranslator } from "next-intl";
 import { describe, expect, it } from "vitest";
+import { JOINER_TRIP_STATUSES, REQUEST_STATUSES, quickGuideState } from "@/lib/joiner";
 import da from "./messages/da.json";
 import de from "./messages/de.json";
 import en from "./messages/en.json";
@@ -26,6 +27,59 @@ describe("en messages", () => {
   });
   it("rating.label renders the average and count", () => {
     expect(t("rating.label", { average: "4.8", count: 12 })).toBe("★ 4.8 (12)");
+  });
+});
+
+const lookup = (messages: unknown, key: string): unknown =>
+  key.split(".").reduce<unknown>((o, k) => (o as Record<string, unknown> | undefined)?.[k], messages);
+
+describe("joiner keys in en", () => {
+  const t = tr("en", en);
+  it.each(REQUEST_STATUSES)("joiner.status.request.%s exists", (s) => {
+    expect(typeof lookup(en, `joiner.status.request.${s}`)).toBe("string");
+  });
+  it.each(JOINER_TRIP_STATUSES)("joiner.status.trip.%s exists", (s) => {
+    expect(typeof lookup(en, `joiner.status.trip.${s}`)).toBe("string");
+  });
+  const ids = quickGuideState({ profileComplete: false, hasRequested: false, dismissed: false }).steps.map((s) => s.id);
+  it.each(ids)("quick guide step %s has title, hint and cta", (id) => {
+    for (const part of ["title", "hint", "cta"]) {
+      expect(typeof lookup(en, `joiner.guide.${id}.${part}`)).toBe("string");
+    }
+  });
+  it("joiner.requests.pending pluralises", () => {
+    expect(t("joiner.requests.pending", { count: 1 })).toBe("1 request is awaiting a reply.");
+    expect(t("joiner.requests.pending", { count: 3 })).toBe("3 requests are awaiting a reply.");
+  });
+  it("rating.stars pluralises (1 / 2+)", () => {
+    expect(t("rating.stars", { count: 1 })).toMatch(/\b1 star\b/);
+    expect(t("rating.stars", { count: 2 })).toMatch(/\b2 stars\b/);
+    expect(t("rating.stars", { count: 5 })).toMatch(/\b5 stars\b/);
+  });
+});
+
+describe("ru joiner.requests.pending (one / few / many)", () => {
+  const t = tr("ru", ru);
+  const text = (n: number) => t("joiner.requests.pending", { count: n });
+  it("puts the count in every form", () => {
+    for (const n of [1, 3, 5, 21]) expect(text(n)).toContain(String(n));
+  });
+  it("1 and 21 share the 'one' form; 3 is 'few'; 5 is 'many'", () => {
+    const word = (n: number) => text(n).replace(String(n), "").trim();
+    expect(word(21)).toBe(word(1));
+    expect(word(3)).not.toBe(word(1));
+    expect(word(5)).not.toBe(word(1));
+    expect(word(3)).not.toBe(word(5));
+  });
+});
+
+describe("zh and da render joiner.requests.pending", () => {
+  it.each([
+    ["zh", zh],
+    ["da", da],
+  ])("%s", (locale, messages) => {
+    const t = tr(locale, messages);
+    for (const n of [1, 6]) expect(t("joiner.requests.pending", { count: n })).toContain(String(n));
   });
 });
 

@@ -1,31 +1,27 @@
 import { ArrowLeft, CalendarDays, UserRound } from "lucide-react";
 import type { Metadata } from "next";
+import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { JoinerRequest, JoinerTripDetailResponse } from "server-app/shared";
+import type { JoinerTripDetailResponse } from "server-app/shared";
+import { RequestStatusBadge } from "@/components/joiner/request-status-badge";
 import { OrganizerRatingBadge } from "@/components/ratings/organizer-rating-badge";
 import { RateOrganizerForm } from "@/components/ratings/rate-organizer-form";
 import { TripCover } from "@/components/trips/trip-cover";
+import { INTL_LOCALE, type Locale } from "@/i18n/config";
 import { apiFetch } from "@/lib/api";
 import { formatDateRange } from "@/lib/format";
 import { requireUser } from "@/lib/session";
 
-export const metadata: Metadata = { title: "Trip details" };
-
-const statusStyles: Record<JoinerRequest["status"], string> = {
-  pending: "bg-amber-500/10 text-amber-700 dark:text-amber-300",
-  approved: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
-  declined: "bg-destructive/10 text-destructive",
-};
-
-const statusLabels: Record<JoinerRequest["status"], string> = {
-  pending: "Awaiting organizer",
-  approved: "Approved",
-  declined: "Not approved",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("joiner.meta"))("tripDetail") };
+}
 
 export default async function JoinerTripDetailPage({ params }: PageProps<"/joiner/trips/[id]">) {
   await requireUser();
+  const t = await getTranslations("joiner");
+  const tRating = await getTranslations("rating");
+  const intlLocale = INTL_LOCALE[(await getLocale()) as Locale];
   const { id } = await params;
   const res = await apiFetch(`/api/joiner/trips/${encodeURIComponent(id)}`);
   if (res.status === 404) notFound();
@@ -35,8 +31,8 @@ export default async function JoinerTripDetailPage({ params }: PageProps<"/joine
   const destination = `${trip.destinationCity}, ${trip.destinationCountry}`;
   return (
     <div className="space-y-6">
-      <Link href="/joiner/requests" className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
-        <ArrowLeft className="size-4" /> Back to my requests
+      <Link href="/joiner/requests" data-track="joiner-trip-back" className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
+        <ArrowLeft className="size-4" /> {t("tripDetail.back")}
       </Link>
       <article className="overflow-hidden rounded-[1.5rem] bg-card ring-1 ring-border">
         <div className="relative h-56 bg-muted sm:h-72">
@@ -46,21 +42,21 @@ export default async function JoinerTripDetailPage({ params }: PageProps<"/joine
           <h1 className="text-3xl font-semibold tracking-tight text-foreground">{destination}</h1>
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
             <CalendarDays className="size-4 shrink-0" />
-            {formatDateRange(trip.departureDate, trip.returnDate)}
+            {formatDateRange(trip.departureDate, trip.returnDate, intlLocale)}
           </p>
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
             <UserRound className="size-4 shrink-0" />
-            Organized by {trip.organizerName}
+            {t("organizedBy", { name: trip.organizerName })}
             <OrganizerRatingBadge {...trip.organizerRating} organizerId={trip.organizerId} size="md" />
           </p>
           <div className="flex items-center gap-2 pt-2">
-            <span className="text-sm font-medium text-foreground">Your status</span>
-            <span className={`rounded-full px-3 py-1 text-xs font-semibold ${statusStyles[trip.myStatus]}`}>{statusLabels[trip.myStatus]}</span>
+            <span className="text-sm font-medium text-foreground">{t("tripDetail.yourStatus")}</span>
+            <RequestStatusBadge status={trip.myStatus} />
           </div>
           {trip.myRating ? (
             <div className="space-y-1 border-t border-border pt-4">
-              <h2 className="text-sm font-medium text-foreground">Your review</h2>
-              <p className="text-sm font-medium text-amber-600 dark:text-amber-400" aria-label={`${trip.myRating.stars} out of 5 stars`}>
+              <h2 className="text-sm font-medium text-foreground">{t("tripDetail.yourReview")}</h2>
+              <p className="text-sm font-medium text-amber-600 dark:text-amber-400" aria-label={tRating("outOfFive", { stars: trip.myRating.stars })}>
                 {"★".repeat(trip.myRating.stars)}
                 <span className="text-muted-foreground">{"★".repeat(5 - trip.myRating.stars)}</span>
               </p>
@@ -69,7 +65,7 @@ export default async function JoinerTripDetailPage({ params }: PageProps<"/joine
           ) : (
             trip.canRate && (
               <div className="border-t border-border pt-4">
-                <h2 className="mb-2 text-sm font-medium text-foreground">Rate the organizer</h2>
+                <h2 className="mb-2 text-sm font-medium text-foreground">{t("tripDetail.rateTitle")}</h2>
                 <RateOrganizerForm tripId={trip.id} organizerName={trip.organizerName} />
               </div>
             )

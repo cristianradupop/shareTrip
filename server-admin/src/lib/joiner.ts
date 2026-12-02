@@ -1,4 +1,8 @@
-import type { JoinerRequest, SessionUser } from "server-app/shared";
+import type { JoinerRequest, JoinerTrip, SessionUser } from "server-app/shared";
+
+export const REQUEST_STATUSES = ["pending", "approved", "declined"] as const;
+export const JOINER_TRIP_STATUSES = ["upcoming", "full", "completed", "cancelled"] as const;
+export type JoinerTripStatusKey = (typeof JOINER_TRIP_STATUSES)[number];
 
 export const PROFILE_FIELDS_TOTAL = 6;
 export const QUICK_GUIDE_STORAGE_KEY = "tt_joiner_guide_dismissed";
@@ -39,6 +43,13 @@ export function quickGuideState(input: {
 export function badgeLabel(count: number): string | null {
   if (!Number.isFinite(count) || count <= 0) return null;
   return count > 9 ? "9+" : String(count);
+}
+
+/** Cancelled wins, then a trip that already left is completed (even if it was full), then full, else upcoming. */
+export function joinerTripStatus(trip: Pick<JoinerTrip, "status" | "departureDate">, today: string): JoinerTripStatusKey {
+  if (trip.status === "cancelled") return "cancelled";
+  if (trip.departureDate < today) return "completed";
+  return trip.status === "full" ? "full" : "upcoming";
 }
 
 export function canCancelRequest(status: JoinerRequest["status"]): boolean {

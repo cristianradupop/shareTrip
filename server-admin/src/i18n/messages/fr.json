@@ -246,7 +246,173 @@
     "label": "★ {average} ({count})",
     "newOrganizer": "Nouvel organisateur",
     "reviews": "{count, plural, one {# avis} many {# d’avis} other {# avis}}",
-    "outOfFive": "{stars} étoiles sur 5"
+    "outOfFive": "{stars} étoiles sur 5",
+    "stars": "{count, plural, one {# étoile} many {# d’étoiles} other {# étoiles}}",
+    "form": {
+      "prompt": "Comment s’est passé votre voyage avec {name} ? Vous ne pouvez noter qu’une seule fois.",
+      "choose": "Choisissez d’abord une note en étoiles",
+      "thanks": "Merci pour votre avis",
+      "comment": "Commentaire",
+      "commentPlaceholder": "Ajoutez un commentaire (facultatif)",
+      "submit": "Envoyer l’avis",
+      "group": "Note"
+    }
+  },
+  "joiner": {
+    "meta": {
+      "dashboard": "Tableau de bord voyageur",
+      "trips": "Mes voyages",
+      "tripDetail": "Détails du voyage",
+      "requests": "Mes demandes",
+      "messages": "Messages",
+      "profile": "Mon profil",
+      "settings": "Paramètres"
+    },
+    "nav": {
+      "label": "Navigation voyageur",
+      "dashboard": "Tableau de bord",
+      "trips": "Mes voyages",
+      "requests": "Mes demandes",
+      "messages": "Messages",
+      "profile": "Mon profil",
+      "settings": "Paramètres",
+      "discover": "Découvrir des voyages",
+      "unread": "{count, plural, one {# message non lu} many {# de messages non lus} other {# messages non lus}}",
+      "openProfile": "Ouvrir mon profil",
+      "travelerAccount": "Compte voyageur",
+      "workspace": "Espace voyageur",
+      "welcome": "Bon retour, {name}",
+      "notifications": "Notifications",
+      "openMenu": "Ouvrir le menu de navigation",
+      "closeMenu": "Fermer le menu de navigation"
+    },
+    "dashboard": {
+      "eyebrow": "Votre tableau de bord voyageur",
+      "heading": "Prêt pour votre prochaine aventure, {name} ?",
+      "lead": "Suivez vos voyages et vos demandes, et trouvez une bande avec qui voyager.",
+      "explore": "Explorer les voyages",
+      "summaryLabel": "Résumé de l’activité voyageur",
+      "summary": {
+        "trips": "Voyages auxquels vous participez",
+        "upcoming": "Aventures à venir",
+        "pending": "Demandes en attente de réponse"
+      },
+      "calendarEyebrow": "Dans votre calendrier",
+      "nextTrips": "Vos prochains voyages",
+      "allTrips": "Tous mes voyages",
+      "emptyTitle": "Votre prochaine aventure vous attend",
+      "emptyBody": "Parcourez les voyages de la communauté et envoyez une demande pour rejoindre un groupe qui correspond à vos projets.",
+      "discover": "Découvrir des voyages",
+      "handpicked": "Sélectionnés pour vous",
+      "loopEyebrow": "Restez informé",
+      "recent": "Demandes récentes",
+      "allRequests": "Toutes les demandes",
+      "noRequests": "Aucune demande pour le moment",
+      "noRequestsBody": "Lorsque vous demanderez à rejoindre un voyage, son avancement s’affichera ici."
+    },
+    "trips": {
+      "eyebrow": "Vos projets de voyage",
+      "title": "Mes voyages",
+      "lead": "Les voyages pour lesquels l’organisateur a approuvé votre demande.",
+      "find": "Trouver un voyage",
+      "filterLabel": "Filtre des voyages",
+      "all": "Tous",
+      "past": "Voyages passés",
+      "noPast": "Aucun voyage passé pour le moment",
+      "noPastBody": "Les voyages auxquels vous avez participé apparaissent ici une fois terminés, et vous pouvez alors noter leur organisateur.",
+      "readyTitle": "Prêt à rejoindre un voyage ?",
+      "readyBody": "Explorez les voyages disponibles et envoyez une demande. Dès qu’un organisateur approuve votre demande, le voyage apparaît dans vos voyages.",
+      "explore": "Explorer les voyages de la communauté"
+    },
+    "tripDetail": {
+      "back": "Retour à mes demandes",
+      "yourStatus": "Votre statut",
+      "yourReview": "Votre avis",
+      "rateTitle": "Noter l’organisateur"
+    },
+    "requests": {
+      "eyebrow": "Demandes de participation",
+      "title": "Mes demandes",
+      "lead": "Suivez chaque demande, de l’envoi à l’approbation ou au refus.",
+      "pending": "{count, plural, one {# demande attend une réponse.} many {# de demandes attendent une réponse.} other {# demandes attendent une réponse.}}",
+      "pendingHint": "Nous afficherons ici le dernier statut.",
+      "caughtUp": "Vous êtes à jour. Voici les nouveautés de vos demandes.",
+      "emptyTitle": "Aucune demande de voyage pour le moment",
+      "emptyBody": "Vous avez trouvé un voyage qui vous plaît ? Envoyez une demande pour le rejoindre et revenez ici suivre son statut.",
+      "discover": "Découvrir des voyages"
+    },
+    "messages": {
+      "eyebrow": "Boîte de réception",
+      "title": "Messages",
+      "lead": "Les discussions de groupe des voyages et vos questions aux organisateurs."
+    },
+    "profile": {
+      "eyebrow": "Votre compte",
+      "title": "Mon profil",
+      "lead": "Vos informations de voyageur et vos coordonnées."
+    },
+    "settings": {
+      "eyebrow": "Votre compte",
+      "title": "Paramètres",
+      "passwordTitle": "Changer le mot de passe",
+      "passwordHint": "Les autres appareils seront déconnectés."
+    },
+    "card": {
+      "travelDates": "Dates du voyage",
+      "organizer": "Organisateur du voyage",
+      "view": "Voir le voyage",
+      "chat": "Ouvrir la discussion du voyage",
+      "ask": "Écrire à l’organisateur"
+    },
+    "cancel": {
+      "button": "Annuler la demande",
+      "title": "Annuler cette demande ?",
+      "description": "Votre demande pour rejoindre le voyage à destination de {destination} sera retirée. Vous pourrez la renvoyer plus tard.",
+      "keep": "Conserver la demande",
+      "confirm": "Annuler la demande",
+      "done": "Demande annulée"
+    },
+    "guide": {
+      "label": "Guide rapide",
+      "dismiss": "Fermer le guide rapide",
+      "eyebrow": "Pour bien démarrer",
+      "title": "Votre guide rapide",
+      "done": "Terminé",
+      "profile": {
+        "title": "Complétez votre profil",
+        "hint": "Ajoutez votre photo et vos informations pour que les organisateurs fassent votre connaissance.",
+        "cta": "Ouvrir le profil"
+      },
+      "request": {
+        "title": "Demandez à rejoindre une bande",
+        "hint": "Choisissez un voyage dans le fil et envoyez une demande.",
+        "cta": "Parcourir les voyages"
+      },
+      "chat": {
+        "title": "Organisez-vous ensemble dans la discussion du voyage",
+        "hint": "Envoyez un message à votre organisateur ou à votre groupe.",
+        "cta": "Ouvrir les messages"
+      }
+    },
+    "strength": {
+      "title": "Complétude du profil",
+      "complete": "Votre profil est complet",
+      "cta": "Compléter le profil"
+    },
+    "status": {
+      "request": {
+        "pending": "En attente de l’organisateur",
+        "approved": "Approuvée",
+        "declined": "Non approuvée"
+      },
+      "trip": {
+        "upcoming": "À venir",
+        "full": "Complet",
+        "completed": "Terminé",
+        "cancelled": "Annulé"
+      }
+    },
+    "organizedBy": "Organisé par {name}"
   },
   "join": {
     "join": "Rejoindre",

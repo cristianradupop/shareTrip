@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import type { DirectLookupResponse, InboxResponse } from "server-app/shared";
 import { Inbox } from "@/components/chat/inbox";
@@ -6,12 +7,15 @@ import { apiFetch, apiGet } from "@/lib/api";
 import { inboxHref } from "@/lib/chat";
 import { requireUser } from "@/lib/session";
 
-export const metadata: Metadata = { title: "Messages" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("joiner.meta"))("messages") };
+}
 
 const BASE = "/joiner/messages";
 
 export default async function JoinerMessagesPage({ searchParams }: PageProps<"/joiner/messages">) {
   const user = await requireUser();
+  const t = await getTranslations("joiner.messages");
   const { c, trip } = await searchParams;
   const selectedId = typeof c === "string" && c ? c : null;
   const tripId = typeof trip === "string" && trip ? trip : null;
@@ -36,9 +40,9 @@ export default async function JoinerMessagesPage({ searchParams }: PageProps<"/j
   return (
     <div className="space-y-6">
       <header>
-        <p className="text-sm font-medium text-primary">Inbox</p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">Messages</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Trip group chats and questions to organizers.</p>
+        <p className="text-sm font-medium text-primary">{t("eyebrow")}</p>
+        <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">{t("title")}</h1>
+        <p className="mt-2 text-sm text-muted-foreground">{t("lead")}</p>
       </header>
       <Inbox conversations={conversations} selectedId={selectedId} draft={draft} unavailable={unavailable} currentUserId={user.id} basePath={BASE} />
     </div>
