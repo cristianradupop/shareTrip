@@ -33,7 +33,7 @@ beforeEach(() => {
   reset();
   getFeed.mockReset().mockResolvedValue({ trips: [trip], nextCursor: null, now: "2026-11-19T10:00:00.000Z" });
   getTripsSince.mockReset().mockResolvedValue([trip]);
-  getActiveCities.mockReset().mockResolvedValue(["Lisbon"]);
+  getActiveCities.mockReset().mockResolvedValue({ cities: ["Lisbon"], places: [{ city: "Lisbon", country: "Portugal" }] });
 });
 
 // getTripsSince/getActiveCities argument shapes are not fixed by the plan, so look at the serialized call.
@@ -64,7 +64,7 @@ describe("without a session", () => {
     const res = await GET_CITIES(new Request("http://app.test/api/feed/cities"));
     expect(res.status).toBe(200);
     expect(calls(getActiveCities)).not.toContain("excludeOrganizerId\":\"");
-    expect(await res.json()).toEqual({ cities: ["Lisbon"] });
+    expect(await res.json()).toEqual({ cities: ["Lisbon"], places: [{ city: "Lisbon", country: "Portugal" }] });
   });
 });
 
@@ -228,6 +228,60 @@ describe("query validation", () => {
   it("GET /api/feed/since rejects a city over 100 characters with 400", async () => {
     const res = await GET_SINCE(new Request(`http://app.test${SINCE}&city=${"a".repeat(101)}`));
     expect(res.status).toBe(400);
+    expect(getTripsSince).not.toHaveBeenCalled();
+  });
+});
+
+describe("country and month filters", () => {
+  it("GET /api/feed passes country and the month range to getFeed", async () => {
+    const res = await GET_FEED(new Request("http://app.test/api/feed?country=Portugal&month=2026-12"));
+    expect(res.status).toBe(200);
+    expect(getFeed.mock.calls[0][0]).toMatchObject({
+      country: "Portugal",
+      month: { first: "2026-12-01", last: "2026-12-31" },
+    });
+  });
+
+  it("GET /api/feed passes no country or month when absent", async () => {
+    await GET_FEED(new Request("http://app.test/api/feed"));
+    expect(getFeed.mock.calls[0][0].country).toBeUndefined();
+    expect(getFeed.mock.calls[0][0].month).toBeUndefined();
+  });
+
+  it("GET /api/feed returns total from the data layer", async () => {
+    getFeed.mockResolvedValue({ trips: [trip], nextCursor: null, total: 4 });
+    const res = await GET_FEED(new Request("http://app.test/api/feed"));
+    expect(await res.json()).toMatchObject({ total: 4 });
+  });
+
+  it.each(["2026-13", "2026-1", "abc", "1999-01"])("GET /api/feed rejects month=%s with 400", async (month) => {
+    const res = await GET_FEED(new Request(`http://app.test/api/feed?month=${month}`));
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({ ok: false, error: "Invalid month" });
+    expect(getFeed).not.toHaveBeenCalled();
+  });
+
+  it("GET /api/feed rejects a country over 100 characters with 400", async () => {
+    const res = await GET_FEED(new Request(`http://app.test/api/feed?country=${"a".repeat(101)}`));
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({ error: "Invalid country" });
+    expect(getFeed).not.toHaveBeenCalled();
+  });
+
+  it("GET /api/feed/since passes city, country and the month range to getTripsSince", async () => {
+    await GET_SINCE(new Request(`http://app.test${SINCE}&city=Lisbon&country=Portugal&month=2028-02`));
+    expect(getTripsSince.mock.calls[0][1]).toEqual({
+      city: "Lisbon",
+      country: "Portugal",
+      month: { first: "2028-02-01", last: "2028-02-29" },
+    });
+  });
+
+  it("GET /api/feed/since rejects a bad month and a long country with 400", async () => {
+    const badMonth = await GET_SINCE(new Request(`http://app.test${SINCE}&month=2026-00`));
+    expect(badMonth.status).toBe(400);
+    const badCountry = await GET_SINCE(new Request(`http://app.test${SINCE}&country=${"a".repeat(101)}`));
+    expect(badCountry.status).toBe(400);
     expect(getTripsSince).not.toHaveBeenCalled();
   });
 });

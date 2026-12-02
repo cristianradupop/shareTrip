@@ -11,6 +11,7 @@ vi.mock("@/db/client", async () => {
 });
 
 import {
+  getActiveCities,
   getFeed,
   getJoinerOverview,
   getJoinerTripDetail,
@@ -219,5 +220,52 @@ describe("joiner trip lists select the trip cover", () => {
   ] as [string, () => Promise<unknown>][])("%s selects trips.photo_url", async (_n, run) => {
     const rows = (await sqlsOf(run)).find((q) => q.includes("order by"))!;
     expect(rows.split(` from "trip_members"`)[0]).toContain(`"trips"."photo_url"`);
+  });
+});
+
+// ---------------- Feed filters (specs/feed-filters) ----------------
+
+describe("feed filters in SQL", () => {
+  const month = { first: "2026-12-01", last: "2026-12-31" };
+  const OVERLAP_START = `"trips"."departure_date" <= $`;
+  const OVERLAP_END = `coalesce("trips"."return_date", "trips"."departure_date") >= $`;
+
+  it.each([
+    ["getFeed", () => getFeed({ month })],
+    ["getTripsSince", () => getTripsSince(new Date("2026-11-19T10:00:00Z"), { month })],
+  ])("%s renders the month as a date-range overlap", async (_n, run) => {
+    const q = await sqlOf(run);
+    expect(q).toContain(OVERLAP_START);
+    expect(q).toContain(OVERLAP_END);
+  });
+
+  it.each([
+    ["getFeed", () => getFeed({ country: "Portugal" })],
+    ["getTripsSince", () => getTripsSince(new Date("2026-11-19T10:00:00Z"), { country: "Portugal" })],
+  ])("%s matches the country case-insensitively", async (_n, run) => {
+    expect(await sqlOf(run)).toContain(`lower("trips"."destination_country") = lower($`);
+  });
+
+  it("matches the city with lower(...) = lower($)", async () => {
+    expect(await sqlOf(() => getFeed({ city: "Lisbon" }))).toContain(`lower("trips"."destination_city") = lower($`);
+  });
+
+  it("adds no filter conditions without filters", async () => {
+    const q = await sqlOf(() => getFeed({}));
+    expect(q).not.toContain(OVERLAP_START);
+    expect(q).not.toContain(`lower("trips"."destination_country")`);
+  });
+
+  it("counts the matches only on a filtered first page, in the same statement", async () => {
+    expect(await sqlOf(() => getFeed({ country: "Portugal" }))).toContain("count(*) over ()");
+    expect(await sqlOf(() => getFeed({ country: "Portugal", cursor }))).not.toContain("count(*) over ()");
+    // The unfiltered landing feed keeps its short ordered index scan.
+    expect(await sqlOf(() => getFeed({}))).not.toContain("count(*) over ()");
+  });
+
+  it("getActiveCities groups distinct city + country pairs in one statement", async () => {
+    const q = await sqlOf(() => getActiveCities());
+    expect(q).toContain(`min("destination_country")`);
+    expect(q).toContain(`group by lower("trips"."destination_city"), lower("trips"."destination_country")`);
   });
 });

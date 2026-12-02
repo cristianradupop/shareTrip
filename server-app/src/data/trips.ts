@@ -1,16 +1,16 @@
 ﻿import "server-only";
-import { and, asc, count, desc, eq, getTableColumns, gt, gte, inArray, lt, ne, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, getTableColumns, gt, gte, inArray, lt, lte, ne, sql, type SQL } from "drizzle-orm";
 import { db } from "@/db/client";
 import { organizerRatings, tripMembers, tripRequests, trips, user } from "@/db/schema";
 import { verifiedExpr } from "@/data/identity";
 import { ratingSummaryColumns, toRatingSummary } from "@/data/ratings";
 import { buildEvent, changedFields, recordEvent, tripSubject, type Actor } from "@/lib/audit";
-import { encodeFeedCursor } from "@/lib/feed-params";
+import { encodeFeedCursor, type FeedMonth } from "@/lib/feed-params";
 import { isTripFull, viewerJoinState, type AccountGender, type RequestStatus } from "@/lib/join-rules";
 import { checkCanRate, isTripFinished } from "@/lib/rating-rules";
 import type { TripInput } from "@/lib/validators";
 import { DEFAULT_PAGE_SIZE, pageMeta, type Paging } from "@/shared/pagination";
-import type { FeedTrip, JoinerOverview, JoinerTrip, JoinerTripDetail, OrganizerStats, OrganizerTrip } from "@/shared/types";
+import type { FeedPlace, FeedTrip, JoinerOverview, JoinerTrip, JoinerTripDetail, OrganizerStats, OrganizerTrip } from "@/shared/types";
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
 
@@ -428,18 +428,37 @@ const visibleConditions = ({ excludeOrganizerId }: FeedScope) => {
   return conditions;
 };
 
-export async function getFeed(opts: FeedScope & { city?: string; cursor?: { ts: string; id: string }; size?: number }) {
+type FeedFilters = { city?: string; country?: string; month?: FeedMonth };
+
+// Extra WHERE conditions of the feed filters. City and country match case-insensitively; a month matches when the
+// trip's date range overlaps it (no return date: the departure day). Dates are ISO strings, never JS Dates, in raw sql.
+const filterConditions = ({ city, country, month }: FeedFilters) => {
+  const conditions: SQL[] = [];
+  if (city) conditions.push(sql`lower(${trips.destinationCity}) = lower(${city})`);
+  if (country) conditions.push(sql`lower(${trips.destinationCountry}) = lower(${country})`);
+  if (month) {
+    conditions.push(lte(trips.departureDate, month.last));
+    conditions.push(sql`coalesce(${trips.returnDate}, ${trips.departureDate}) >= ${month.first}`);
+  }
+  return conditions;
+};
+
+export async function getFeed(opts: FeedScope & FeedFilters & { cursor?: { ts: string; id: string }; size?: number }) {
   const size = opts.size ?? DEFAULT_PAGE_SIZE;
-  const conditions = visibleConditions(opts);
-  if (opts.city) conditions.push(sql`lower(${trips.destinationCity}) = ${opts.city.toLowerCase()}`);
+  const conditions = [...visibleConditions(opts), ...filterConditions(opts)];
 
   // Keyset pagination on (created_at, id), newest first; the cursor timestamp keeps microseconds.
   if (opts.cursor) {
     conditions.push(sql`(${trips.createdAt}, ${trips.id}) < (${opts.cursor.ts}::timestamp, ${opts.cursor.id}::uuid)`);
   }
 
+  // A filtered first page also carries the number of matching trips: a window count over the same rows, computed
+  // before the limit, in the same statement (no second query; 0 rows means 0 matches because there is no cursor).
+  // The unfiltered feed skips it, so its ordered scan on trips_feed_idx still stops after size + 1 rows.
+  const withTotal = !opts.cursor && Boolean(opts.city || opts.country || opts.month);
+  const total = sql<number>`count(*) over ()`.mapWith(Number);
   const rows = await db
-    .select({ ...feedColumns(), ...viewerColumns(opts.viewer) })
+    .select({ ...feedColumns(), ...viewerColumns(opts.viewer), ...(withTotal ? { total } : {}) })
     .from(trips)
     .innerJoin(user, eq(user.id, trips.organizerId))
     .where(and(...conditions))
@@ -452,13 +471,13 @@ export async function getFeed(opts: FeedScope & { city?: string; cursor?: { ts: 
   return {
     trips: page.map((r) => toFeedTrip(r, opts.viewer)),
     nextCursor: hasMore && last ? encodeFeedCursor(last.cursorKey, last.id) : null,
+    ...(withTotal ? { total: (rows[0] as { total?: number } | undefined)?.total ?? 0 } : {}),
   };
 }
 
 /** Trips published after `since` (used by the Refresh button). Newest first. */
-export async function getTripsSince(since: Date, city?: string, scope: FeedScope = {}) {
-  const conditions = [...visibleConditions(scope), gt(trips.createdAt, since)];
-  if (city) conditions.push(sql`lower(${trips.destinationCity}) = ${city.toLowerCase()}`);
+export async function getTripsSince(since: Date, filters: FeedFilters = {}, scope: FeedScope = {}) {
+  const conditions = [...visibleConditions(scope), ...filterConditions(filters), gt(trips.createdAt, since)];
   const rows = await db
     .select({ ...feedColumns(), ...viewerColumns(scope.viewer) })
     .from(trips)
@@ -480,15 +499,27 @@ export async function getPublicTrip(id: string, viewer?: FeedViewer): Promise<{ 
   return row ? { trip: toFeedTrip(row, viewer), organizerId: row.organizerId } : null;
 }
 
-/** Cities of the currently visible upcoming trips, for the filter drop-down. */
-export async function getActiveCities(scope: FeedScope = {}) {
-  const rows = await db
-    .select({ city: sql<string>`min(${trips.destinationCity})` })
+/**
+ * Cities of the currently visible upcoming trips, for the filter drop-downs: distinct names (`cities`) and distinct
+ * city + country pairs (`places`), both sorted by city. One query; `cities` is derived from `places`.
+ */
+export async function getActiveCities(scope: FeedScope = {}): Promise<{ cities: string[]; places: FeedPlace[] }> {
+  const places = await db
+    .select({ city: sql<string>`min(${trips.destinationCity})`, country: sql<string>`min(${trips.destinationCountry})` })
     .from(trips)
     .where(and(...visibleConditions(scope)))
-    .groupBy(sql`lower(${trips.destinationCity})`)
-    .orderBy(sql`min(${trips.destinationCity})`);
-  return rows.map((r) => r.city);
+    .groupBy(sql`lower(${trips.destinationCity})`, sql`lower(${trips.destinationCountry})`)
+    .orderBy(sql`min(${trips.destinationCity})`, sql`min(${trips.destinationCountry})`);
+  const seen = new Set<string>();
+  const cities: string[] = [];
+  for (const p of places) {
+    const key = p.city.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      cities.push(p.city);
+    }
+  }
+  return { cities, places };
 }
 
 

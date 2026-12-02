@@ -30,3 +30,23 @@ export function parseFeedCity(raw: string | null | undefined): { ok: true; city:
   if (city.length > MAX_CITY_LENGTH) return { ok: false };
   return { ok: true, city: city || undefined };
 }
+
+export function parseFeedCountry(raw: string | null | undefined): { ok: true; country: string | undefined } | { ok: false } {
+  const country = (raw ?? "").trim();
+  if (country.length > MAX_CITY_LENGTH) return { ok: false };
+  return { ok: true, country: country || undefined };
+}
+
+export type FeedMonth = { first: string; last: string };
+
+/** "YYYY-MM" (year 2000-2100) to the first and last day of that month as ISO dates; no JS Date reaches the SQL. */
+export function parseFeedMonth(raw: string | null | undefined): { ok: true; month: FeedMonth | undefined } | { ok: false } {
+  if (!raw) return { ok: true, month: undefined };
+  const m = /^(\d{4})-(\d{2})$/.exec(raw);
+  if (!m) return { ok: false };
+  const year = Number(m[1]);
+  const month = Number(m[2]);
+  if (year < 2000 || year > 2100 || month < 1 || month > 12) return { ok: false };
+  const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  return { ok: true, month: { first: `${m[1]}-${m[2]}-01`, last: `${m[1]}-${m[2]}-${String(lastDay).padStart(2, "0")}` } };
+}

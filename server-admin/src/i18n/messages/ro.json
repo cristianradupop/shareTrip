@@ -70,6 +70,7 @@
     "tripsHeading": "Excursii care caută călători",
     "tripsBody": "Alege o destinație, verifică datele și bugetul, apoi cere organizatorului un loc.",
     "destinations": "{count, plural, one {destinație} few {destinații} other {de destinații}} în listă astăzi",
+    "tripsMatch": "{count, plural, one {excursie se potrivește} few {excursii se potrivesc} other {de excursii se potrivesc}}",
     "bridgeAlt": "Un călător traversând un pod suspendat într-o pădure la răsărit",
     "aboutLabel": "Despre TripTogether",
     "aboutLead": "Pentru oamenii care vor să călătorească, dar nu au cu cine.",
@@ -130,8 +131,18 @@
     "error": "Ne pare rău, momentan nu avem informații pentru tine",
     "retry": "Reîncearcă",
     "empty": "Nu există excursii active momentan.",
-    "emptyCity": "Nu există excursii active pentru {city} momentan.",
-    "loading": "Se încarcă excursiile…"
+    "loading": "Se încarcă excursiile…",
+    "allCountries": "Toate țările",
+    "countryLabel": "Filtrează după țară",
+    "monthLabel": "Filtrează după lună",
+    "anyMonth": "Orice lună",
+    "allMonths": "Toate lunile",
+    "prevYear": "Anul precedent",
+    "nextYear": "Anul următor",
+    "searchCities": "Caută orașe",
+    "clearFilters": "Șterge filtrele",
+    "emptyFiltered": "Nicio excursie nu se potrivește filtrelor alese",
+    "resetFilters": "Resetează filtrele"
   },
   "card": {
     "new": "Nou",

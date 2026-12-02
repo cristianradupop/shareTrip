@@ -7,7 +7,10 @@ import { ContactForm } from "@/components/contact/contact-form";
 import { CopyEmailButton } from "@/components/contact/copy-email-button";
 import { MainNav } from "@/components/main-nav";
 import { FeedClient } from "@/components/trips/feed-client";
+import { FeedCounter, FeedCounterProvider } from "@/components/trips/feed-counter";
 import { apiGet } from "@/lib/api";
+import { hasFilters, parseFilters, type FeedPlace } from "@/lib/feed-filters";
+import { feedQuery } from "@/lib/feed-state";
 import type { FeedTrip } from "server-app/shared";
 import { cn } from "@/lib/utils";
 import bridgePhoto from "../../../public/photos/bridge.jpg";
@@ -45,17 +48,24 @@ const FAQ = ["join", "booking", "verify", "ratings"] as const;
 const CONTACT_EMAIL = "contact@triptogether.example";
 
 export default async function HomePage({ searchParams }: PageProps<"/">) {
-  const { forbidden } = await searchParams;
+  const query = await searchParams;
+  const { forbidden } = query;
+  const filters = parseFilters(query);
   const t = await getTranslations("home");
-  let feed: { trips: FeedTrip[]; nextCursor: string | null; now: string } | null = null;
+  type FeedResponse = { trips: FeedTrip[]; nextCursor: string | null; now: string; total?: number };
+  let feed: FeedResponse | null = null;
   let cities: string[] = [];
+  let places: FeedPlace[] = [];
   // The landing must render even when the feed is down; the island shows an error with Retry.
   const [pageResult, citiesResult] = await Promise.allSettled([
-    apiGet<{ trips: FeedTrip[]; nextCursor: string | null; now: string }>("/api/feed"),
-    apiGet<{ cities: string[] }>("/api/feed/cities"),
+    apiGet<FeedResponse>(`/api/feed${hasFilters(filters) ? `?${feedQuery(filters)}` : ""}`),
+    apiGet<{ cities: string[]; places?: FeedPlace[] }>("/api/feed/cities"),
   ]);
   if (pageResult.status === "fulfilled") feed = pageResult.value;
-  if (citiesResult.status === "fulfilled") cities = citiesResult.value.cities;
+  if (citiesResult.status === "fulfilled") {
+    cities = citiesResult.value.cities;
+    places = citiesResult.value.places ?? [];
+  }
 
   return (
     <main className="mx-auto w-full max-w-[1920px] space-y-3 px-3 pt-3 sm:space-y-4 sm:px-4 sm:pt-4">
@@ -147,17 +157,13 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
 
       {/* TRIPS: sticky photo panel on wide screens, the live feed beside it. */}
       <section id="trips" className="scroll-mt-4 rounded-[2rem] bg-card p-5 sm:p-8 lg:p-10">
+        <FeedCounterProvider initial={{ filtered: hasFilters(filters), total: feed?.total }}>
         <div className="grid gap-8 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] xl:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] xl:gap-12">
           <div className="lg:sticky lg:top-6 lg:self-start">
             <p className="text-sm font-medium text-primary">{t("upcoming")}</p>
             <h2 className="mt-2 break-words text-4xl font-semibold tracking-tight sm:text-5xl">{t("tripsHeading")}</h2>
             <p className="mt-4 text-muted-foreground">{t("tripsBody")}</p>
-            {cities.length > 0 && (
-              <p className="mt-6 flex items-baseline gap-3">
-                <span className="text-4xl font-semibold text-primary">{cities.length}</span>
-                <span className="text-sm text-muted-foreground">{t("destinations", { count: cities.length })}</span>
-              </p>
-            )}
+            <FeedCounter destinations={cities.length} />
             <div className="relative mt-8 hidden aspect-[4/5] overflow-hidden rounded-[1.5rem] lg:block">
               <Image
                 src={bridgePhoto}
@@ -173,13 +179,16 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
             <FeedClient
               initialTrips={feed?.trips ?? []}
               initialCursor={feed?.nextCursor ?? null}
-              cities={cities}
+              initialTotal={feed?.total}
+              initialFilters={filters}
+              places={places}
               serverNow={feed?.now ?? new Date().toISOString()}
               initialError={feed === null}
               citiesError={citiesResult.status === "rejected"}
             />
           </div>
         </div>
+        </FeedCounterProvider>
       </section>
 
       {/* ABOUT */}

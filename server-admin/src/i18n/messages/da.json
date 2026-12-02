@@ -70,6 +70,7 @@
     "tripsHeading": "Rejser, der søger rejsekammerater",
     "tripsBody": "Vælg en destination, tjek datoerne og budgettet, og bed arrangøren om en plads.",
     "destinations": "{count, plural, one {destination} other {destinationer}} i feedet i dag",
+    "tripsMatch": "{count, plural, one {rejse matcher} other {rejser matcher}}",
     "bridgeAlt": "En rejsende på vej over en hængebro i en skov ved solopgang",
     "aboutLabel": "Om TripTogether",
     "aboutLead": "Til dig, der gerne vil rejse, men ikke har nogen at rejse med.",
@@ -130,8 +131,18 @@
     "error": "Beklager, men vi har ingen oplysninger til dig i øjeblikket",
     "retry": "Prøv igen",
     "empty": "Ingen aktive rejser lige nu.",
-    "emptyCity": "Ingen aktive rejser til {city} lige nu.",
-    "loading": "Indlæser rejser…"
+    "loading": "Indlæser rejser…",
+    "allCountries": "Alle lande",
+    "countryLabel": "Filtrer efter land",
+    "monthLabel": "Filtrer efter måned",
+    "anyMonth": "Enhver måned",
+    "allMonths": "Alle måneder",
+    "prevYear": "Forrige år",
+    "nextYear": "Næste år",
+    "searchCities": "Søg efter byer",
+    "clearFilters": "Ryd filtre",
+    "emptyFiltered": "Ingen rejser matcher dine valgte filtre",
+    "resetFilters": "Nulstil filtre"
   },
   "card": {
     "new": "Ny",
