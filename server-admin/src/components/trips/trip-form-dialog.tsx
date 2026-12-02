@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ImagePlus, TriangleAlert } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { FormField } from "@/components/form-field";
@@ -29,6 +30,7 @@ import {
   type TripFormInput,
   type TripInput,
 } from "server-app/shared";
+import { enumLabel } from "@/i18n/enum-label";
 import { photoFileError, returnDateError } from "@/lib/trip-form";
 
 export type TripFormDialogProps = {
@@ -53,13 +55,22 @@ export type TripFormDialogProps = {
 /** The "Trip details" pop-up shared by create and edit. The form is mounted only while open, so it starts fresh every time. */
 export function TripFormDialog(props: TripFormDialogProps) {
   const { open, onClose } = props;
+  // Escape and a click outside go through the form's own close request, so typed data asks before it is lost.
+  const closeRequest = useRef<(() => void) | null>(null);
   return (
-    <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
+    <Dialog open={open} onOpenChange={(next) => !next && (closeRequest.current ?? onClose)()}>
       <DialogContent
         className="flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden rounded-[2rem] p-0 sm:max-w-4xl"
         showCloseButton={false}
       >
-        {open && <TripForm {...props} />}
+        {open && (
+          <TripForm
+            {...props}
+            onCloseRequestChange={(fn) => {
+              closeRequest.current = fn;
+            }}
+          />
+        )}
       </DialogContent>
     </Dialog>
   );
@@ -77,7 +88,10 @@ function TripForm({
   discard,
   onSubmit,
   onClose,
-}: TripFormDialogProps) {
+  onCloseRequestChange,
+}: TripFormDialogProps & { onCloseRequestChange: (fn: (() => void) | null) => void }) {
+  const t = useTranslations("organizer.tripForm");
+  const tEnums = useTranslations("enums");
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false); // highlight all invalid fields after a click on the disabled button
@@ -121,6 +135,10 @@ function TripForm({
     if (isDirty || photo) setConfirmDiscard(true);
     else onClose();
   }
+  useEffect(() => {
+    onCloseRequestChange(requestClose);
+    return () => onCloseRequestChange(null);
+  });
 
   async function submit(values: TripInput) {
     setServerError(null);
@@ -135,27 +153,29 @@ function TripForm({
   const selectField = (
     name: "gender" | "transport",
     options: readonly { value: string; label: string }[],
-    placeholder: string,
-  ) => (
-    <Controller
-      control={control}
-      name={name}
-      render={({ field }) => (
-        <Select items={options} value={field.value || null} onValueChange={(v) => field.onChange(v ?? "")}>
-          <SelectTrigger id={name} className="w-full" aria-invalid={invalid(name)} onBlur={field.onBlur}>
-            <SelectValue placeholder={placeholder} />
-          </SelectTrigger>
-          <SelectContent>
-            {options.map((o) => (
-              <SelectItem key={o.value} value={o.value}>
-                {o.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      )}
-    />
-  );
+  ) => {
+    const items = options.map((o) => ({ value: o.value, label: enumLabel(tEnums, name, o.value) }));
+    return (
+      <Controller
+        control={control}
+        name={name}
+        render={({ field }) => (
+          <Select items={items} value={field.value || null} onValueChange={(v) => field.onChange(v ?? "")}>
+            <SelectTrigger id={name} className="w-full" aria-invalid={invalid(name)} onBlur={field.onBlur} data-track={`trip-form-${name}`}>
+              <SelectValue placeholder={t("choose")} />
+            </SelectTrigger>
+            <SelectContent>
+              {items.map((o) => (
+                <SelectItem key={o.value} value={o.value}>
+                  {o.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
+      />
+    );
+  };
 
   return (
     <>
@@ -170,7 +190,7 @@ function TripForm({
           <div className="grid gap-6 md:grid-cols-[14rem_minmax(0,1fr)]">
             <div className="space-y-2">
               <p className={`text-sm font-medium ${photoError || (showAll && photoRequired && !photo) ? "text-destructive" : ""}`}>
-                Cover photo
+                {t("coverPhoto")}
               </p>
               <input
                 ref={fileRef}
@@ -186,20 +206,21 @@ function TripForm({
                 type="button"
                 onClick={() => fileRef.current?.click()}
                 className="group relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-[1.5rem] bg-muted text-muted-foreground ring-1 ring-border transition-shadow hover:ring-primary md:aspect-[4/5]"
-                aria-label={shownPhoto ? "Replace photo" : "Choose photo"}
+                aria-label={shownPhoto ? t("replacePhoto") : t("choosePhoto")}
+                data-track="trip-form-photo"
               >
                 {shownPhoto ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={shownPhoto} alt="Trip cover preview" className="size-full object-cover" />
+                  <img src={shownPhoto} alt={t("previewAlt")} className="size-full object-cover" />
                 ) : (
                   <span className="flex flex-col items-center gap-2 px-4 text-center text-sm">
                     <ImagePlus className="size-7 text-primary" />
-                    JPG or PNG, max 2 MB
+                    {t("photoHint")}
                   </span>
                 )}
               </button>
-              <Button type="button" variant="outline" className="w-full rounded-full" onClick={() => fileRef.current?.click()}>
-                <ImagePlus /> {shownPhoto ? "Replace photo" : "Choose photo"}
+              <Button type="button" variant="outline" className="w-full rounded-full" onClick={() => fileRef.current?.click()} data-track="trip-form-photo-button">
+                <ImagePlus /> {shownPhoto ? t("replacePhoto") : t("choosePhoto")}
               </Button>
               {(photoError || (showAll && photoRequired && !photo)) && (
                 <p className="text-xs text-destructive" role="alert">
@@ -210,25 +231,25 @@ function TripForm({
 
             <div className="min-w-0 space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
-              <FormField label="Town" htmlFor="destinationCity" error={err("destinationCity")} invalid={invalid("destinationCity")}>
+              <FormField label={t("town")} htmlFor="destinationCity" error={err("destinationCity")} invalid={invalid("destinationCity")}>
                 <Input id="destinationCity" aria-invalid={invalid("destinationCity")} {...register("destinationCity")} />
               </FormField>
-              <FormField label="Country" htmlFor="destinationCountry" error={err("destinationCountry")} invalid={invalid("destinationCountry")}>
+              <FormField label={t("country")} htmlFor="destinationCountry" error={err("destinationCountry")} invalid={invalid("destinationCountry")}>
                 <Input id="destinationCountry" aria-invalid={invalid("destinationCountry")} {...register("destinationCountry")} />
               </FormField>
-              <FormField label="Departure date" htmlFor="departureDate" error={err("departureDate")} invalid={invalid("departureDate")}>
+              <FormField label={t("departureDate")} htmlFor="departureDate" error={err("departureDate")} invalid={invalid("departureDate")}>
                 <Input id="departureDate" type="date" aria-invalid={invalid("departureDate")} {...register("departureDate")} />
               </FormField>
-              <FormField label="Return date (optional)" htmlFor="returnDate" error={dateError ?? err("returnDate")} invalid={Boolean(dateError) || invalid("returnDate")} hint="Leave empty for a one-day trip">
+              <FormField label={t("returnDate")} htmlFor="returnDate" error={dateError ?? err("returnDate")} invalid={Boolean(dateError) || invalid("returnDate")} hint={t("returnHint")}>
                 <Input id="returnDate" type="date" aria-invalid={Boolean(dateError) || invalid("returnDate")} {...register("returnDate")} />
               </FormField>
-              <FormField label="Number of travelers" htmlFor="maxTravelers" error={err("maxTravelers")} invalid={invalid("maxTravelers")}>
+              <FormField label={t("travelers")} htmlFor="maxTravelers" error={err("maxTravelers")} invalid={invalid("maxTravelers")}>
                 <Input id="maxTravelers" type="number" inputMode="numeric" min={2} max={50} aria-invalid={invalid("maxTravelers")} {...register("maxTravelers")} />
               </FormField>
-              <FormField label="Gender" htmlFor="gender" error={err("gender")} invalid={invalid("gender")}>
-                {selectField("gender", GENDER_OPTIONS, "Choose…")}
+              <FormField label={t("gender")} htmlFor="gender" error={err("gender")} invalid={invalid("gender")}>
+                {selectField("gender", GENDER_OPTIONS)}
               </FormField>
-              <FormField label="Estimated budget" htmlFor="budgetEstimate" error={err("budgetEstimate")} invalid={invalid("budgetEstimate")}>
+              <FormField label={t("budget")} htmlFor="budgetEstimate" error={err("budgetEstimate")} invalid={invalid("budgetEstimate")}>
                 <div className="flex gap-2">
                   <Input id="budgetEstimate" type="number" inputMode="decimal" min={1} step="any" aria-invalid={invalid("budgetEstimate")} {...register("budgetEstimate")} />
                   <Controller
@@ -236,7 +257,7 @@ function TripForm({
                     name="currency"
                     render={({ field }) => (
                       <Select value={field.value} onValueChange={(v) => field.onChange(v ?? "EUR")}>
-                        <SelectTrigger className="w-24" aria-label="Currency">
+                        <SelectTrigger className="w-24" aria-label={t("currency")} data-track="trip-form-currency">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -251,13 +272,13 @@ function TripForm({
                   />
                 </div>
               </FormField>
-              <FormField label="Transport" htmlFor="transport" error={err("transport")} invalid={invalid("transport")}>
-                {selectField("transport", TRANSPORT_OPTIONS, "Choose…")}
+              <FormField label={t("transport")} htmlFor="transport" error={err("transport")} invalid={invalid("transport")}>
+                {selectField("transport", TRANSPORT_OPTIONS)}
               </FormField>
             </div>
 
-            <FormField label="Theme / description" htmlFor="theme" error={err("theme")} invalid={invalid("theme")}>
-              <Textarea id="theme" rows={3} placeholder="Cultural trip, mountain hike, city break…" aria-invalid={invalid("theme")} {...register("theme")} />
+            <FormField label={t("theme")} htmlFor="theme" error={err("theme")} invalid={invalid("theme")}>
+              <Textarea id="theme" rows={3} placeholder={t("themePlaceholder")} aria-invalid={invalid("theme")} {...register("theme")} />
             </FormField>
 
             </div>
@@ -271,8 +292,8 @@ function TripForm({
             </p>
           )}
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <Button type="button" variant="outline" className="h-11 px-6" onClick={requestClose}>
-              Close
+            <Button type="button" variant="outline" className="h-11 px-6" onClick={requestClose} data-track="trip-form-close">
+              {t("close")}
             </Button>
             {/* A disabled button swallows clicks, so the wrapper reveals which fields are still missing. */}
             <span onClick={() => !canSubmit && setShowAll(true)}>
@@ -281,6 +302,7 @@ function TripForm({
                 className="h-11 w-full px-7 sm:w-auto"
                 disabled={!canSubmit || isSubmitting}
                 style={canSubmit ? undefined : { pointerEvents: "none" }}
+                data-track="trip-form-submit"
               >
                 {isSubmitting ? pendingLabel : submitLabel}
               </Button>
@@ -299,8 +321,8 @@ function TripForm({
             <AlertDialogDescription>{discard.description}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>{discard.keepLabel}</AlertDialogCancel>
-            <AlertDialogAction variant="destructive" onClick={onClose}>
+            <AlertDialogCancel data-track="trip-form-discard-keep">{discard.keepLabel}</AlertDialogCancel>
+            <AlertDialogAction variant="destructive" onClick={onClose} data-track="trip-form-discard-confirm">
               {discard.discardLabel}
             </AlertDialogAction>
           </AlertDialogFooter>

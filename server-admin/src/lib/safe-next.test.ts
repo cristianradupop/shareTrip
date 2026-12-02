@@ -3,7 +3,7 @@ import { safeNext } from "./safe-next";
 
 // Contract assumed: safeNext(next?: string | null): string | null (null when unsafe or missing).
 describe("safeNext", () => {
-  it.each(["/", "/#trips", "/organizer?x=1", "/admin", "/a/b#c"])("accepts the same-site path %s", (p) => {
+  it.each(["/", "/#trips", "/organizer?x=1", "/admin", "/a/b#c", "/?new=1"])("accepts the same-site path %s", (p) => {
     expect(safeNext(p)).toBe(p);
   });
 

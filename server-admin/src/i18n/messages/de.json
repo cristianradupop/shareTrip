@@ -638,6 +638,37 @@
     "memberPage": "Mitgliederseite"
   },
   "organizer": {
+    "createTrip": {
+      "title": "Reisedetails",
+      "description": "Bitte gib unten die Reisedetails ein. Alle Felder sind Pflichtfelder.",
+      "submit": "Erstellen",
+      "pending": "Wird erstellt…",
+      "discardDescription": "Möchtest du diese Reise wirklich abbrechen? Deine Daten für diese Reise gehen verloren",
+      "keep": "Zurück",
+      "discard": "Reise abbrechen",
+      "created": "Deine Reise wurde erstellt und mit der Community geteilt"
+    },
+    "tripForm": {
+      "coverPhoto": "Titelbild",
+      "choosePhoto": "Foto auswählen",
+      "replacePhoto": "Foto ersetzen",
+      "photoHint": "JPG oder PNG, max. 2 MB",
+      "previewAlt": "Vorschau des Reisetitelbilds",
+      "town": "Stadt",
+      "country": "Land",
+      "departureDate": "Abreisedatum",
+      "returnDate": "Rückreisedatum (optional)",
+      "returnHint": "Leer lassen für eine Tagesreise",
+      "travelers": "Anzahl der Reisenden",
+      "gender": "Geschlecht",
+      "budget": "Geschätztes Budget",
+      "currency": "Währung",
+      "transport": "Verkehrsmittel",
+      "theme": "Thema / Beschreibung",
+      "themePlaceholder": "Kulturreise, Bergwanderung, Städtetrip…",
+      "choose": "Auswählen…",
+      "close": "Schließen"
+    },
     "dashboard": {
       "pageTitle": "Organisator",
       "createTrip": "Neue Reise erstellen",

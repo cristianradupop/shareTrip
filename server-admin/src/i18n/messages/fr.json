@@ -638,6 +638,37 @@
     "memberPage": "Page du membre"
   },
   "organizer": {
+    "createTrip": {
+      "title": "Détails du voyage",
+      "description": "Veuillez saisir les détails du voyage ci-dessous. Tous les champs sont obligatoires.",
+      "submit": "Créer",
+      "pending": "Création…",
+      "discardDescription": "Voulez-vous vraiment annuler ce voyage ? Vos données pour ce voyage seront perdues",
+      "keep": "Retour",
+      "discard": "Annuler le voyage",
+      "created": "Votre voyage a été créé et partagé avec la communauté"
+    },
+    "tripForm": {
+      "coverPhoto": "Photo de couverture",
+      "choosePhoto": "Choisir une photo",
+      "replacePhoto": "Remplacer la photo",
+      "photoHint": "JPG ou PNG, 2 Mo max",
+      "previewAlt": "Aperçu de la couverture du voyage",
+      "town": "Ville",
+      "country": "Pays",
+      "departureDate": "Date de départ",
+      "returnDate": "Date de retour (facultatif)",
+      "returnHint": "Laissez vide pour un voyage d'une journée",
+      "travelers": "Nombre de voyageurs",
+      "gender": "Genre",
+      "budget": "Budget estimé",
+      "currency": "Devise",
+      "transport": "Transport",
+      "theme": "Thème / description",
+      "themePlaceholder": "Voyage culturel, randonnée en montagne, city break…",
+      "choose": "Choisir…",
+      "close": "Fermer"
+    },
     "dashboard": {
       "pageTitle": "Organisateur",
       "createTrip": "Créer un voyage",
