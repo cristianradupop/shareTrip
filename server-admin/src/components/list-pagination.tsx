@@ -2,6 +2,7 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { PAGE_SIZES, type PageMeta } from "server-app/shared";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -21,10 +22,11 @@ type ListPaginationProps = {
 };
 
 export function ListPagination({ size, hasPrev, hasNext, onPrev, onNext, onSizeChange, summary, busy }: ListPaginationProps) {
+  const t = useTranslations("pagination");
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
       <div className="flex items-center gap-2">
-        <span className="text-muted-foreground">Per page</span>
+        <span className="text-muted-foreground">{t("perPage")}</span>
         <Select
           items={sizeItems}
           value={String(size)}
@@ -32,7 +34,7 @@ export function ListPagination({ size, hasPrev, hasNext, onPrev, onNext, onSizeC
             if (value) onSizeChange(Number(value));
           }}
         >
-          <SelectTrigger size="sm" aria-label="Per page" disabled={busy}>
+          <SelectTrigger size="sm" aria-label={t("perPage")} disabled={busy}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -44,16 +46,12 @@ export function ListPagination({ size, hasPrev, hasNext, onPrev, onNext, onSizeC
           </SelectContent>
         </Select>
       </div>
-      <div className="flex items-center gap-3">
-        {summary && (
-          <span className="text-muted-foreground">
-            Page {summary.page} of {summary.pages} · {summary.total} {summary.total === 1 ? "result" : "results"}
-          </span>
-        )}
-        <Button variant="outline" size="icon" disabled={!hasPrev || busy} aria-label="Previous page" onClick={onPrev}>
+      <div className="flex flex-wrap items-center gap-3">
+        {summary && <span className="text-muted-foreground">{t("summary", summary)}</span>}
+        <Button variant="outline" size="icon" disabled={!hasPrev || busy} aria-label={t("previous")} data-track="pagination-prev" onClick={onPrev}>
           <ChevronLeft />
         </Button>
-        <Button variant="outline" size="icon" disabled={!hasNext || busy} aria-label="Next page" onClick={onNext}>
+        <Button variant="outline" size="icon" disabled={!hasNext || busy} aria-label={t("next")} data-track="pagination-next" onClick={onNext}>
           <ChevronRight />
         </Button>
       </div>

@@ -1,0 +1,268 @@
+{
+  "meta": {
+    "title": "TripTogether",
+    "titleTemplate": "%s | TripTogether",
+    "description": "Udforsk. Planlæg. Rejs sammen. Find rejsekammerater, eller led dit eget eventyr."
+  },
+  "nav": {
+    "home": "Forside",
+    "trips": "Rejser",
+    "about": "Om os",
+    "contact": "Kontakt",
+    "admin": "Admin",
+    "myProfile": "Min profil",
+    "logout": "Log ud",
+    "loginOrSignUp": "Log ind<extra> / Opret konto</extra>",
+    "toggleTheme": "Skift mørk tilstand"
+  },
+  "language": {
+    "change": "Skift sprog"
+  },
+  "footer": {
+    "tagline": "Find rejsekammerater, eller led dit eget eventyr.",
+    "explore": "Udforsk",
+    "legal": "Juridisk",
+    "trips": "Rejser",
+    "about": "Om os",
+    "contact": "Kontakt",
+    "privacy": "Privatliv",
+    "cookieSettings": "Cookieindstillinger",
+    "openSource": "Open source",
+    "wordExplore": "Udforsk",
+    "wordPlan": "Planlæg",
+    "wordTravelTogether": "Rejs sammen",
+    "copyright": "© {year} TripTogether, et kursusprojekt",
+    "photos": "Fotos: Unsplash"
+  },
+  "home": {
+    "forbidden": "Den side er kun for administratorer.",
+    "tagCommunity": "Fællesskabsrejser",
+    "tagSmallGroups": "Små grupper",
+    "tagOrganizeOrJoin": "Arranger eller deltag",
+    "heading": "Udforsk. Planlæg. Rejs sammen.",
+    "heroAlt": "To vandrere med rygsække på en bjergsti under snedækkede tinder",
+    "heroTitle": "Vent ikke på nogen at rejse med",
+    "heroBody": "Arranger en rejse og lad andre rejsende finde dig, eller tilmeld dig en, der allerede er planlagt, og mød dit følge undervejs.",
+    "organize": "Arranger en rejse",
+    "join": "Deltag i en rejse",
+    "quotesLabel": "Rejsecitater",
+    "quotes": {
+      "augustine": {
+        "text": "Verden er en bog, og dem, der ikke rejser, læser kun én side.",
+        "alt": "En træbåd på en turkisblå bjergsø"
+      },
+      "hillary": {
+        "text": "Det er ikke bjerget, vi besejrer, men os selv.",
+        "alt": "Snedækkede tinder over et hav af skyer ved solnedgang"
+      },
+      "tolkien": {
+        "text": "Ikke alle, der vandrer, er faret vild.",
+        "alt": "En skov og en sø set indefra et åbent telt"
+      }
+    },
+    "upcoming": "Kommende",
+    "tripsHeading": "Rejser, der søger rejsekammerater",
+    "tripsBody": "Vælg en destination, tjek datoerne og budgettet, og bed arrangøren om en plads.",
+    "destinations": "{count, plural, one {destination} other {destinationer}} i feedet i dag",
+    "bridgeAlt": "En rejsende på vej over en hængebro i en skov ved solopgang",
+    "aboutLabel": "Om TripTogether",
+    "aboutLead": "Til dig, der gerne vil rejse, men ikke har nogen at rejse med.",
+    "aboutBody": "Opret en konto, og arranger så en rejse eller deltag i en, som en anden rejsende allerede har planlagt, og mød folk med de samme interesser som dig.",
+    "roadtripAlt": "En gul campingbil på en ørkenvej mellem røde klipper",
+    "stepOrganizeTitle": "Arranger",
+    "stepOrganizeText": "Vælg destination, datoer, budget og gruppestørrelse, og del så rejsen med hele fællesskabet.",
+    "stepDiscoverTitle": "Opdag",
+    "stepDiscoverText": "Se de nyeste rejser lige her på forsiden og filtrer dem efter destination.",
+    "stepTravelTitle": "Rejs sammen",
+    "stepTravelText": "Deltag i en rejse, chat med gruppen og gør nye bekendtskaber til rejsevenner.",
+    "contactHeading": "Kontakt",
+    "contactBody": "Spørgsmål om projektet? Vi vil meget gerne høre fra dig.",
+    "demoNotice": "Demoprojekt (proof of concept). Alle viste rejser og personer er fiktive."
+  },
+  "feed": {
+    "allCities": "Alle byer",
+    "filterLabel": "Filtrer efter destination",
+    "refresh": "Opdater",
+    "upToDate": "Du er opdateret",
+    "newTrips": "{count, plural, one {# ny rejse} other {# nye rejser}}",
+    "error": "Beklager, men vi har ingen oplysninger til dig i øjeblikket",
+    "retry": "Prøv igen",
+    "empty": "Ingen aktive rejser lige nu.",
+    "emptyCity": "Ingen aktive rejser til {city} lige nu.",
+    "loading": "Indlæser rejser…"
+  },
+  "card": {
+    "new": "Ny",
+    "full": "Fuld",
+    "spotsLeft": "{count, plural, one {# plads tilbage} other {# pladser tilbage}}",
+    "seatsTaken": "{taken} af {total} pladser optaget",
+    "seatsProgress": "Optagne pladser",
+    "viewTrip": "Se rejsen til {city}, {country}",
+    "estimatedBudget": "anslået budget",
+    "verifiedUser": "Verificeret bruger",
+    "coverAlt": "Foto fra turen til {city}",
+    "coverAltAuto": "Rejsefoto til {city}"
+  },
+  "enums": {
+    "transport": {
+      "plane": "Fly",
+      "car": "Bil",
+      "bus": "Bus",
+      "train": "Tog",
+      "ship": "Skib",
+      "other": "Andet"
+    },
+    "gender": {
+      "mixed": "Mænd og kvinder",
+      "female": "Kun kvinder",
+      "male": "Kun mænd"
+    }
+  },
+  "rating": {
+    "label": "★ {average} ({count})",
+    "newOrganizer": "Ny arrangør",
+    "reviews": "{count, plural, one {# anmeldelse} other {# anmeldelser}}",
+    "outOfFive": "{stars} ud af 5 stjerner"
+  },
+  "join": {
+    "join": "Deltag",
+    "requested": "Anmodet",
+    "joined": "Tilmeldt",
+    "declined": "Afvist",
+    "full": "Fuld",
+    "loginToJoin": "Log ind for at deltage",
+    "withdraw": "Træk tilbage",
+    "leave": "Forlad",
+    "womenOnly": "Kun kvinder",
+    "menOnly": "Kun mænd",
+    "dialogTitle": "Deltag i {city}, {country}?",
+    "dialogBody": "Arrangøren, {name}, kan se din anmodning og beslutter, om du kommer med.",
+    "dates": "Datoer",
+    "budget": "Budget",
+    "transport": "Transport",
+    "group": "Gruppe",
+    "cancel": "Annuller",
+    "send": "Send anmodning",
+    "sending": "Sender…",
+    "requestWithdrawn": "Anmodning trukket tilbage",
+    "leftTrip": "Du har forladt rejsen",
+    "requestSent": "Anmodning sendt"
+  },
+  "pagination": {
+    "perPage": "Pr. side",
+    "previous": "Forrige side",
+    "next": "Næste side",
+    "summary": "Side {page} af {pages} · {total, plural, one {# resultat} other {# resultater}}"
+  },
+  "trip": {
+    "back": "Tilbage til rejser",
+    "about": "Om denne rejse",
+    "organizedBy": "Arrangeret af",
+    "dates": "Datoer",
+    "length": "Varighed",
+    "budget": "Budget",
+    "transport": "Transport",
+    "group": "Gruppe",
+    "posted": "Oprettet",
+    "noReturnDate": "Hjemrejsedato er ikke angivet",
+    "days": "{count, plural, one {# dag} other {# dage}}",
+    "seatsLine": "{joined} tilmeldt · maks. {max} rejsende · {spots}",
+    "yourTrip": "Din rejse",
+    "manage": "Administrer dine rejser",
+    "memberPage": "Medlemsside"
+  },
+  "organizer": {
+    "metaTitle": "{name}, arrangør",
+    "newOrganizer": "Ny arrangør",
+    "heroSelf": "Dit første eventyr venter på dig.",
+    "heroVisitor": "Enhver stor rejse begynder med et første skridt. {name}s første rejse er lige om hjørnet.",
+    "ctaSelf": "Arranger din første rejse",
+    "ctaVisitor": "Udforsk åbne rejser",
+    "reviews": "Anmeldelser",
+    "noReviews": "Ingen anmeldelser endnu. Anmeldelser vises, når rejsende har afsluttet en rejse."
+  },
+  "privacy": {
+    "metaTitle": "Privatliv",
+    "back": "Tilbage til TripTogether",
+    "title": "Privatliv",
+    "intro": "Sådan behandler TripTogether dine personlige oplysninger.",
+    "controllerHeading": "Hvem er ansvarlig",
+    "controllerBody": "Dataansvarlig er TripTogether-teamet, et kursusprojekt. Kontakt: <mail>contact@triptogether.example</mail>.",
+    "processHeading": "Hvad vi behandler",
+    "accountHeading": "Din konto",
+    "accountBody": "Navn, fornavn og efternavn, e-mail, brugernavn, telefonnummer, adresse, fødselsdato, køn (valgfrit), profilbillede, en hashværdi af adgangskoden samt kontoens rolle og spærringsstatus. Billedet gemmes i Supabase Storage.",
+    "tripsHeading": "Dine rejser",
+    "tripsBody": "Rejser, du arrangerer (destination, datoer, gruppestørrelse, kønspræference, budget, transport, tema), de anmodninger, du sender om at deltage i en rejse, og afgørelsen på dem, samt de rejser, du er medlem af.",
+    "chatHeading": "Chatbeskeder på rejser",
+    "chatBody": "De beskeder, du sender i rejsernes gruppechats og i direkte chats (tekst, afsender, tidspunkt for afsendelse), og det tidspunkt, hvor du sidst læste hver samtale. De er synlige for de andre deltagere i samtalen, kan ikke redigeres eller slettes og gemmes, indtil din konto slettes, hvorefter de også slettes. Revisionsloggen registrerer, at en direkte chat er startet, aldrig hvad der blev sagt.",
+    "idHeading": "Identitetsdokumenter (valgfrit)",
+    "idBody": "Du kan tilføje et billede af dit id-kort eller pas, ved oprettelsen eller senere under Rediger profil, for at få badget Verificeret bruger. Billedet læses kun på vores server (OCR) for at kontrollere, at de maskinlæsbare linjer er gyldige, at dokumentet ikke er udløbet, og at navnet passer til din konto. Det gemmes i en privat bucket, og kun du kan se det via kortvarige links. Administratorer ser kun status, dokumenttype og udløbsdato, aldrig billedet. Vi gemmer disse felter: dokumenttype, udstedende land, udløbsdato, dit navn som aflæst fra dokumentet og verificeringsdatoen. Dokumentnummeret gemmes ikke som et felt, kun som en nøglet hashværdi, så det samme dokument ikke kan bruges af flere konti; personnummeret (CNP) gemmes heller ikke som et felt. Selve det uploadede billede viser dem dog, og det opbevares privat, indtil du fjerner dokumentet under Rediger profil, eller din konto slettes.",
+    "securityHeading": "Sikkerhedsdata",
+    "securityBody": "Hver login-session gemmer din IP-adresse og user agent. Tællere til hastighedsbegrænsning, der er knyttet til din IP-adresse (login, oprettelse), slettes ved den næste oprydning, når de har været inaktive i 24 timer (oprydningen kører, mens analysedata modtages, så på en stille dag kan det tage længere tid); nøglerne til hastighedsbegrænsning for analyse er hashede. En revisionslog registrerer ændringer af konti og rejser.",
+    "resetHeading": "Nulstilling af adgangskode",
+    "resetBody": "Når du beder om en nulstilling, sender vi et link til din e-mailadresse. Linkets token gemmes kun som en hashværdi og er gyldigt i op til 1 time. Nulstillingsanmodninger tælles pr. IP-adresse og pr. hashet e-mailadresse i den samme tabel til hastighedsbegrænsning, og disse tællere slettes, når de har været inaktive i 24 timer.",
+    "analyticsHeading": "Analyse (kun hvis du accepterer)",
+    "analyticsBody": "Et anonymt besøgs-id og sessions-id, en hashværdi af din IP-adresse lavet med et salt, der skifter hver dag (selve IP-adressen gemmes ikke), enheds- og browserfamilie, de sider du besøger, klik, sidetider og indlæsningsydelse. Disse registreringer slettes efter 30 dage. Adminsider spores aldrig.",
+    "basisHeading": "Hvorfor og på hvilket retsgrundlag",
+    "basisContract": "Drift af din konto og dine rejser: opfyldelse af en kontrakt.",
+    "basisConsent": "Analyse til forbedring af siden: dit samtykke, som du til enhver tid kan afslå eller trække tilbage.",
+    "basisInterest": "Sessionens IP og user agent, hastighedsbegrænsning og revisionsloggen, til at beskytte tjenesten mod misbrug: vores legitime interesse i sikkerhed.",
+    "processorsHeading": "Hvem behandler data for os",
+    "processorSupabase": "Supabase: database og fotolagring (region: Frankfurt, EU).",
+    "processorVercel": "Vercel: hosting (region fra1, Frankfurt).",
+    "processorGoogle": "Google (Gmail): sender e-mails om nulstilling af adgangskode og modtager derfor din e-mailadresse og nulstillingslinket. En kopi af hver e-mail bliver i afsenderens mappe Sendt (din adresse og et link, der er gyldigt i op til 1 time).",
+    "rightsHeading": "Dine rettigheder",
+    "rightsBody": "Du kan bede om indsigt i, berigtigelse, sletning eller begrænsning af dine data eller om en kopi af dem, og gøre indsigelse mod behandling baseret på legitim interesse, ved at skrive til kontaktadressen ovenfor. Du kan til enhver tid trække dit samtykke tilbage med knappen Cookieindstillinger i bunden af siden. Du kan også klage til den rumænske datatilsynsmyndighed, ANSPDCP (dataprotection.ro).",
+    "signals": "Hvis din browser sender et Global Privacy Control- eller Do Not Track-signal, behandler vi det som et afslag på analyse.",
+    "cookiesHeading": "Cookies og lokal lagring",
+    "colName": "Navn",
+    "colPurpose": "Formål",
+    "colCategory": "Kategori",
+    "colDuration": "Varighed",
+    "categoryNecessary": "Nødvendig",
+    "categoryAnalytics": "Analyse (kun med samtykke)",
+    "session": {
+      "productionName": "Hedder __Secure-better-auth.session_token i produktion",
+      "purpose": "Holder dig logget ind",
+      "duration": "Op til 7 dage (fornyes, mens du bruger siden)"
+    },
+    "consent": {
+      "purpose": "Husker dit cookievalg",
+      "duration": "180 dage"
+    },
+    "locale": {
+      "purpose": "Husker det sprog, du valgte",
+      "duration": "1 år"
+    },
+    "vid": {
+      "purpose": "Anonymt besøgs-id til analyse",
+      "duration": "180 dage"
+    },
+    "sid": {
+      "purpose": "Anonymt sessions-id til analyse",
+      "duration": "30 minutters inaktivitet"
+    },
+    "theme": {
+      "purpose": "Husker lys eller mørk tilstand",
+      "duration": "Indtil du rydder dine browserdata"
+    },
+    "guide": {
+      "purpose": "Husker, at du har lukket lynguiden på dit dashboard",
+      "duration": "Indtil du rydder dine browserdata"
+    },
+    "feedReturn": {
+      "purpose": "Husker din placering på listen over rejser (side, sidestørrelse, byfilter), når du åbner en rejse, så Tilbage fører dig derhen igen",
+      "duration": "Indtil du vender tilbage til listen over rejser eller lukker fanen, højst 30 minutter"
+    }
+  },
+  "openSource": {
+    "metaTitle": "Open source",
+    "back": "Tilbage til TripTogether",
+    "title": "Open source",
+    "intro": "TripTogether er bygget på open source-fællesskabernes arbejde. Tak til alle, der vedligeholder disse projekter.",
+    "colLibrary": "Bibliotek",
+    "colUse": "Bruges til",
+    "colLicense": "Licens",
+    "hosting": "Hosting og infrastruktur: Vercel og Supabase. Fotos: Unsplash."
+  }
+}

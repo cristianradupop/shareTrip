@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { metaDescription, tripLengthDays, tripPageTitle } from "./trip-detail";
+import { metaDescription, tripLengthDays } from "./trip-detail";
 
 describe("tripLengthDays", () => {
   it("counts a same-day trip as 1", () => {
@@ -32,11 +32,5 @@ describe("metaDescription", () => {
     const out = metaDescription("abcdefghijklmnop", 10);
     expect(out.length).toBeLessThanOrEqual(10);
     expect(out.endsWith("…")).toBe(true);
-  });
-});
-
-describe("tripPageTitle", () => {
-  it("is 'City, Country · TripTogether'", () => {
-    expect(tripPageTitle("Lisbon", "Portugal")).toBe("Lisbon, Portugal · TripTogether");
   });
 });

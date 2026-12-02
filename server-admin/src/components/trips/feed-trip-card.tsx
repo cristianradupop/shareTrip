@@ -1,5 +1,6 @@
 import { Bus, CalendarDays, Car, Compass, Plane, Ship, TrainFront, Users, Wallet, type LucideIcon } from "lucide-react";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { TripCover } from "@/components/trips/trip-cover";
 import { Badge } from "@/components/ui/badge";
@@ -7,7 +8,9 @@ import { UserAvatar } from "@/components/user-menu";
 import type { FeedTrip } from "server-app/shared";
 import { feedCardView, type TransportKey } from "@/lib/feed-card";
 import { isPlainClick } from "@/lib/feed-restore";
-import { formatDay, formatMoney, GENDER_LABEL, TRANSPORT_LABEL } from "@/lib/format";
+import { INTL_LOCALE, type Locale } from "@/i18n/config";
+import { enumLabel } from "@/i18n/enum-label";
+import { formatDay, formatMoney } from "@/lib/format";
 import { OrganizerRatingBadge } from "@/components/ratings/organizer-rating-badge";
 import { VerifiedBadge } from "@/components/verified-badge";
 import { cn } from "@/lib/utils";
@@ -38,6 +41,9 @@ export function FeedTripCard({
   href?: string;
   onOpen?: () => void;
 }) {
+  const t = useTranslations("card");
+  const tEnums = useTranslations("enums");
+  const intlLocale = INTL_LOCALE[useLocale() as Locale];
   const view = feedCardView(trip);
   const TransportIcon = ICONS[view.icon];
   return (
@@ -60,17 +66,15 @@ export function FeedTripCard({
           }
           className="absolute inset-0 z-10 rounded-[1.75rem] outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
-          <span className="sr-only">
-            View trip to {trip.city}, {trip.country}
-          </span>
+          <span className="sr-only">{t("viewTrip", { city: trip.city, country: trip.country })}</span>
         </Link>
       )}
       <div className={cn("relative isolate flex min-h-48 flex-col justify-between overflow-hidden rounded-[1.35rem] bg-gradient-to-br p-4 text-white", view.gradient)}>
         <TripCover seed={trip.city} photoUrl={trip.photoUrl} sizes="(max-width: 640px) 100vw, 240px" className="-z-20 transition-transform duration-700 group-hover:scale-105" />
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/75 via-black/10 to-black/20" />
         <div className="flex flex-wrap items-center gap-2">
-          {isNew && <Badge className="bg-primary text-primary-foreground">New</Badge>}
-          {view.isFull && <Badge className="bg-black/60 text-white">Full</Badge>}
+          {isNew && <Badge className="bg-primary text-primary-foreground">{t("new")}</Badge>}
+          {view.isFull && <Badge className="bg-black/60 text-white">{t("full")}</Badge>}
           <span className="ml-auto flex size-9 items-center justify-center rounded-full bg-white/15 backdrop-blur-md">
             <TransportIcon aria-hidden className="size-4.5" />
           </span>
@@ -85,17 +89,17 @@ export function FeedTripCard({
         <div className="space-y-3 p-4 sm:px-5">
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <span className="flex items-center gap-1.5 rounded-full bg-muted px-3 py-1">
-              <CalendarDays className="size-4 text-primary" /> {formatDay(trip.departureDate)}
+              <CalendarDays className="size-4 text-primary" /> {formatDay(trip.departureDate, intlLocale)}
             </span>
             {trip.returnDate && (
               <span className="flex items-center gap-1.5 rounded-full bg-muted px-3 py-1">
-                <CalendarDays className="size-4 text-muted-foreground" /> {formatDay(trip.returnDate)}
+                <CalendarDays className="size-4 text-muted-foreground" /> {formatDay(trip.returnDate, intlLocale)}
               </span>
             )}
             <span className="ml-auto flex items-center gap-1.5">
               <Wallet className="size-4 text-primary" />
-              <span className="font-semibold">{formatMoney(trip.budget, trip.currency)}</span>
-              <span className="sr-only">estimated budget</span>
+              <span className="font-semibold">{formatMoney(trip.budget, trip.currency, intlLocale)}</span>
+              <span className="sr-only">{t("estimatedBudget")}</span>
             </span>
           </div>
 
@@ -103,16 +107,17 @@ export function FeedTripCard({
 
           <div>
             <div className="mb-1.5 flex items-center justify-between gap-2 text-xs text-muted-foreground">
-              <span className="flex items-center gap-1.5">
-                <Users className="size-4" /> {view.seatsLabel}
+              <span className="flex min-w-0 items-center gap-1.5">
+                <Users className="size-4 shrink-0" />{" "}
+                {t("seatsTaken", { taken: Math.min(view.seatsTaken, view.seatsTotal), total: view.seatsTotal })}
               </span>
-              <span className={cn("font-medium", view.isFull ? "text-destructive" : "text-primary")}>
-                {view.spotsLabel}
+              <span className={cn("shrink-0 font-medium", view.isFull ? "text-destructive" : "text-primary")}>
+                {view.isFull ? t("full") : t("spotsLeft", { count: view.spotsLeft })}
               </span>
             </div>
             <div
               role="progressbar"
-              aria-label="Seats taken"
+              aria-label={t("seatsProgress")}
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={view.fillPercent}
@@ -126,9 +131,9 @@ export function FeedTripCard({
           </div>
 
           <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
-            <span>{GENDER_LABEL[trip.gender] ?? trip.gender}</span>
+            <span>{enumLabel(tEnums, "gender", trip.gender)}</span>
             <span className="flex items-center gap-1.5">
-              <TransportIcon className="size-4" /> {TRANSPORT_LABEL[trip.transport] ?? trip.transport}
+              <TransportIcon className="size-4" /> {enumLabel(tEnums, "transport", trip.transport)}
             </span>
           </p>
         </div>

@@ -1,0 +1,268 @@
+{
+  "meta": {
+    "title": "TripTogether",
+    "titleTemplate": "%s | TripTogether",
+    "description": "Explore. Plan. Travel Together. Find travel companions or lead your own adventure."
+  },
+  "nav": {
+    "home": "Home",
+    "trips": "Trips",
+    "about": "About",
+    "contact": "Contact",
+    "admin": "Admin",
+    "myProfile": "My Profile",
+    "logout": "Logout",
+    "loginOrSignUp": "Login<extra> / Sign up</extra>",
+    "toggleTheme": "Toggle dark mode"
+  },
+  "language": {
+    "change": "Change language"
+  },
+  "footer": {
+    "tagline": "Find travel companions or lead your own adventure.",
+    "explore": "Explore",
+    "legal": "Legal",
+    "trips": "Trips",
+    "about": "About",
+    "contact": "Contact",
+    "privacy": "Privacy",
+    "cookieSettings": "Cookie settings",
+    "openSource": "Open source",
+    "wordExplore": "Explore",
+    "wordPlan": "Plan",
+    "wordTravelTogether": "Travel together",
+    "copyright": "© {year} TripTogether, a course project",
+    "photos": "Photos: Unsplash"
+  },
+  "home": {
+    "forbidden": "That page is for administrators only.",
+    "tagCommunity": "Community trips",
+    "tagSmallGroups": "Small groups",
+    "tagOrganizeOrJoin": "Organize or join",
+    "heading": "Explore. Plan. Travel together.",
+    "heroAlt": "Two hikers with backpacks on a mountain trail below snowy peaks",
+    "heroTitle": "Don't wait for someone to go with",
+    "heroBody": "Organize a trip and let travelers find you, or join one that is already planned and meet your crew on the road.",
+    "organize": "Organize a trip",
+    "join": "Join a trip",
+    "quotesLabel": "Travel quotes",
+    "quotes": {
+      "augustine": {
+        "text": "The world is a book, and those who do not travel read only one page.",
+        "alt": "A wooden boat on a turquoise mountain lake"
+      },
+      "hillary": {
+        "text": "It is not the mountain we conquer, but ourselves.",
+        "alt": "Snowy peaks above a sea of clouds at sunset"
+      },
+      "tolkien": {
+        "text": "Not all those who wander are lost.",
+        "alt": "A forest and a lake seen from inside an open tent"
+      }
+    },
+    "upcoming": "Upcoming",
+    "tripsHeading": "Trips looking for travelers",
+    "tripsBody": "Pick a destination, check the dates and the budget, and ask the organizer for a seat.",
+    "destinations": "{count, plural, one {destination} other {destinations}} on the feed today",
+    "bridgeAlt": "A traveler crossing a suspension bridge in a forest at sunrise",
+    "aboutLabel": "About TripTogether",
+    "aboutLead": "For people who want to travel but have nobody to do it with.",
+    "aboutBody": "Create an account, then organize a trip or join one that another traveler already planned, and meet people who share your interests.",
+    "roadtripAlt": "A yellow camper van on a desert road between red rocks",
+    "stepOrganizeTitle": "Organize",
+    "stepOrganizeText": "Set the destination, dates, budget and group size, then share the trip with the whole community.",
+    "stepDiscoverTitle": "Discover",
+    "stepDiscoverText": "Browse the latest trips right here on the home page and filter them by destination.",
+    "stepTravelTitle": "Travel together",
+    "stepTravelText": "Join a trip, chat with the group and turn new acquaintances into travel buddies.",
+    "contactHeading": "Contact",
+    "contactBody": "Questions about the project? We would love to hear from you.",
+    "demoNotice": "Demo project (proof of concept). All trips and people shown are fictional."
+  },
+  "feed": {
+    "allCities": "All cities",
+    "filterLabel": "Filter by destination",
+    "refresh": "Refresh",
+    "upToDate": "You are up to date",
+    "newTrips": "{count, plural, one {# new trip} other {# new trips}}",
+    "error": "Sorry, but for the moment we don't have information for you",
+    "retry": "Retry",
+    "empty": "No active trips right now.",
+    "emptyCity": "No active trips for {city} right now.",
+    "loading": "Loading trips…"
+  },
+  "card": {
+    "new": "New",
+    "full": "Full",
+    "spotsLeft": "{count, plural, one {# spot left} other {# spots left}}",
+    "seatsTaken": "{taken} of {total} seats taken",
+    "seatsProgress": "Seats taken",
+    "viewTrip": "View trip to {city}, {country}",
+    "estimatedBudget": "estimated budget",
+    "verifiedUser": "Verified user",
+    "coverAlt": "Photo of the trip to {city}",
+    "coverAltAuto": "Travel photo for {city}"
+  },
+  "enums": {
+    "transport": {
+      "plane": "Plane",
+      "car": "Car",
+      "bus": "Bus",
+      "train": "Train",
+      "ship": "Ship",
+      "other": "Other"
+    },
+    "gender": {
+      "mixed": "Male and female",
+      "female": "Females only",
+      "male": "Males only"
+    }
+  },
+  "rating": {
+    "label": "★ {average} ({count})",
+    "newOrganizer": "New organizer",
+    "reviews": "{count, plural, one {# review} other {# reviews}}",
+    "outOfFive": "{stars} out of 5 stars"
+  },
+  "join": {
+    "join": "Join",
+    "requested": "Requested",
+    "joined": "Joined",
+    "declined": "Declined",
+    "full": "Full",
+    "loginToJoin": "Log in to join",
+    "withdraw": "Withdraw",
+    "leave": "Leave",
+    "womenOnly": "Women only",
+    "menOnly": "Men only",
+    "dialogTitle": "Join {city}, {country}?",
+    "dialogBody": "The organizer, {name}, will see your request and decide.",
+    "dates": "Dates",
+    "budget": "Budget",
+    "transport": "Transport",
+    "group": "Group",
+    "cancel": "Cancel",
+    "send": "Send request",
+    "sending": "Sending…",
+    "requestWithdrawn": "Request withdrawn",
+    "leftTrip": "You left the trip",
+    "requestSent": "Request sent"
+  },
+  "pagination": {
+    "perPage": "Per page",
+    "previous": "Previous page",
+    "next": "Next page",
+    "summary": "Page {page} of {pages} · {total, plural, one {# result} other {# results}}"
+  },
+  "trip": {
+    "back": "Back to trips",
+    "about": "About this trip",
+    "organizedBy": "Organized by",
+    "dates": "Dates",
+    "length": "Length",
+    "budget": "Budget",
+    "transport": "Transport",
+    "group": "Group",
+    "posted": "Posted",
+    "noReturnDate": "Return date not set",
+    "days": "{count, plural, one {# day} other {# days}}",
+    "seatsLine": "{joined} joined · max {max} travelers · {spots}",
+    "yourTrip": "Your trip",
+    "manage": "Manage your trips",
+    "memberPage": "Member page"
+  },
+  "organizer": {
+    "metaTitle": "{name}, organizer",
+    "newOrganizer": "New organizer",
+    "heroSelf": "Your first adventure is waiting.",
+    "heroVisitor": "Every great journey starts with a first step. {name}'s first trip is just around the corner.",
+    "ctaSelf": "Organize your first trip",
+    "ctaVisitor": "Explore open trips",
+    "reviews": "Reviews",
+    "noReviews": "No reviews yet. Reviews appear after travelers finish a trip."
+  },
+  "privacy": {
+    "metaTitle": "Privacy",
+    "back": "Back to TripTogether",
+    "title": "Privacy",
+    "intro": "How TripTogether handles your personal data.",
+    "controllerHeading": "Who is responsible",
+    "controllerBody": "The controller is the TripTogether team, a course project. Contact: <mail>contact@triptogether.example</mail>.",
+    "processHeading": "What we process",
+    "accountHeading": "Your account",
+    "accountBody": "Name, first and last name, email, username, phone number, address, birth date, gender (optional), profile photo, a password hash, and the account role and ban status. The photo is stored in Supabase Storage.",
+    "tripsHeading": "Your trips",
+    "tripsBody": "Trips you organize (destination, dates, group size, gender preference, budget, transport, theme), the requests you send to join a trip and its decision, and the trips you are a member of.",
+    "chatHeading": "Trip chat messages",
+    "chatBody": "The messages you send in trip group chats and direct chats (text, sender, time sent) and the time you last read each conversation. They are visible to the other participants of that conversation, cannot be edited or deleted, and are kept until your account is deleted, when they are deleted too. The audit log records that a direct chat was started, never what was said.",
+    "idHeading": "Identity documents (optional)",
+    "idBody": "You can add an ID card or passport photo, at sign-up or later in Edit profile, to get the Verified user badge. The image is read on our server only (OCR) to check that the machine-readable lines are valid, the document has not expired and the name matches your account. It is stored in a private bucket and only you can see it, through short-lived links. Admins see only the status, the document type and the expiry date, never the image. We store these fields: the document type, the issuing country, the expiry date, your name as read from the document and the verification date. The document number is not stored as a field, only as a keyed hash, to stop the same document being used by several accounts; the personal number (CNP) is not stored as a field either. The uploaded image itself does show them, and it is kept privately until you remove the document from Edit profile or your account is deleted.",
+    "securityHeading": "Security data",
+    "securityBody": "Each sign-in session stores your IP address and user agent. Rate-limit counters keyed by your IP address (sign-in, sign-up) are deleted at the next cleanup once they have been idle for 24 hours (the cleanup runs while analytics data arrives, so on a quiet day it can take longer); the rate-limit keys of analytics are hashed. An audit log records account and trip changes.",
+    "resetHeading": "Password reset",
+    "resetBody": "When you ask for a reset, we send a link to your email address. The link token is stored only as a hash and is valid for up to 1 hour. Reset requests are counted per IP address and per hashed email address in the same rate-limit table, and those counters are deleted once they have been idle for 24 hours.",
+    "analyticsHeading": "Analytics (only if you accept)",
+    "analyticsBody": "An anonymous visitor id and session id, a hash of your IP address made with a salt that changes every day (the IP itself is not stored), device and browser family, the pages you visit, clicks, page timings and loading performance. These records are deleted after 30 days. Admin pages are never tracked.",
+    "basisHeading": "Why, and on what legal basis",
+    "basisContract": "Running your account and trips: performance of a contract.",
+    "basisConsent": "Analytics to improve the site: your consent, which you can refuse or withdraw at any time.",
+    "basisInterest": "Session IP and user agent, rate limiting and the audit log, to protect the service against abuse: our legitimate interest in security.",
+    "processorsHeading": "Who processes data for us",
+    "processorSupabase": "Supabase: database and photo storage (region: Frankfurt, EU).",
+    "processorVercel": "Vercel: hosting (region fra1, Frankfurt).",
+    "processorGoogle": "Google (Gmail): sends the password reset emails, so it receives your email address and the reset link. A copy of each email stays in the sender's Sent folder (your address and a link valid for up to 1 hour).",
+    "rightsHeading": "Your rights",
+    "rightsBody": "You can ask for access, correction, deletion, restriction or a copy of your data, and object to processing based on legitimate interest, by writing to the contact above. You can withdraw your consent at any time with the Cookie settings button in the footer. You can also complain to the Romanian data protection authority, ANSPDCP (dataprotection.ro).",
+    "signals": "If your browser sends a Global Privacy Control or Do Not Track signal, we treat it as a refusal of analytics.",
+    "cookiesHeading": "Cookies and local storage",
+    "colName": "Name",
+    "colPurpose": "Purpose",
+    "colCategory": "Category",
+    "colDuration": "Duration",
+    "categoryNecessary": "Necessary",
+    "categoryAnalytics": "Analytics (only with consent)",
+    "session": {
+      "productionName": "Named __Secure-better-auth.session_token in production",
+      "purpose": "Keeps you signed in",
+      "duration": "Up to 7 days (renewed while you use the site)"
+    },
+    "consent": {
+      "purpose": "Remembers your cookie choice",
+      "duration": "180 days"
+    },
+    "locale": {
+      "purpose": "Remembers the language you picked",
+      "duration": "1 year"
+    },
+    "vid": {
+      "purpose": "Anonymous visitor id for analytics",
+      "duration": "180 days"
+    },
+    "sid": {
+      "purpose": "Anonymous session id for analytics",
+      "duration": "30 minutes of inactivity"
+    },
+    "theme": {
+      "purpose": "Remembers light or dark mode",
+      "duration": "Until you clear your browser data"
+    },
+    "guide": {
+      "purpose": "Remembers that you closed the quick guide on your dashboard",
+      "duration": "Until you clear your browser data"
+    },
+    "feedReturn": {
+      "purpose": "Remembers your place in the trips list (page, page size, city filter) when you open a trip, so Back returns you there",
+      "duration": "Until you return to the trips list or close the tab, at most 30 minutes"
+    }
+  },
+  "openSource": {
+    "metaTitle": "Open source",
+    "back": "Back to TripTogether",
+    "title": "Open source",
+    "intro": "TripTogether is built on the work of open source communities. Thank you to everyone who maintains these projects.",
+    "colLibrary": "Library",
+    "colUse": "Used for",
+    "colLicense": "License",
+    "hosting": "Hosting and infrastructure: Vercel and Supabase. Photos: Unsplash."
+  }
+}

@@ -1,0 +1,268 @@
+{
+  "meta": {
+    "title": "TripTogether",
+    "titleTemplate": "%s | TripTogether",
+    "description": "Entdecken. Planen. Gemeinsam reisen. Finde Reisebegleiter oder führe dein eigenes Abenteuer an."
+  },
+  "nav": {
+    "home": "Start",
+    "trips": "Reisen",
+    "about": "Über uns",
+    "contact": "Kontakt",
+    "admin": "Admin",
+    "myProfile": "Mein Profil",
+    "logout": "Abmelden",
+    "loginOrSignUp": "Anmelden<extra> / Registrieren</extra>",
+    "toggleTheme": "Dunkelmodus umschalten"
+  },
+  "language": {
+    "change": "Sprache ändern"
+  },
+  "footer": {
+    "tagline": "Finde Reisebegleiter oder führe dein eigenes Abenteuer an.",
+    "explore": "Entdecken",
+    "legal": "Rechtliches",
+    "trips": "Reisen",
+    "about": "Über uns",
+    "contact": "Kontakt",
+    "privacy": "Datenschutz",
+    "cookieSettings": "Cookie-Einstellungen",
+    "openSource": "Open Source",
+    "wordExplore": "Entdecken",
+    "wordPlan": "Planen",
+    "wordTravelTogether": "Gemeinsam reisen",
+    "copyright": "© {year} TripTogether, ein Kursprojekt",
+    "photos": "Fotos: Unsplash"
+  },
+  "home": {
+    "forbidden": "Diese Seite ist nur für Administratoren.",
+    "tagCommunity": "Community-Reisen",
+    "tagSmallGroups": "Kleine Gruppen",
+    "tagOrganizeOrJoin": "Organisieren oder mitreisen",
+    "heading": "Entdecken. Planen. Gemeinsam reisen.",
+    "heroAlt": "Zwei Wanderer mit Rucksäcken auf einem Bergpfad unter schneebedeckten Gipfeln",
+    "heroTitle": "Warte nicht darauf, dass jemand mitkommt",
+    "heroBody": "Organisiere eine Reise und lass Mitreisende dich finden, oder schließe dich einer bereits geplanten an und lerne dein Team unterwegs kennen.",
+    "organize": "Reise organisieren",
+    "join": "Reise beitreten",
+    "quotesLabel": "Reisezitate",
+    "quotes": {
+      "augustine": {
+        "text": "Die Welt ist ein Buch, und wer nicht reist, liest nur eine Seite davon.",
+        "alt": "Ein Holzboot auf einem türkisfarbenen Bergsee"
+      },
+      "hillary": {
+        "text": "Nicht den Berg bezwingen wir, sondern uns selbst.",
+        "alt": "Schneebedeckte Gipfel über einem Wolkenmeer bei Sonnenuntergang"
+      },
+      "tolkien": {
+        "text": "Nicht alle, die umherwandern, sind verloren.",
+        "alt": "Ein Wald und ein See, gesehen aus einem offenen Zelt"
+      }
+    },
+    "upcoming": "Demnächst",
+    "tripsHeading": "Reisen, die Mitreisende suchen",
+    "tripsBody": "Wähle ein Ziel, prüfe Termine und Budget und frage den Organisator nach einem Platz.",
+    "destinations": "{count, plural, one {Reiseziel} other {Reiseziele}} heute im Feed",
+    "bridgeAlt": "Ein Reisender überquert bei Sonnenaufgang eine Hängebrücke im Wald",
+    "aboutLabel": "Über TripTogether",
+    "aboutLead": "Für Menschen, die reisen möchten, aber niemanden zum Mitreisen haben.",
+    "aboutBody": "Erstelle ein Konto, organisiere dann eine Reise oder schließe dich einer an, die ein anderer Reisender geplant hat, und lerne Menschen mit gleichen Interessen kennen.",
+    "roadtripAlt": "Ein gelber Camper auf einer Wüstenstraße zwischen roten Felsen",
+    "stepOrganizeTitle": "Organisieren",
+    "stepOrganizeText": "Lege Ziel, Termine, Budget und Gruppengröße fest und teile die Reise dann mit der ganzen Community.",
+    "stepDiscoverTitle": "Entdecken",
+    "stepDiscoverText": "Stöbere direkt hier auf der Startseite in den neuesten Reisen und filtere sie nach Ziel.",
+    "stepTravelTitle": "Gemeinsam reisen",
+    "stepTravelText": "Tritt einer Reise bei, chatte mit der Gruppe und mach aus neuen Bekanntschaften Reisefreunde.",
+    "contactHeading": "Kontakt",
+    "contactBody": "Fragen zum Projekt? Wir freuen uns auf deine Nachricht.",
+    "demoNotice": "Demoprojekt (Proof of Concept). Alle gezeigten Reisen und Personen sind frei erfunden."
+  },
+  "feed": {
+    "allCities": "Alle Städte",
+    "filterLabel": "Nach Ziel filtern",
+    "refresh": "Aktualisieren",
+    "upToDate": "Du bist auf dem neuesten Stand",
+    "newTrips": "{count, plural, one {# neue Reise} other {# neue Reisen}}",
+    "error": "Leider haben wir im Moment keine Informationen für dich",
+    "retry": "Erneut versuchen",
+    "empty": "Derzeit keine aktiven Reisen.",
+    "emptyCity": "Derzeit keine aktiven Reisen für {city}.",
+    "loading": "Reisen werden geladen…"
+  },
+  "card": {
+    "new": "Neu",
+    "full": "Voll",
+    "spotsLeft": "{count, plural, one {# Platz frei} other {# Plätze frei}}",
+    "seatsTaken": "{taken} von {total} Plätzen belegt",
+    "seatsProgress": "Belegte Plätze",
+    "viewTrip": "Reise nach {city}, {country} ansehen",
+    "estimatedBudget": "geschätztes Budget",
+    "verifiedUser": "Verifizierter Nutzer",
+    "coverAlt": "Foto der Reise nach {city}",
+    "coverAltAuto": "Reisefoto für {city}"
+  },
+  "enums": {
+    "transport": {
+      "plane": "Flugzeug",
+      "car": "Auto",
+      "bus": "Bus",
+      "train": "Zug",
+      "ship": "Schiff",
+      "other": "Sonstiges"
+    },
+    "gender": {
+      "mixed": "Männer und Frauen",
+      "female": "Nur Frauen",
+      "male": "Nur Männer"
+    }
+  },
+  "rating": {
+    "label": "★ {average} ({count})",
+    "newOrganizer": "Neuer Organisator",
+    "reviews": "{count, plural, one {# Bewertung} other {# Bewertungen}}",
+    "outOfFive": "{stars} von 5 Sternen"
+  },
+  "join": {
+    "join": "Beitreten",
+    "requested": "Angefragt",
+    "joined": "Dabei",
+    "declined": "Abgelehnt",
+    "full": "Voll",
+    "loginToJoin": "Anmelden zum Beitreten",
+    "withdraw": "Zurückziehen",
+    "leave": "Verlassen",
+    "womenOnly": "Nur Frauen",
+    "menOnly": "Nur Männer",
+    "dialogTitle": "{city}, {country} beitreten?",
+    "dialogBody": "Der Organisator, {name}, sieht deine Anfrage und entscheidet.",
+    "dates": "Termine",
+    "budget": "Budget",
+    "transport": "Transport",
+    "group": "Gruppe",
+    "cancel": "Abbrechen",
+    "send": "Anfrage senden",
+    "sending": "Wird gesendet…",
+    "requestWithdrawn": "Anfrage zurückgezogen",
+    "leftTrip": "Du hast die Reise verlassen",
+    "requestSent": "Anfrage gesendet"
+  },
+  "pagination": {
+    "perPage": "Pro Seite",
+    "previous": "Vorherige Seite",
+    "next": "Nächste Seite",
+    "summary": "Seite {page} von {pages} · {total, plural, one {# Ergebnis} other {# Ergebnisse}}"
+  },
+  "trip": {
+    "back": "Zurück zu den Reisen",
+    "about": "Über diese Reise",
+    "organizedBy": "Organisiert von",
+    "dates": "Termine",
+    "length": "Dauer",
+    "budget": "Budget",
+    "transport": "Transport",
+    "group": "Gruppe",
+    "posted": "Veröffentlicht",
+    "noReturnDate": "Rückreisedatum nicht festgelegt",
+    "days": "{count, plural, one {# Tag} other {# Tage}}",
+    "seatsLine": "{joined} dabei · max. {max} Reisende · {spots}",
+    "yourTrip": "Deine Reise",
+    "manage": "Deine Reisen verwalten",
+    "memberPage": "Mitgliederseite"
+  },
+  "organizer": {
+    "metaTitle": "{name}, Organisator",
+    "newOrganizer": "Neuer Organisator",
+    "heroSelf": "Dein erstes Abenteuer wartet.",
+    "heroVisitor": "Jede große Reise beginnt mit einem ersten Schritt. Die erste Reise von {name} steht kurz bevor.",
+    "ctaSelf": "Organisiere deine erste Reise",
+    "ctaVisitor": "Offene Reisen entdecken",
+    "reviews": "Bewertungen",
+    "noReviews": "Noch keine Bewertungen. Bewertungen erscheinen, nachdem Reisende eine Reise beendet haben."
+  },
+  "privacy": {
+    "metaTitle": "Datenschutz",
+    "back": "Zurück zu TripTogether",
+    "title": "Datenschutz",
+    "intro": "Wie TripTogether mit deinen personenbezogenen Daten umgeht.",
+    "controllerHeading": "Wer verantwortlich ist",
+    "controllerBody": "Verantwortlich ist das TripTogether-Team, ein Kursprojekt. Kontakt: <mail>contact@triptogether.example</mail>.",
+    "processHeading": "Was wir verarbeiten",
+    "accountHeading": "Dein Konto",
+    "accountBody": "Name, Vor- und Nachname, E-Mail, Benutzername, Telefonnummer, Adresse, Geburtsdatum, Geschlecht (optional), Profilfoto, ein Passwort-Hash sowie Kontorolle und Sperrstatus. Das Foto wird in Supabase Storage gespeichert.",
+    "tripsHeading": "Deine Reisen",
+    "tripsBody": "Reisen, die du organisierst (Ziel, Termine, Gruppengröße, Geschlechterpräferenz, Budget, Transport, Thema), die Anfragen, die du zum Beitritt zu einer Reise sendest, und deren Entscheidung sowie die Reisen, bei denen du Mitglied bist.",
+    "chatHeading": "Nachrichten im Reise-Chat",
+    "chatBody": "Die Nachrichten, die du in Reise-Gruppenchats und Direktchats sendest (Text, Absender, Sendezeit), und der Zeitpunkt, zu dem du jede Unterhaltung zuletzt gelesen hast. Sie sind für die anderen Teilnehmer dieser Unterhaltung sichtbar, können nicht bearbeitet oder gelöscht werden und werden bis zur Löschung deines Kontos gespeichert; dann werden sie ebenfalls gelöscht. Das Audit-Protokoll hält fest, dass ein Direktchat gestartet wurde, nie jedoch, was gesagt wurde.",
+    "idHeading": "Ausweisdokumente (optional)",
+    "idBody": "Du kannst ein Foto deines Personalausweises oder Reisepasses hinzufügen, bei der Registrierung oder später unter Profil bearbeiten, um das Abzeichen Verifizierter Nutzer zu erhalten. Das Bild wird nur auf unserem Server gelesen (OCR), um zu prüfen, ob die maschinenlesbaren Zeilen gültig sind, das Dokument nicht abgelaufen ist und der Name zu deinem Konto passt. Es wird in einem privaten Speicher abgelegt und nur du kannst es über kurzlebige Links sehen. Admins sehen nur den Status, die Dokumentart und das Ablaufdatum, nie das Bild. Wir speichern diese Felder: die Dokumentart, das Ausstellungsland, das Ablaufdatum, deinen Namen, wie er im Dokument steht, und das Datum der Verifizierung. Die Dokumentnummer wird nicht als Feld gespeichert, sondern nur als Hash mit Schlüssel, damit dasselbe Dokument nicht für mehrere Konten verwendet werden kann; auch die Personenkennzahl (CNP) wird nicht als Feld gespeichert. Das hochgeladene Bild selbst zeigt sie jedoch und wird privat aufbewahrt, bis du das Dokument unter Profil bearbeiten entfernst oder dein Konto gelöscht wird.",
+    "securityHeading": "Sicherheitsdaten",
+    "securityBody": "Jede Anmeldesitzung speichert deine IP-Adresse und deinen User Agent. Ratenbegrenzungs-Zähler, die an deine IP-Adresse gebunden sind (Anmeldung, Registrierung), werden bei der nächsten Bereinigung gelöscht, sobald sie 24 Stunden inaktiv waren (die Bereinigung läuft, wenn Analysedaten eintreffen, an einem ruhigen Tag kann es also länger dauern); die Ratenbegrenzungs-Schlüssel der Analyse sind gehasht. Ein Audit-Protokoll hält Änderungen an Konten und Reisen fest.",
+    "resetHeading": "Passwort zurücksetzen",
+    "resetBody": "Wenn du ein Zurücksetzen anforderst, senden wir einen Link an deine E-Mail-Adresse. Das Link-Token wird nur als Hash gespeichert und ist höchstens 1 Stunde gültig. Anfragen zum Zurücksetzen werden pro IP-Adresse und pro gehashter E-Mail-Adresse in derselben Ratenbegrenzungs-Tabelle gezählt; diese Zähler werden nach 24 Stunden Inaktivität gelöscht.",
+    "analyticsHeading": "Analyse (nur wenn du zustimmst)",
+    "analyticsBody": "Eine anonyme Besucher-ID und Sitzungs-ID, ein Hash deiner IP-Adresse, erzeugt mit einem täglich wechselnden Salt (die IP selbst wird nicht gespeichert), Geräte- und Browserfamilie, die besuchten Seiten, Klicks, Seitenzeiten und Ladeleistung. Diese Datensätze werden nach 30 Tagen gelöscht. Admin-Seiten werden nie erfasst.",
+    "basisHeading": "Warum und auf welcher Rechtsgrundlage",
+    "basisContract": "Betrieb deines Kontos und deiner Reisen: Vertragserfüllung.",
+    "basisConsent": "Analyse zur Verbesserung der Website: deine Einwilligung, die du jederzeit verweigern oder widerrufen kannst.",
+    "basisInterest": "Sitzungs-IP und User Agent, Ratenbegrenzung und Audit-Protokoll, um den Dienst vor Missbrauch zu schützen: unser berechtigtes Interesse an Sicherheit.",
+    "processorsHeading": "Wer für uns Daten verarbeitet",
+    "processorSupabase": "Supabase: Datenbank und Fotospeicher (Region: Frankfurt, EU).",
+    "processorVercel": "Vercel: Hosting (Region fra1, Frankfurt).",
+    "processorGoogle": "Google (Gmail): versendet die E-Mails zum Zurücksetzen des Passworts und erhält daher deine E-Mail-Adresse und den Link zum Zurücksetzen. Eine Kopie jeder E-Mail bleibt im Ordner Gesendet des Absenders (deine Adresse und ein höchstens 1 Stunde gültiger Link).",
+    "rightsHeading": "Deine Rechte",
+    "rightsBody": "Du kannst Auskunft, Berichtigung, Löschung, Einschränkung oder eine Kopie deiner Daten verlangen und der Verarbeitung auf Grundlage berechtigter Interessen widersprechen, indem du an den oben genannten Kontakt schreibst. Deine Einwilligung kannst du jederzeit über die Schaltfläche Cookie-Einstellungen im Footer widerrufen. Außerdem kannst du dich bei der rumänischen Datenschutzbehörde ANSPDCP (dataprotection.ro) beschweren.",
+    "signals": "Wenn dein Browser ein Global-Privacy-Control- oder Do-Not-Track-Signal sendet, behandeln wir es als Ablehnung der Analyse.",
+    "cookiesHeading": "Cookies und lokaler Speicher",
+    "colName": "Name",
+    "colPurpose": "Zweck",
+    "colCategory": "Kategorie",
+    "colDuration": "Dauer",
+    "categoryNecessary": "Notwendig",
+    "categoryAnalytics": "Analyse (nur mit Einwilligung)",
+    "session": {
+      "productionName": "Heißt in der Produktion __Secure-better-auth.session_token",
+      "purpose": "Hält dich angemeldet",
+      "duration": "Bis zu 7 Tage (wird verlängert, solange du die Website nutzt)"
+    },
+    "consent": {
+      "purpose": "Merkt sich deine Cookie-Auswahl",
+      "duration": "180 Tage"
+    },
+    "locale": {
+      "purpose": "Merkt sich die gewählte Sprache",
+      "duration": "1 Jahr"
+    },
+    "vid": {
+      "purpose": "Anonyme Besucher-ID für die Analyse",
+      "duration": "180 Tage"
+    },
+    "sid": {
+      "purpose": "Anonyme Sitzungs-ID für die Analyse",
+      "duration": "30 Minuten Inaktivität"
+    },
+    "theme": {
+      "purpose": "Merkt sich den hellen oder dunklen Modus",
+      "duration": "Bis du deine Browserdaten löschst"
+    },
+    "guide": {
+      "purpose": "Merkt sich, dass du die Kurzanleitung in deinem Dashboard geschlossen hast",
+      "duration": "Bis du deine Browserdaten löschst"
+    },
+    "feedReturn": {
+      "purpose": "Merkt sich deine Position in der Reiseliste (Seite, Seitengröße, Stadtfilter), wenn du eine Reise öffnest, damit Zurück dich dorthin bringt",
+      "duration": "Bis du zur Reiseliste zurückkehrst oder den Tab schließt, höchstens 30 Minuten"
+    }
+  },
+  "openSource": {
+    "metaTitle": "Open Source",
+    "back": "Zurück zu TripTogether",
+    "title": "Open Source",
+    "intro": "TripTogether baut auf der Arbeit von Open-Source-Communities auf. Danke an alle, die diese Projekte pflegen.",
+    "colLibrary": "Bibliothek",
+    "colUse": "Verwendet für",
+    "colLicense": "Lizenz",
+    "hosting": "Hosting und Infrastruktur: Vercel und Supabase. Fotos: Unsplash."
+  }
+}

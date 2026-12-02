@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { ArrowBadge } from "@/components/arrow-badge";
 import { UserAvatar } from "@/components/user-menu";
@@ -26,7 +27,12 @@ export function NewOrganizerHero({
   isSelf: boolean;
   children?: ReactNode;
 }) {
-  const copy = newOrganizerCopy(name.split(" ")[0], isSelf);
+  const { variant, ctaHref } = newOrganizerCopy(name.split(" ")[0], isSelf);
+  const t = useTranslations("organizer");
+  const copy =
+    variant === "self"
+      ? { message: t("heroSelf"), ctaLabel: t("ctaSelf"), ctaHref }
+      : { message: t("heroVisitor", { name: name.split(" ")[0] }), ctaLabel: t("ctaVisitor"), ctaHref };
   return (
     <section className="relative isolate flex min-h-[min(80svh,680px)] flex-col overflow-hidden rounded-[2rem] bg-ink text-white">
       {SLIDES.map((photo, i) => (
@@ -49,7 +55,7 @@ export function NewOrganizerHero({
           <UserAvatar name={name} image={image} className="size-12" />
           <div className="min-w-0">
             <h1 className="truncate text-2xl font-semibold tracking-tight sm:text-3xl">{name}</h1>
-            <p className="text-sm text-white/80">New organizer</p>
+            <p className="text-sm text-white/80">{t("newOrganizer")}</p>
           </div>
         </div>
         <p className="mt-6 max-w-2xl text-balance text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">

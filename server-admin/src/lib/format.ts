@@ -3,31 +3,25 @@ import { ACCOUNT_GENDER_OPTIONS } from "server-app/shared";
 // Dates come from Postgres as "YYYY-MM-DD" strings. Format them in UTC so they never shift a day.
 const parse = (iso: string) => new Date(`${iso}T00:00:00Z`);
 
-export function formatDateRange(departure: string, back?: string | null) {
+const FULL_DATE = { timeZone: "UTC", month: "short", day: "numeric", year: "numeric" } as const;
+
+// ICU puts no-break and thin spaces around the range dash; show plain spaces.
+const plainSpaces = (s: string) => s.replace(/[   ]/g, " ");
+
+/** `locale` is a BCP-47 tag (e.g. "de-DE"); the default keeps the English output of the zones that are not translated. */
+export function formatDateRange(departure: string, back?: string | null, locale = "en-US") {
+  const format = new Intl.DateTimeFormat(locale, FULL_DATE);
   const a = parse(departure);
-  const opts = { timeZone: "UTC" } as const;
-  const month = (d: Date) => d.toLocaleDateString("en-US", { ...opts, month: "short" });
-  const day = (d: Date) => d.toLocaleDateString("en-US", { ...opts, day: "numeric" });
-  const year = (d: Date) => d.toLocaleDateString("en-US", { ...opts, year: "numeric" });
-
-  if (!back || back === departure) return `${month(a)} ${day(a)}, ${year(a)}`;
-  const b = parse(back);
-  if (month(a) === month(b) && year(a) === year(b)) return `${month(a)} ${day(a)} – ${day(b)}, ${year(a)}`;
-  if (year(a) === year(b)) return `${month(a)} ${day(a)} – ${month(b)} ${day(b)}, ${year(a)}`;
-  return `${month(a)} ${day(a)}, ${year(a)} – ${month(b)} ${day(b)}, ${year(b)}`;
+  if (!back || back === departure) return plainSpaces(format.format(a));
+  return plainSpaces(format.formatRange(a, parse(back)));
 }
 
-export function formatDay(iso: string) {
-  return parse(iso.slice(0, 10)).toLocaleDateString("en-US", {
-    timeZone: "UTC",
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
+export function formatDay(iso: string, locale = "en-US") {
+  return parse(iso.slice(0, 10)).toLocaleDateString(locale, FULL_DATE);
 }
 
-export function formatMoney(amount: string | number, currency: string) {
-  return new Intl.NumberFormat("en-US", {
+export function formatMoney(amount: string | number, currency: string, locale = "en-US") {
+  return new Intl.NumberFormat(locale, {
     style: "currency",
     currency,
     maximumFractionDigits: 0,
@@ -37,21 +31,6 @@ export function formatMoney(amount: string | number, currency: string) {
 export function accountGenderLabel(gender: string | null | undefined): string | null {
   return ACCOUNT_GENDER_OPTIONS.find((o) => o.value === gender)?.label ?? null;
 }
-
-export const GENDER_LABEL: Record<string, string> = {
-  mixed: "Male and female",
-  female: "Females only",
-  male: "Males only",
-};
-
-export const TRANSPORT_LABEL: Record<string, string> = {
-  plane: "Plane",
-  car: "Car",
-  bus: "Bus",
-  train: "Train",
-  ship: "Ship",
-  other: "Other",
-};
 
 export function initials(first: string, last: string) {
   return `${first[0] ?? ""}${last[0] ?? ""}`.toUpperCase();

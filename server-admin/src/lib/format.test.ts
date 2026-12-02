@@ -53,6 +53,30 @@ describe("formatMoney", () => {
   });
 });
 
+describe("locale argument (de-DE)", () => {
+  it("formatDay uses the German month name", () => {
+    expect(formatDay("2027-03-05", "de-DE")).toContain("März");
+    expect(formatDay("2027-03-05", "de-DE")).toContain("2027");
+  });
+  it("formatDateRange uses the German month name for single and ranged dates", () => {
+    expect(formatDateRange("2027-03-05", null, "de-DE")).toContain("März");
+    expect(formatDateRange("2027-03-05", "2027-03-12", "de-DE")).toContain("März");
+    expect(formatDateRange("2027-03-05", "2027-03-12", "de-DE")).not.toContain("Mar 5");
+  });
+  it("formatDateRange does not shift the day (UTC) and keeps a plain space", () => {
+    const out = formatDateRange("2027-01-01", null, "de-DE");
+    expect(out).toContain("1");
+    expect(out).not.toMatch(/[  ]/);
+  });
+  it("formatMoney uses German grouping and the trip's own currency", () => {
+    expect(formatMoney("1250.40", "EUR", "de-DE").replace(/ /g, " ")).toBe("1.250 €");
+  });
+  it("the default stays en-US", () => {
+    expect(formatDay("2027-03-05")).toBe("Mar 5, 2027");
+    expect(formatMoney(800, "USD")).toBe("$800");
+  });
+});
+
 describe("initials", () => {
   it("uppercases the first letters and tolerates empty names", () => {
     expect(initials("alex", "popescu")).toBe("AP");
