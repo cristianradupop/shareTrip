@@ -433,7 +433,7 @@
       "all": "All",
       "past": "Past trips",
       "noPast": "No past trips yet",
-      "noPastBody": "Trips you joined show up here once they are over, and you can rate their organizer.",
+      "noPastBody": "Trips you joined show up here once they have started, and you can rate their organizer.",
       "readyTitle": "Ready to join a trip?",
       "readyBody": "Explore available trips and request to join. Once an organizer approves your request, the trip will appear in your joined trips.",
       "explore": "Explore community trips"
@@ -585,7 +585,7 @@
     "ctaSelf": "Organize your first trip",
     "ctaVisitor": "Explore open trips",
     "reviews": "Reviews",
-    "noReviews": "No reviews yet. Reviews appear after travelers finish a trip."
+    "noReviews": "No reviews yet. Travelers can leave a review once their trip has started."
   },
   "privacy": {
     "metaTitle": "Privacy",

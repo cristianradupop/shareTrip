@@ -167,7 +167,7 @@ describe("joiner past trips and own rating SQL", () => {
     const qs = await sqlsOf(() => getJoinerTripsPage("u1", { page: 1, size: 10 }, "past"));
     expect(qs.length).toBeGreaterThanOrEqual(1);
     for (const q of qs) {
-      expect(q).toContain(`coalesce("trips"."return_date", "trips"."departure_date") < $`);
+      expect(q).toContain(`"trips"."departure_date" < $`);
       expect(q).toMatch(/"trips"\."status" (<>|!=) /);
     }
     expect(qs.some((q) => q.includes(`join "trips"`) && q.includes("count(*)"))).toBe(true);
@@ -177,7 +177,7 @@ describe("joiner past trips and own rating SQL", () => {
     const qs = await sqlsOf(() => getJoinerTripsPage("u1", { page: 1, size: 10 }, "past"));
     const rows = qs.find((q) => q.includes("order by"));
     expect(rows).toBeDefined();
-    expect(rows).toContain(`order by coalesce("trips"."return_date", "trips"."departure_date") desc, "trips"."id" desc`);
+    expect(rows).toContain(`order by "trips"."departure_date" desc, "trips"."id" desc`);
   });
 
   it("without `when`, getJoinerTripsPage keeps its order and has no finished filter", async () => {

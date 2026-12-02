@@ -24,8 +24,11 @@ describe("toJoinerTrip review entry", () => {
   it("can rate a finished, not cancelled trip the joiner has not rated", () => {
     expect(toJoinerTrip(row, TODAY)).toMatchObject({ canRate: true, myRatingStars: null });
   });
-  it("cannot rate before the return date (departed but not returned)", () => {
-    expect(toJoinerTrip({ ...row, returnDate: "2026-12-10" }, TODAY).canRate).toBe(false);
+  it("can rate once the trip has departed, before the return date", () => {
+    expect(toJoinerTrip({ ...row, returnDate: "2026-12-10" }, TODAY).canRate).toBe(true);
+  });
+  it("cannot rate before departure", () => {
+    expect(toJoinerTrip({ ...row, departureDate: TODAY, returnDate: "2026-12-10" }, TODAY).canRate).toBe(false);
   });
   it("single-day trip (no return date) can be rated after the departure day", () => {
     expect(toJoinerTrip({ ...row, returnDate: null }, TODAY).canRate).toBe(true);

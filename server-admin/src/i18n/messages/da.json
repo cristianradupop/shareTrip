@@ -433,7 +433,7 @@
       "all": "Alle",
       "past": "Tidligere rejser",
       "noPast": "Ingen tidligere rejser endnu",
-      "noPastBody": "Rejser, du har deltaget i, vises her, når de er slut, og så kan du bedømme arrangøren.",
+      "noPastBody": "Rejser, du deltager i, vises her, når de er begyndt, og du kan bedømme arrangøren.",
       "readyTitle": "Klar til at deltage i en rejse?",
       "readyBody": "Udforsk ledige rejser, og send en anmodning. Når en arrangør godkender din anmodning, vises rejsen blandt dine rejser.",
       "explore": "Udforsk fællesskabets rejser"
@@ -585,7 +585,7 @@
     "ctaSelf": "Arranger din første rejse",
     "ctaVisitor": "Udforsk åbne rejser",
     "reviews": "Anmeldelser",
-    "noReviews": "Ingen anmeldelser endnu. Anmeldelser vises, når rejsende har afsluttet en rejse."
+    "noReviews": "Ingen anmeldelser endnu. Rejsende kan skrive en anmeldelse, når rejsen er begyndt."
   },
   "privacy": {
     "metaTitle": "Privatliv",

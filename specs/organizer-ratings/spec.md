@@ -37,3 +37,7 @@ Editing or deleting by the author; organizer replies; notifications; reporting a
 ## Open questions
 
 None.
+
+## Change (human, 2026-12-02): rate once the trip has started
+
+A joiner can rate as soon as the trip has departed (departure date before today, the moment the card shows "Completed"), no longer only after the return date. "Past trips" lists started trips. `isTripFinished` (server-app `lib/rating-rules.ts` and server-admin `lib/rating.ts`) carries the rule; the API refuses earlier ratings with 409 "You can rate the organizer once the trip has started".
