@@ -32,6 +32,8 @@ export const VALIDATION_KEYS: Record<string, string> = {
   "Last name is too long": "validation.lastNameTooLong",
   "Address is required": "validation.addressRequired",
   "Address is too long": "validation.addressTooLong",
+  "Enter your current password": "validation.currentPasswordRequired",
+  "Choose a password different from the current one": "validation.passwordSame",
   [PHONE_FORMAT_MESSAGE]: "validation.phoneFormat",
   [PASSWORDS_DIFFER]: "validation.passwordsDiffer",
   [RESET_LINK_INVALID]: "validation.resetLinkInvalid",

@@ -115,7 +115,7 @@ Message keys:
   - files: `messages/{zh,da,ru}.json` and `messages.test.ts`
   - tests: ru `joiner.requests.pending` for 1, 3, 5 and 21 uses the one/few/many forms; zh and da render without throwing.
   - done when: `pnpm check` is green.
-- [ ] T6 (PR B, a new branch after PR A merges) Keys and `formatChatTime`
+- [x] T6 (PR B, a new branch after PR A merges) Keys and `formatChatTime`
   - New keys in en.json, with English copies in the other 6:
     - `chat.*`: list, pane, crew drawer, bubble, inbox.
     - `profile.*`: form, card, ID card, password form.
@@ -129,7 +129,7 @@ Message keys:
     - Invalid input gives "".
     - `validation.test.ts`: the new schema messages map to existing en keys.
   - done when: `pnpm check` is green.
-- [ ] T7 (PR B) Chat and profile components
+- [x] T7 (PR B) Chat and profile components
   - files: `components/chat/*.tsx` (ChatTime passes `INTL_LOCALE[useLocale()]`), `components/profile/*.tsx`
   - changes:
     - The profile card shows gender through `enums.accountGender` and "Not set" through a key.
@@ -137,7 +137,7 @@ Message keys:
     - The profile and password forms use `useValidationMessage`.
     - `data-track` everywhere, including the gender `SelectTrigger`.
   - done when: `/joiner/messages`, `/joiner/profile` and `/joiner/settings` are fully localized.
-- [ ] T8 (PR B) Translate the `chat`, `profile` and new `validation` keys (two agents: ro/fr/de and zh/da/ru), and update the CLAUDE.md Languages sentence
+- [x] T8 (PR B) Translate the `chat`, `profile` and new `validation` keys (two agents: ro/fr/de and zh/da/ru), and update the CLAUDE.md Languages sentence
   - done when: parity and `pnpm check` are green.
 
 ## Verification
@@ -166,3 +166,5 @@ Message keys:
 
 ## Run notes
 - REVIEW PR A round 1: stray untracked files (trips.ts.fixed, session-workspace/, specs/joiner-dashboard-enhancements/) had ended up staged → unstaged (not deleted, they are the human's); ru/ro status agreement, ru "в {destination}", CLAUDE.md Languages sentence fixed directly.
+- IMPLEMENT T6-T8 (PR B): the coder hit the 5-hour rate limit mid-T7 → resumed after the reset; finished in one run.
+- REVIEW PR B: the plan's changePasswordSchema validation test was missing, and two dates (ID expiry, birth date) rendered raw ISO → test added, both dates formatted with INTL_LOCALE.

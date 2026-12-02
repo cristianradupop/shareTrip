@@ -197,6 +197,8 @@
     }
   },
   "validation": {
+    "currentPasswordRequired": "Indtast din nuværende adgangskode",
+    "passwordSame": "Vælg en anden adgangskode end den nuværende",
     "required": "Dette felt er påkrævet",
     "identifierRequired": "Brugernavn eller e-mail er påkrævet",
     "identifierTooLong": "Brugernavn eller e-mail er for langt",
@@ -224,6 +226,115 @@
     "resetLinkInvalid": "Linket er ugyldigt eller udløbet",
     "resetRequestSent": "Hvis der findes en konto med denne e-mail, har vi sendt et nulstillingslink",
     "passwordResetDone": "Adgangskoden er ændret, log ind"
+  },
+  "chat": {
+    "list": {
+      "emptyTitle": "Ingen samtaler endnu",
+      "emptyHint": "Gruppechats for rejser og spørgsmål til arrangører vises her.",
+      "direct": "Direkte · {name}",
+      "group": "Gruppechat",
+      "noMessages": "Ingen beskeder endnu"
+    },
+    "pane": {
+      "unavailableTitle": "Denne samtale er ikke tilgængelig",
+      "unavailableHint": "Den kan være blevet fjernet, eller du er ikke længere en del af den.",
+      "select": "Vælg en samtale",
+      "backToMessages": "Tilbage til beskeder",
+      "backToConversations": "Tilbage til samtaler",
+      "travelers": "{count, plural, one {# rejsende} other {# rejsende}}",
+      "cancelled": "Aflyst",
+      "loadOlder": "Indlæs ældre beskeder",
+      "loading": "Indlæser beskeder…",
+      "writeFirst": "Skriv den første besked.",
+      "writeFirstTo": "Skriv den første besked til {name}.",
+      "noMessagesHello": "Ingen beskeder endnu. Sig hej!",
+      "readOnlyCancelled": "Rejsen er aflyst, så chatten er skrivebeskyttet.",
+      "cannotPost": "Du kan ikke skrive i denne samtale.",
+      "placeholder": "Skriv en besked",
+      "messageLabel": "Besked",
+      "send": "Send besked",
+      "charsLeft": "{count, plural, one {# tegn tilbage} other {# tegn tilbage}}"
+    },
+    "crew": {
+      "title": "Rejsefølge ({count})",
+      "organizer": "Arrangør",
+      "joiner": "Deltager"
+    },
+    "bubble": {
+      "you": "Dig"
+    }
+  },
+  "profile": {
+    "card": {
+      "username": "Brugernavn",
+      "email": "E-mail",
+      "phone": "Telefon",
+      "address": "Adresse",
+      "birthDate": "Fødselsdato",
+      "gender": "Køn",
+      "notSet": "Ikke angivet",
+      "notAdded": "Ikke tilføjet",
+      "traveler": "TripTogether-rejsende",
+      "edit": "Rediger",
+      "readOnly": "Brugernavn og e-mail kan ikke ændres, for at beskytte dine loginoplysninger."
+    },
+    "form": {
+      "personalTitle": "Personlige oplysninger",
+      "personalHint": "Opdater de oplysninger, som andre rejsende bruger til at kontakte dig.",
+      "firstName": "Fornavn",
+      "lastName": "Efternavn",
+      "phone": "Telefonnummer",
+      "address": "Hjemmeadresse",
+      "birthDate": "Fødselsdato",
+      "gender": "Køn",
+      "genderPlaceholder": "Vælg dit køn",
+      "photoTitle": "Profilbillede",
+      "photoHint": "Brug et JPG- eller PNG-billede på op til 2 MB.",
+      "changePhoto": "Skift foto",
+      "choosePhotoAgain": "Vælg et andet foto",
+      "photoType": "Fotoet skal være et JPG- eller PNG-billede",
+      "photoSize": "Fotoet må højst være 2 MB",
+      "saving": "Gemmer profil…",
+      "save": "Gem ændringer",
+      "cancel": "Annuller",
+      "saved": "Profilen er gemt",
+      "verificationCleared": "Dit navn passer ikke længere til dit identitetsdokument, så badgen Verificeret bruger er fjernet. Upload dokumentet igen for at få den tilbage."
+    },
+    "idVerification": {
+      "title": "Identitetsbekræftelse",
+      "docType": {
+        "id_card": "ID-kort",
+        "passport": "Pas"
+      },
+      "statusValid": "{doc} ({country}), gyldigt til {date}.",
+      "statusExpired": "{doc} ({country}), udløb den {date}.",
+      "expiredHint": "Upload et nyt dokument for at blive verificeret igen.",
+      "intro": "Tilføj et ID-kort eller pas for at få badgen Verificeret bruger. Det er valgfrit. Bruges kun til at bekræfte din identitet. Kun du kan se det.",
+      "upload": "Upload dokument",
+      "replace": "Udskift dokument",
+      "view": "Se dokument",
+      "remove": "Fjern dokument",
+      "working": "Arbejder…",
+      "imageAlt": "Dit identitetsdokument",
+      "errorType": "Dokumentet skal være et JPG- eller PNG-billede",
+      "errorRead": "Vi kunne ikke læse dette billede. Prøv en anden fil",
+      "verified": "Dokumentet er verificeret",
+      "removed": "Dokumentet er fjernet",
+      "removeTitle": "Fjern dit dokument?",
+      "removeBody": "Billedet slettes, og du mister badgen Verificeret bruger.",
+      "cancel": "Annuller",
+      "removeConfirm": "Fjern"
+    },
+    "password": {
+      "change": "Skift adgangskode",
+      "current": "Nuværende adgangskode",
+      "new": "Ny adgangskode",
+      "confirm": "Bekræft ny adgangskode",
+      "saving": "Gemmer…",
+      "save": "Gem adgangskode",
+      "cancel": "Annuller",
+      "changed": "Adgangskoden er ændret. Andre sessioner er logget ud."
+    }
   },
   "enums": {
     "accountGender": {

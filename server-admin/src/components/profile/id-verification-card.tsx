@@ -1,7 +1,10 @@
 "use client";
 
 import { FileCheck2, Trash2, Upload } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
+import { INTL_LOCALE, type Locale } from "@/i18n/config";
+import { formatDay } from "@/lib/format";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import {
@@ -20,13 +23,16 @@ import { clientFetch } from "@/lib/client-api";
 import { downscaleImage } from "@/lib/image-downscale";
 import type { IdVerificationView } from "server-app/shared";
 
-const DOC_LABEL = { id_card: "ID card", passport: "Passport" } as const;
+/** A local problem is a key of `profile.idVerification`; a server problem is its raw text. */
+type IdError = { code: "errorType" | "errorRead" } | { text: string };
 
 export function IdVerificationCard({ verification }: { verification: IdVerificationView | null }) {
+  const t = useTranslations("profile.idVerification");
+  const locale = useLocale() as Locale;
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<IdError | null>(null);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [seen, setSeen] = useState(verification);
@@ -43,7 +49,7 @@ export function IdVerificationCard({ verification }: { verification: IdVerificat
     setError(null);
     setImageUrl(null);
     if (!["image/jpeg", "image/png"].includes(file.type)) {
-      setError("The document must be a JPG or PNG image");
+      setError({ code: "errorType" });
       return;
     }
     setBusy(true);
@@ -52,17 +58,17 @@ export function IdVerificationCard({ verification }: { verification: IdVerificat
       try {
         small = await downscaleImage(file);
       } catch {
-        setError("We could not read this image. Try another file");
+        setError({ code: "errorRead" });
         return;
       }
       const form = new FormData();
       form.set("document", small);
       const result = await clientFetch("/api/profile/verification", { form });
       if (!result.ok) {
-        setError(result.error);
+        setError({ text: result.error });
         return;
       }
-      toast.success("Document verified");
+      toast.success(t("verified"));
       router.refresh();
     } finally {
       setBusy(false);
@@ -76,7 +82,7 @@ export function IdVerificationCard({ verification }: { verification: IdVerificat
     const result = await clientFetch<{ url: string }>("/api/profile/verification/image");
     setBusy(false);
     if (!result.ok) {
-      setError(result.error);
+      setError({ text: result.error });
       return;
     }
     setImageUrl(result.url);
@@ -88,11 +94,11 @@ export function IdVerificationCard({ verification }: { verification: IdVerificat
     const result = await clientFetch("/api/profile/verification", { method: "DELETE" });
     setBusy(false);
     if (!result.ok) {
-      setError(result.error);
+      setError({ text: result.error });
       return;
     }
     setImageUrl(null);
-    toast.success("Document removed");
+    toast.success(t("removed"));
     router.refresh();
   }
 
@@ -101,59 +107,66 @@ export function IdVerificationCard({ verification }: { verification: IdVerificat
   return (
     <section className="max-w-3xl space-y-4 rounded-2xl border bg-card p-6 sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold">Identity verification</h2>
+        <h2 className="text-lg font-semibold">{t("title")}</h2>
         <VerifiedBadge verified={Boolean(verification?.verified)} />
       </div>
       {verification ? (
         <p className="text-sm text-muted-foreground">
-          {DOC_LABEL[verification.docType]} ({verification.issuingCountry}), {expired ? "expired on" : "valid until"} {verification.expiresOn}.
-          {expired ? " Upload a new document to be verified again." : ""}
+          {t(expired ? "statusExpired" : "statusValid", {
+            doc: t(`docType.${verification.docType}`),
+            country: verification.issuingCountry,
+            date: formatDay(verification.expiresOn, INTL_LOCALE[locale]),
+          })}
+          {expired ? ` ${t("expiredHint")}` : ""}
         </p>
       ) : (
-        <p className="text-sm text-muted-foreground">
-          Add an ID card or passport to get the Verified user badge. It is optional. Used only to verify your identity. Only you can see it.
-        </p>
+        <p className="text-sm text-muted-foreground">{t("intro")}</p>
       )}
 
       <input ref={fileRef} type="file" accept="image/jpeg,image/png" className="hidden" onChange={(e) => void upload(e.target.files?.[0])} />
       <div className="flex flex-wrap gap-3">
-        <Button type="button" variant="outline" disabled={busy} onClick={() => fileRef.current?.click()}>
-          <Upload /> {verification ? "Replace document" : "Upload document"}
+        <Button type="button" variant="outline" disabled={busy} data-track="profile-id-upload" onClick={() => fileRef.current?.click()}>
+          <Upload /> {verification ? t("replace") : t("upload")}
         </Button>
         {verification && (
           <>
-            <Button type="button" variant="outline" disabled={busy} onClick={() => void view()}>
-              <FileCheck2 /> View document
+            <Button type="button" variant="outline" disabled={busy} data-track="profile-id-view" onClick={() => void view()}>
+              <FileCheck2 /> {t("view")}
             </Button>
-            <Button type="button" variant="outline" disabled={busy} onClick={() => setConfirmRemove(true)}>
-              <Trash2 /> Remove document
+            <Button type="button" variant="outline" disabled={busy} data-track="profile-id-remove" onClick={() => setConfirmRemove(true)}>
+              <Trash2 /> {t("remove")}
             </Button>
           </>
         )}
       </div>
-      {busy && <p className="text-sm text-muted-foreground" role="status">Working…</p>}
-      {error && <p className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive" role="alert">{error}</p>}
+      {busy && <p className="text-sm text-muted-foreground" role="status">{t("working")}</p>}
+      {error && (
+        <p className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive" role="alert">
+          {"code" in error ? t(error.code) : error.text}
+        </p>
+      )}
       {imageUrl && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={imageUrl} alt="Your identity document" referrerPolicy="no-referrer" className="max-h-96 rounded-xl border object-contain" />
+        <img src={imageUrl} alt={t("imageAlt")} referrerPolicy="no-referrer" className="max-h-96 rounded-xl border object-contain" />
       )}
 
       <AlertDialog open={confirmRemove} onOpenChange={setConfirmRemove}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Remove your document?</AlertDialogTitle>
-            <AlertDialogDescription>The image is deleted and you lose the Verified user badge.</AlertDialogDescription>
+            <AlertDialogTitle>{t("removeTitle")}</AlertDialogTitle>
+            <AlertDialogDescription>{t("removeBody")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel data-track="profile-id-remove-cancel">{t("cancel")}</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
+              data-track="profile-id-remove-confirm"
               onClick={() => {
                 setConfirmRemove(false);
                 void remove();
               }}
             >
-              Remove
+              {t("removeConfirm")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

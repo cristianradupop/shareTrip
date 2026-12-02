@@ -197,6 +197,8 @@
     }
   },
   "validation": {
+    "currentPasswordRequired": "请输入当前密码",
+    "passwordSame": "新密码不能与当前密码相同",
     "required": "此项为必填",
     "identifierRequired": "请输入用户名或邮箱",
     "identifierTooLong": "用户名或邮箱过长",
@@ -224,6 +226,115 @@
     "resetLinkInvalid": "此链接无效或已过期",
     "resetRequestSent": "如果该邮箱对应的账号存在，我们已发送重置链接",
     "passwordResetDone": "密码已修改，请重新登录"
+  },
+  "chat": {
+    "list": {
+      "emptyTitle": "还没有对话",
+      "emptyHint": "旅行群聊以及向组织者提出的问题会显示在这里。",
+      "direct": "私聊 · {name}",
+      "group": "群聊",
+      "noMessages": "还没有消息"
+    },
+    "pane": {
+      "unavailableTitle": "此对话不可用",
+      "unavailableHint": "它可能已被删除，或者你已不在其中。",
+      "select": "选择一个对话",
+      "backToMessages": "返回消息",
+      "backToConversations": "返回对话列表",
+      "travelers": "{count, plural, other {# 位旅行者}}",
+      "cancelled": "已取消",
+      "loadOlder": "加载更早的消息",
+      "loading": "正在加载消息…",
+      "writeFirst": "发送第一条消息吧。",
+      "writeFirstTo": "给 {name} 发送第一条消息吧。",
+      "noMessagesHello": "还没有消息，打个招呼吧！",
+      "readOnlyCancelled": "此行程已取消，聊天为只读。",
+      "cannotPost": "你无法在此对话中发言。",
+      "placeholder": "输入消息",
+      "messageLabel": "消息",
+      "send": "发送消息",
+      "charsLeft": "{count, plural, other {还可输入 # 个字符}}"
+    },
+    "crew": {
+      "title": "团队成员（{count}）",
+      "organizer": "组织者",
+      "joiner": "参与者"
+    },
+    "bubble": {
+      "you": "你"
+    }
+  },
+  "profile": {
+    "card": {
+      "username": "用户名",
+      "email": "邮箱",
+      "phone": "电话",
+      "address": "地址",
+      "birthDate": "出生日期",
+      "gender": "性别",
+      "notSet": "未设置",
+      "notAdded": "未添加",
+      "traveler": "TripTogether 旅行者",
+      "edit": "编辑",
+      "readOnly": "为保护你的登录信息，用户名和邮箱为只读。"
+    },
+    "form": {
+      "personalTitle": "个人信息",
+      "personalHint": "更新其他旅行者用来联系你的信息。",
+      "firstName": "名",
+      "lastName": "姓",
+      "phone": "电话号码",
+      "address": "家庭住址",
+      "birthDate": "出生日期",
+      "gender": "性别",
+      "genderPlaceholder": "请选择性别",
+      "photoTitle": "头像",
+      "photoHint": "请使用不超过 2 MB 的 JPG 或 PNG 图片。",
+      "changePhoto": "更换照片",
+      "choosePhotoAgain": "选择其他照片",
+      "photoType": "照片必须是 JPG 或 PNG 图片",
+      "photoSize": "照片不能超过 2 MB",
+      "saving": "正在保存资料…",
+      "save": "保存更改",
+      "cancel": "取消",
+      "saved": "资料已保存",
+      "verificationCleared": "你的姓名与证件不再一致，因此“已认证用户”标识已被移除。请重新上传证件以恢复。"
+    },
+    "idVerification": {
+      "title": "身份验证",
+      "docType": {
+        "id_card": "身份证",
+        "passport": "护照"
+      },
+      "statusValid": "{doc}（{country}），有效期至 {date}。",
+      "statusExpired": "{doc}（{country}），已于 {date} 过期。",
+      "expiredHint": "请上传新证件以重新验证。",
+      "intro": "添加身份证或护照即可获得“已认证用户”标识。此项为选填，仅用于验证你的身份，只有你自己可以查看。",
+      "upload": "上传证件",
+      "replace": "更换证件",
+      "view": "查看证件",
+      "remove": "删除证件",
+      "working": "处理中…",
+      "imageAlt": "你的身份证件",
+      "errorType": "证件必须是 JPG 或 PNG 图片",
+      "errorRead": "无法读取此图片，请换一个文件试试",
+      "verified": "证件已验证",
+      "removed": "证件已删除",
+      "removeTitle": "删除你的证件？",
+      "removeBody": "图片将被删除，你也将失去“已认证用户”标识。",
+      "cancel": "取消",
+      "removeConfirm": "删除"
+    },
+    "password": {
+      "change": "修改密码",
+      "current": "当前密码",
+      "new": "新密码",
+      "confirm": "确认新密码",
+      "saving": "正在保存…",
+      "save": "保存密码",
+      "cancel": "取消",
+      "changed": "密码已修改，其他设备已退出登录。"
+    }
   },
   "enums": {
     "accountGender": {

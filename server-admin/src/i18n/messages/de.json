@@ -197,6 +197,8 @@
     }
   },
   "validation": {
+    "currentPasswordRequired": "Gib dein aktuelles Passwort ein",
+    "passwordSame": "Wähle ein Passwort, das sich vom aktuellen unterscheidet",
     "required": "Dieses Feld ist erforderlich",
     "identifierRequired": "Benutzername oder E-Mail ist erforderlich",
     "identifierTooLong": "Benutzername oder E-Mail ist zu lang",
@@ -224,6 +226,115 @@
     "resetLinkInvalid": "Dieser Link ist ungültig oder abgelaufen",
     "resetRequestSent": "Falls für diese E-Mail-Adresse ein Konto existiert, haben wir einen Link zum Zurücksetzen gesendet",
     "passwordResetDone": "Passwort geändert, bitte melde dich an"
+  },
+  "chat": {
+    "list": {
+      "emptyTitle": "Noch keine Unterhaltungen",
+      "emptyHint": "Gruppenchats der Reisen und Fragen an Organisatoren erscheinen hier.",
+      "direct": "Direkt · {name}",
+      "group": "Gruppenchat",
+      "noMessages": "Noch keine Nachrichten"
+    },
+    "pane": {
+      "unavailableTitle": "Diese Unterhaltung ist nicht verfügbar",
+      "unavailableHint": "Sie wurde möglicherweise entfernt, oder du bist nicht mehr dabei.",
+      "select": "Wähle eine Unterhaltung",
+      "backToMessages": "Zurück zu den Nachrichten",
+      "backToConversations": "Zurück zu den Unterhaltungen",
+      "travelers": "{count, plural, one {# Mitreisender} other {# Mitreisende}}",
+      "cancelled": "Abgesagt",
+      "loadOlder": "Ältere Nachrichten laden",
+      "loading": "Nachrichten werden geladen...",
+      "writeFirst": "Schreibe die erste Nachricht.",
+      "writeFirstTo": "Schreibe die erste Nachricht an {name}.",
+      "noMessagesHello": "Noch keine Nachrichten. Sag Hallo!",
+      "readOnlyCancelled": "Diese Reise wurde abgesagt, der Chat ist daher schreibgeschützt.",
+      "cannotPost": "Du kannst in dieser Unterhaltung nichts schreiben.",
+      "placeholder": "Nachricht schreiben",
+      "messageLabel": "Nachricht",
+      "send": "Nachricht senden",
+      "charsLeft": "{count, plural, one {# Zeichen übrig} other {# Zeichen übrig}}"
+    },
+    "crew": {
+      "title": "Crew-Mitglieder ({count})",
+      "organizer": "Organisator",
+      "joiner": "Mitreisender"
+    },
+    "bubble": {
+      "you": "Du"
+    }
+  },
+  "profile": {
+    "card": {
+      "username": "Benutzername",
+      "email": "E-Mail",
+      "phone": "Telefon",
+      "address": "Adresse",
+      "birthDate": "Geburtsdatum",
+      "gender": "Geschlecht",
+      "notSet": "Nicht angegeben",
+      "notAdded": "Nicht hinzugefügt",
+      "traveler": "TripTogether-Reisender",
+      "edit": "Bearbeiten",
+      "readOnly": "Benutzername und E-Mail sind schreibgeschützt, um deine Anmeldedaten zu schützen."
+    },
+    "form": {
+      "personalTitle": "Persönliche Angaben",
+      "personalHint": "Aktualisiere die Angaben, mit denen andere Reisende dich kontaktieren.",
+      "firstName": "Vorname",
+      "lastName": "Nachname",
+      "phone": "Telefonnummer",
+      "address": "Wohnadresse",
+      "birthDate": "Geburtsdatum",
+      "gender": "Geschlecht",
+      "genderPlaceholder": "Wähle dein Geschlecht",
+      "photoTitle": "Profilfoto",
+      "photoHint": "Verwende ein JPG- oder PNG-Bild bis 2 MB.",
+      "changePhoto": "Foto ändern",
+      "choosePhotoAgain": "Anderes Foto wählen",
+      "photoType": "Das Foto muss ein JPG- oder PNG-Bild sein",
+      "photoSize": "Das Foto darf höchstens 2 MB groß sein",
+      "saving": "Profil wird gespeichert…",
+      "save": "Änderungen speichern",
+      "cancel": "Abbrechen",
+      "saved": "Profil gespeichert",
+      "verificationCleared": "Dein Name stimmt nicht mehr mit deinem Ausweisdokument überein, daher wurde das Abzeichen Verifizierter Nutzer entfernt. Lade das Dokument erneut hoch, um es zurückzuerhalten."
+    },
+    "idVerification": {
+      "title": "Identitätsprüfung",
+      "docType": {
+        "id_card": "Personalausweis",
+        "passport": "Reisepass"
+      },
+      "statusValid": "{doc} ({country}), gültig bis {date}.",
+      "statusExpired": "{doc} ({country}), abgelaufen am {date}.",
+      "expiredHint": "Lade ein neues Dokument hoch, um erneut verifiziert zu werden.",
+      "intro": "Füge einen Personalausweis oder Reisepass hinzu, um das Abzeichen Verifizierter Nutzer zu erhalten. Das ist optional. Wird nur zur Prüfung deiner Identität verwendet. Nur du kannst es sehen.",
+      "upload": "Dokument hochladen",
+      "replace": "Dokument ersetzen",
+      "view": "Dokument ansehen",
+      "remove": "Dokument entfernen",
+      "working": "Wird bearbeitet…",
+      "imageAlt": "Dein Ausweisdokument",
+      "errorType": "Das Dokument muss ein JPG- oder PNG-Bild sein",
+      "errorRead": "Wir konnten dieses Bild nicht lesen. Versuche eine andere Datei",
+      "verified": "Dokument verifiziert",
+      "removed": "Dokument entfernt",
+      "removeTitle": "Dokument entfernen?",
+      "removeBody": "Das Bild wird gelöscht und du verlierst das Abzeichen Verifizierter Nutzer.",
+      "cancel": "Abbrechen",
+      "removeConfirm": "Entfernen"
+    },
+    "password": {
+      "change": "Passwort ändern",
+      "current": "Aktuelles Passwort",
+      "new": "Neues Passwort",
+      "confirm": "Neues Passwort bestätigen",
+      "saving": "Wird gespeichert…",
+      "save": "Passwort speichern",
+      "cancel": "Abbrechen",
+      "changed": "Passwort geändert. Andere Sitzungen wurden abgemeldet."
+    }
   },
   "enums": {
     "accountGender": {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { inboxHref, mergeMessages, pollAfter } from "./chat";
+import { formatChatTime, inboxHref, mergeMessages, pollAfter } from "./chat";
 
 // Assumed signatures (server-admin/src/lib/chat.ts, the plan leaves them open):
 //   mergeMessages(current, incoming): ChatMessage[]            dedupe by id, sort by (createdAt, id)
@@ -51,5 +51,25 @@ describe("inboxHref", () => {
   });
   it("is the bare base with no params", () => {
     expect(inboxHref("/joiner/messages", {})).toBe("/joiner/messages");
+  });
+});
+
+describe("formatChatTime follows the UI locale", () => {
+  // Built from local components so the test does not depend on the machine's time zone.
+  const at = (d: number, h: number, m: number) => new Date(2026, 11, d, h, m).toISOString();
+  const now = new Date(2026, 11, 2, 18, 0);
+  const plain = (s: string) => s.replace(/[  ]/g, " ");
+
+  it("shows the time for today: 12h in English, 24h in Romanian", () => {
+    expect(plain(formatChatTime(at(2, 15, 45), now, "en-US"))).toBe("3:45 PM");
+    expect(plain(formatChatTime(at(2, 14, 5), now, "ro-RO"))).toBe("14:05");
+  });
+  it("shows the day and short month for other days in the locale", () => {
+    expect(plain(formatChatTime(at(1, 9, 0), now, "ro-RO"))).toBe("1 dec.");
+    expect(plain(formatChatTime(at(1, 9, 0), now, "de-DE"))).toMatch(/Dez/);
+  });
+  it("defaults to en-US and returns an empty string for an invalid date", () => {
+    expect(plain(formatChatTime(at(2, 15, 45), now))).toBe("3:45 PM");
+    expect(formatChatTime("not a date", now, "ro-RO")).toBe("");
   });
 });

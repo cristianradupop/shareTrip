@@ -197,6 +197,8 @@
     }
   },
   "validation": {
+    "currentPasswordRequired": "Saisissez votre mot de passe actuel",
+    "passwordSame": "Choisissez un mot de passe différent de l’actuel",
     "required": "Ce champ est obligatoire",
     "identifierRequired": "Le nom d’utilisateur ou l’e-mail est obligatoire",
     "identifierTooLong": "Le nom d’utilisateur ou l’e-mail est trop long",
@@ -224,6 +226,115 @@
     "resetLinkInvalid": "Ce lien est invalide ou a expiré",
     "resetRequestSent": "Si un compte existe pour cette adresse e-mail, nous avons envoyé un lien de réinitialisation",
     "passwordResetDone": "Mot de passe modifié, veuillez vous connecter"
+  },
+  "chat": {
+    "list": {
+      "emptyTitle": "Aucune conversation pour le moment",
+      "emptyHint": "Les discussions de groupe des voyages et vos questions aux organisateurs apparaissent ici.",
+      "direct": "Direct · {name}",
+      "group": "Discussion de groupe",
+      "noMessages": "Aucun message pour le moment"
+    },
+    "pane": {
+      "unavailableTitle": "Cette conversation n’est pas disponible",
+      "unavailableHint": "Elle a peut-être été supprimée, ou vous n’en faites plus partie.",
+      "select": "Sélectionnez une conversation",
+      "backToMessages": "Retour aux messages",
+      "backToConversations": "Retour aux conversations",
+      "travelers": "{count, plural, one {# voyageur} many {# de voyageurs} other {# voyageurs}}",
+      "cancelled": "Annulé",
+      "loadOlder": "Charger les messages plus anciens",
+      "loading": "Chargement des messages...",
+      "writeFirst": "Écrivez le premier message.",
+      "writeFirstTo": "Écrivez le premier message à {name}.",
+      "noMessagesHello": "Aucun message pour le moment. Dites bonjour !",
+      "readOnlyCancelled": "Ce voyage a été annulé, la discussion est donc en lecture seule.",
+      "cannotPost": "Vous ne pouvez pas écrire dans cette conversation.",
+      "placeholder": "Écrire un message",
+      "messageLabel": "Message",
+      "send": "Envoyer le message",
+      "charsLeft": "{count, plural, one {# caractère restant} many {# de caractères restants} other {# caractères restants}}"
+    },
+    "crew": {
+      "title": "Membres du groupe ({count})",
+      "organizer": "Organisateur",
+      "joiner": "Participant"
+    },
+    "bubble": {
+      "you": "Vous"
+    }
+  },
+  "profile": {
+    "card": {
+      "username": "Nom d’utilisateur",
+      "email": "E-mail",
+      "phone": "Téléphone",
+      "address": "Adresse",
+      "birthDate": "Date de naissance",
+      "gender": "Genre",
+      "notSet": "Non renseigné",
+      "notAdded": "Non ajouté",
+      "traveler": "Voyageur TripTogether",
+      "edit": "Modifier",
+      "readOnly": "Le nom d’utilisateur et l’e-mail sont en lecture seule pour protéger vos informations de connexion."
+    },
+    "form": {
+      "personalTitle": "Informations personnelles",
+      "personalHint": "Mettez à jour les informations que les autres voyageurs utilisent pour vous contacter.",
+      "firstName": "Prénom",
+      "lastName": "Nom",
+      "phone": "Numéro de téléphone",
+      "address": "Adresse du domicile",
+      "birthDate": "Date de naissance",
+      "gender": "Genre",
+      "genderPlaceholder": "Choisissez votre genre",
+      "photoTitle": "Photo de profil",
+      "photoHint": "Utilisez une image JPG ou PNG de 2 Mo maximum.",
+      "changePhoto": "Changer la photo",
+      "choosePhotoAgain": "Choisir une autre photo",
+      "photoType": "La photo doit être une image JPG ou PNG",
+      "photoSize": "La photo ne doit pas dépasser 2 Mo",
+      "saving": "Enregistrement du profil…",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "saved": "Profil enregistré",
+      "verificationCleared": "Votre nom ne correspond plus à votre pièce d’identité, le badge Utilisateur vérifié a donc été retiré. Téléversez à nouveau le document pour le retrouver."
+    },
+    "idVerification": {
+      "title": "Vérification d’identité",
+      "docType": {
+        "id_card": "Carte d’identité",
+        "passport": "Passeport"
+      },
+      "statusValid": "{doc} ({country}), valide jusqu’au {date}.",
+      "statusExpired": "{doc} ({country}), expiré le {date}.",
+      "expiredHint": "Téléversez un nouveau document pour être à nouveau vérifié.",
+      "intro": "Ajoutez une carte d’identité ou un passeport pour obtenir le badge Utilisateur vérifié. C’est facultatif. Utilisé uniquement pour vérifier votre identité. Vous seul pouvez le voir.",
+      "upload": "Téléverser le document",
+      "replace": "Remplacer le document",
+      "view": "Voir le document",
+      "remove": "Supprimer le document",
+      "working": "En cours…",
+      "imageAlt": "Votre pièce d’identité",
+      "errorType": "Le document doit être une image JPG ou PNG",
+      "errorRead": "Nous n’avons pas pu lire cette image. Essayez un autre fichier",
+      "verified": "Document vérifié",
+      "removed": "Document supprimé",
+      "removeTitle": "Supprimer votre document ?",
+      "removeBody": "L’image est supprimée et vous perdez le badge Utilisateur vérifié.",
+      "cancel": "Annuler",
+      "removeConfirm": "Supprimer"
+    },
+    "password": {
+      "change": "Changer le mot de passe",
+      "current": "Mot de passe actuel",
+      "new": "Nouveau mot de passe",
+      "confirm": "Confirmer le nouveau mot de passe",
+      "saving": "Enregistrement…",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "changed": "Mot de passe modifié. Les autres sessions ont été déconnectées."
+    }
   },
   "enums": {
     "accountGender": {
