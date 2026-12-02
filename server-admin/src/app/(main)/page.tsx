@@ -1,4 +1,4 @@
-import { ChevronDown, MapPinned, MessagesSquare, ShieldCheck, UserCheck, Wallet } from "lucide-react";
+import { BadgeCheck, ChevronDown, MapPinned, MessagesSquare, ShieldCheck, Ticket, UserCheck, Users, Wallet } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
@@ -13,9 +13,12 @@ import { cn } from "@/lib/utils";
 import bridgePhoto from "../../../public/photos/bridge.jpg";
 import alpsPhoto from "../../../public/photos/alps-clouds.jpg";
 import boatLakePhoto from "../../../public/photos/boat-lake.jpg";
+import crewPhoto from "../../../public/photos/crew.jpg";
+import forestPeaksPhoto from "../../../public/photos/forest-peaks.jpg";
 import heroPhoto from "../../../public/photos/hero.jpg";
 import roadtripPhoto from "../../../public/photos/roadtrip.jpg";
 import tentPhoto from "../../../public/photos/tent.jpg";
+import desertRoadPhoto from "../../../public/photos/desert-road.jpg";
 
 // The quote text and the photo alt come from the messages (home.quotes.<key>); the authors' names stay as they are.
 const QUOTES = [
@@ -25,10 +28,16 @@ const QUOTES = [
 ] as const;
 
 const WHY = [
-  { key: "verified", Icon: ShieldCheck },
-  { key: "budget", Icon: Wallet },
-  { key: "messaging", Icon: MessagesSquare },
-  { key: "control", Icon: UserCheck },
+  { key: "verified", Icon: ShieldCheck, tint: "bg-blue-500/12 text-blue-600 dark:text-blue-300" },
+  { key: "budget", Icon: Wallet, tint: "bg-emerald-500/12 text-emerald-600 dark:text-emerald-300" },
+  { key: "messaging", Icon: MessagesSquare, tint: "bg-violet-500/12 text-violet-600 dark:text-violet-300" },
+  { key: "control", Icon: UserCheck, tint: "bg-amber-500/12 text-amber-600 dark:text-amber-300" },
+] as const;
+
+const ABOUT_STATS = [
+  { key: "aboutStatVerify", Icon: BadgeCheck },
+  { key: "aboutStatGroup", Icon: Users },
+  { key: "aboutStatFees", Icon: Ticket },
 ] as const;
 
 const FAQ = ["join", "booking", "verify", "ratings"] as const;
@@ -176,14 +185,30 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
       {/* ABOUT */}
       <section id="about" className="scroll-mt-4 rounded-[2rem] bg-card p-5 sm:p-8 lg:p-10">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
-          <div>
+          <div className="flex min-w-0 flex-col">
             <h2 className="text-sm font-medium text-primary">{t("aboutLabel")}</h2>
             <p className="mt-4 break-words text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
               {t("aboutLead")}
             </p>
             <p className="mt-5 max-w-lg text-muted-foreground">{t("aboutBody")}</p>
+            <p className="mt-3 max-w-lg text-muted-foreground">{t("aboutBody2")}</p>
+            <ul className="mt-6 grid gap-3 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
+              {ABOUT_STATS.map(({ key, Icon }) => (
+                <li key={key} className="flex items-start gap-3 rounded-2xl bg-muted p-4 text-sm font-medium">
+                  <Icon aria-hidden className="mt-0.5 size-5 shrink-0 text-primary" />
+                  <span className="min-w-0 break-words">{t(key)}</span>
+                </li>
+              ))}
+            </ul>
+            <a
+              href="#trips"
+              data-track="about-explore-trips"
+              className="mt-6 inline-flex self-start rounded-md text-sm font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:mt-auto lg:pt-6"
+            >
+              {t("aboutExplore")}
+            </a>
           </div>
-          <div className="relative min-h-64 overflow-hidden rounded-[1.5rem]">
+          <div className="relative min-h-64 overflow-hidden rounded-[1.5rem] lg:min-h-[28rem]">
             <Image
               src={roadtripPhoto}
               alt={t("roadtripAlt")}
@@ -197,23 +222,29 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
 
         <div className="mt-10 grid gap-3 sm:gap-4 md:grid-cols-3">
           {[
-            { n: "01", title: t("stepOrganizeTitle"), text: t("stepOrganizeText") },
-            { n: "02", title: t("stepDiscoverTitle"), text: t("stepDiscoverText") },
-            { n: "03", title: t("stepTravelTitle"), text: t("stepTravelText") },
-          ].map((f, i) => (
+            { n: "01", title: t("stepOrganizeTitle"), text: t("stepOrganizeText"), photo: desertRoadPhoto },
+            { n: "02", title: t("stepDiscoverTitle"), text: t("stepDiscoverText"), photo: forestPeaksPhoto },
+            { n: "03", title: t("stepTravelTitle"), text: t("stepTravelText"), photo: crewPhoto },
+          ].map((f) => (
             <div
               key={f.n}
-              className={cn(
-                "flex min-h-52 flex-col justify-between rounded-[1.5rem] p-6",
-                i === 1 ? "bg-ink text-ink-foreground" : "bg-muted",
-              )}
+              className="group relative isolate flex min-h-80 flex-col justify-between overflow-hidden rounded-[1.5rem] p-6 text-white"
             >
-              <span className={cn("text-sm font-medium", i === 1 ? "text-primary" : "text-primary")}>{f.n}</span>
+              <Image
+                src={f.photo}
+                alt=""
+                fill
+                placeholder="blur"
+                sizes="(max-width: 768px) 100vw, 33vw"
+                className="-z-20 object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
+              />
+              <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/45 to-black/15" />
+              <span className="self-start rounded-full bg-white/20 px-3 py-1 text-sm font-semibold text-white backdrop-blur-md">
+                {f.n}
+              </span>
               <div>
-                <h3 className="text-xl font-semibold tracking-tight">{f.title}</h3>
-                <p className={cn("mt-2 text-sm", i === 1 ? "text-ink-foreground/70" : "text-muted-foreground")}>
-                  {f.text}
-                </p>
+                <h3 className="break-words text-xl font-semibold tracking-tight">{f.title}</h3>
+                <p className="mt-2 text-sm text-white/85">{f.text}</p>
               </div>
             </div>
           ))}
@@ -222,9 +253,12 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         <div className="mt-12">
           <h3 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("whyHeading")}</h3>
           <div className="mt-6 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
-            {WHY.map(({ key, Icon }) => (
-              <div key={key} className="rounded-[1.5rem] border border-border p-6">
-                <span className="flex size-11 items-center justify-center rounded-full bg-primary/10 text-primary">
+            {WHY.map(({ key, Icon, tint }) => (
+              <div
+                key={key}
+                className="rounded-[1.5rem] border border-border bg-card p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+              >
+                <span className={cn("flex size-11 items-center justify-center rounded-full", tint)}>
                   <Icon aria-hidden className="size-5" />
                 </span>
                 <h4 className="mt-5 break-words text-lg font-semibold tracking-tight">{t(`why.${key}.title`)}</h4>
