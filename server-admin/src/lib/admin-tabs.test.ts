@@ -7,8 +7,13 @@ describe("ADMIN_TABS", () => {
     expect(activeAdminTab("/admin/reviews")?.href).toBe("/admin/reviews");
   });
 
+  it("has an Inbox tab at /admin/inbox", () => {
+    expect(ADMIN_TABS.map((t) => [t.label, t.href])).toContainEqual(["Inbox", "/admin/inbox"]);
+    expect(activeAdminTab("/admin/inbox")?.href).toBe("/admin/inbox");
+  });
+
   it("lists the original seven tabs in spec order", () => {
-    expect(ADMIN_TABS.filter((t) => t.label !== "Reviews").map((t) => [t.label, t.href])).toEqual([
+    expect(ADMIN_TABS.filter((t) => t.label !== "Reviews" && t.label !== "Inbox").map((t) => [t.label, t.href])).toEqual([
       ["Statistics", "/admin/statistics"],
       ["Analytics", "/admin/analytics"],
       ["Accounts", "/admin"],

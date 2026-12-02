@@ -88,6 +88,8 @@ Auth: public = no session needed, user = any signed-in account, admin = role `ad
 | GET | `/api/admin/trips` | admin | query `q` (max 100 chars, city or organizer name/email), `status` (`active`/`full`/`cancelled`), `sort` = `asc`/`desc` (city, then country; other values ignored), `page`, `size` | `{ trips: AdminTripRow[], page, size, total, pages }` |
 | GET | `/api/admin/ratings` | admin | query `page`, `size` | `{ ratings: AdminRatingRow[], page, size, total, pages }` (newest first) |
 | DELETE | `/api/admin/ratings/[id]` | admin | none | `{ ok: true }`; 404 unknown rating |
+| GET | `/api/admin/contact-messages` | admin | query `page`, `size` | `{ messages: AdminContactMessage[], page, size, total, pages }` (newest first) |
+| DELETE | `/api/admin/contact-messages/[id]` | admin | none | `{ ok: true }`; 404 unknown or malformed id |
 | POST | `/api/trips/[id]/rating` | user | JSON `stars` (1-5), `comment` (optional) | 201 `{ ok: true, rating }`; 400 invalid, 403 own trip or not a member, 404 unknown or malformed trip id, 409 cancelled, not yet finished or already rated |
 | GET | `/api/organizers/[id]` | public | query `page`, `size` | `organizer` (name, image, verified, `hasOrganized`, rating summary) and one page of reviews (reviewer shown as "First L."); 404 unknown organizer |
 | GET | `/api/admin/events` | admin | query `view` = `account` \| `activity` \| `audit`, `sort` = `asc`/`desc` (by subject label; other values ignored), `page`, `size` | `{ events: AuditEventRow[], page, size, total, pages }` (newest first without `sort`); 400 unknown view |

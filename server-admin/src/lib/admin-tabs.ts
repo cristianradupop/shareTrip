@@ -6,6 +6,7 @@ export const ADMIN_TABS: AdminTab[] = [
   { label: "Accounts", href: "/admin" },
   { label: "Trips", href: "/admin/trips" },
   { label: "Reviews", href: "/admin/reviews" },
+  { label: "Inbox", href: "/admin/inbox" },
   { label: "Activity", href: "/admin/activity" },
   { label: "Account history", href: "/admin/account-history" },
   { label: "Audit log", href: "/admin/audit-log" },
