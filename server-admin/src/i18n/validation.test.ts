@@ -6,6 +6,7 @@ import {
   RESET_LINK_INVALID,
   RESET_REQUEST_SENT,
   changePasswordSchema,
+  contactSchema,
   forgotPasswordSchema,
   loginSchema,
   resetPasswordFormSchema,
@@ -61,6 +62,10 @@ const badInputs: [string, string[]][] = [
   ["signup under age", messagesOf(signUpFormSchema.safeParse({ ...validSignUp, birthDate: "2999-01-01" }))],
   ["signup too long email", messagesOf(signUpFormSchema.safeParse({ ...validSignUp, email: longEmail }))],
   ["forgot too long email", messagesOf(forgotPasswordSchema.safeParse({ email: longEmail }))],
+  ["contact empty", messagesOf(contactSchema.safeParse({}))],
+  ["contact blanks", messagesOf(contactSchema.safeParse({ name: "", email: "", topic: "", message: "" }))],
+  ["contact too long", messagesOf(contactSchema.safeParse({ name: "n".repeat(81), email: longEmail, topic: "general", message: "m".repeat(2001) }))],
+  ["contact short message", messagesOf(contactSchema.safeParse({ name: "Alex", email: "a@b.ro", topic: "general", message: "short" }))],
   ["change password empty", messagesOf(changePasswordSchema.safeParse({ currentPassword: "", newPassword: "", confirmPassword: "" }))],
   [
     "change password same",

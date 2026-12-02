@@ -56,12 +56,15 @@ export default async function PrivacyPage() {
       <p className="mt-1">{t("resetBody")}</p>
       <h3 className="mt-4 font-medium">{t("analyticsHeading")}</h3>
       <p className="mt-1">{t("analyticsBody")}</p>
+      <h3 className="mt-4 font-medium">{t("contactHeading")}</h3>
+      <p className="mt-1">{t("contactBody")}</p>
 
       <h2 className="mt-8 text-xl font-semibold">{t("basisHeading")}</h2>
       <ul className="mt-2 list-disc space-y-1 pl-5">
         <li>{t("basisContract")}</li>
         <li>{t("basisConsent")}</li>
         <li>{t("basisInterest")}</li>
+        <li>{t("basisContact")}</li>
       </ul>
 
       <h2 className="mt-8 text-xl font-semibold">{t("processorsHeading")}</h2>
