@@ -208,6 +208,17 @@ export type AdminRatingRow = {
 
 export type AdminRatingsResponse = { ratings: AdminRatingRow[] } & PageMeta;
 
+export type AdminContactMessage = {
+  id: string;
+  name: string;
+  email: string;
+  topic: string;
+  message: string;
+  createdAt: string;
+};
+
+export type AdminContactMessagesResponse = { messages: AdminContactMessage[] } & PageMeta;
+
 export type RateTripResponse = { ok: true; rating: MyRating };
 
 export type OrganizerTripsPage = { trips: OrganizerTrip[] } & PageMeta;
