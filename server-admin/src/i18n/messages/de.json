@@ -109,7 +109,6 @@
       "verify": { "q": "Wie werde ich verifiziert?", "a": "Lade im Profil ein Foto deines Ausweises oder Reisepasses hoch. Nach der Prüfung erhältst du das Abzeichen Verifizierter Nutzer." },
       "ratings": { "q": "Wie funktionieren die Bewertungen der Organisatoren?", "a": "Teilnehmende können einen Organisator bewerten, sobald die Reise begonnen hat. Die Durchschnittsnote steht neben dem Organisator." }
     },
-    "contactBadge": "Kursprojekt · Proof of Concept",
     "copyEmail": "E-Mail kopieren",
     "copied": "Kopiert!",
     "jumpFaq": "Zu den häufigen Fragen ↑",
@@ -125,8 +124,7 @@
       "sent": "Nachricht gesendet!",
       "sentBody": "Danke für deine Nachricht. Wir antworten dir per E-Mail.",
       "sendAnother": "Weitere Nachricht senden"
-    },
-    "demoNotice": "Demoprojekt (Proof of Concept). Alle gezeigten Reisen und Personen sind frei erfunden."
+    }
   },
   "feed": {
     "allCities": "Alle Städte",

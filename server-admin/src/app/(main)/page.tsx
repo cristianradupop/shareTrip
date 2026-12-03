@@ -315,8 +315,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         className="warm grid scroll-mt-4 gap-10 rounded-[2rem] bg-sand bg-gradient-to-br from-primary/15 via-transparent to-primary/5 p-7 text-foreground ring-1 ring-primary/10 sm:p-10 md:grid-cols-2 md:items-center lg:gap-16"
       >
         <div className="min-w-0">
-          <span className="inline-block rounded-full bg-primary/10 px-4 py-1.5 text-xs font-medium text-foreground">{t("contactBadge")}</span>
-          <h2 className="mt-5 break-words text-4xl font-semibold tracking-tight sm:text-5xl">{t("contactHeading")}</h2>
+          <h2 className="break-words text-4xl font-semibold tracking-tight sm:text-5xl">{t("contactHeading")}</h2>
           <p className="mt-4 max-w-md text-lg text-foreground/75">{t("contactBody")}</p>
           <ul className="mt-8 space-y-4">
             <li className="flex items-center gap-4">
@@ -349,7 +348,6 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
           </ul>
           <p className="mt-8 mb-3 text-sm font-medium">{t("followUs")}</p>
           <SocialLinks track="contact" className="bg-card text-primary shadow-sm ring-1 ring-primary/15 hover:bg-primary hover:text-primary-foreground" />
-          <p className="mt-8 text-xs text-foreground/70">{t("demoNotice")}</p>
         </div>
         <div className="relative min-w-0 rounded-[1.5rem] bg-card p-6 text-card-foreground shadow-xl shadow-primary/10 sm:p-8">
           <ContactForm />

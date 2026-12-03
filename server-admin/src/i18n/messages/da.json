@@ -109,7 +109,6 @@
       "verify": { "q": "Hvordan bliver jeg verificeret?", "a": "Upload et billede af dit ID-kort eller pas under Profil. Når det er tjekket, får du badget Verificeret bruger." },
       "ratings": { "q": "Hvordan virker bedømmelser af arrangører?", "a": "Deltagere kan bedømme en arrangør, når rejsen er begyndt. Gennemsnittet vises ved siden af arrangøren." }
     },
-    "contactBadge": "Kursusprojekt · Proof of concept",
     "copyEmail": "Kopiér e-mail",
     "copied": "Kopieret!",
     "jumpFaq": "Gå til ofte stillede spørgsmål ↑",
@@ -125,8 +124,7 @@
       "sent": "Beskeden er sendt!",
       "sentBody": "Tak for din besked. Vi svarer dig på e-mail.",
       "sendAnother": "Send endnu en besked"
-    },
-    "demoNotice": "Demoprojekt (proof of concept). Alle viste rejser og personer er fiktive."
+    }
   },
   "feed": {
     "allCities": "Alle byer",

@@ -109,7 +109,6 @@
       "verify": { "q": "How do I get verified?", "a": "Upload a photo of your ID card or passport in Profile. Once it is checked, you get the Verified user badge." },
       "ratings": { "q": "How do organizer ratings work?", "a": "Joiners can rate an organizer once the trip has started. The average rating is shown next to the organizer." }
     },
-    "contactBadge": "Course project · Proof of concept",
     "copyEmail": "Copy email",
     "copied": "Copied!",
     "jumpFaq": "Jump to FAQ ↑",
@@ -125,8 +124,7 @@
       "sent": "Message sent!",
       "sentBody": "Thanks for writing. We will get back to you by email.",
       "sendAnother": "Send another message"
-    },
-    "demoNotice": "Demo project (proof of concept). All trips and people shown are fictional."
+    }
   },
   "feed": {
     "allCities": "All cities",

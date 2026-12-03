@@ -109,7 +109,6 @@
       "verify": { "q": "Comment être vérifié ?", "a": "Téléversez une photo de votre carte d'identité ou de votre passeport dans Profil. Une fois contrôlée, vous recevez le badge Utilisateur vérifié." },
       "ratings": { "q": "Comment fonctionnent les notes des organisateurs ?", "a": "Les participants peuvent noter un organisateur une fois le voyage commencé. La note moyenne s'affiche à côté de l'organisateur." }
     },
-    "contactBadge": "Projet de cours · Preuve de concept",
     "copyEmail": "Copier l'e-mail",
     "copied": "Copié !",
     "jumpFaq": "Aller à la FAQ ↑",
@@ -125,8 +124,7 @@
       "sent": "Message envoyé !",
       "sentBody": "Merci de votre message. Nous vous répondrons par e-mail.",
       "sendAnother": "Envoyer un autre message"
-    },
-    "demoNotice": "Projet de démonstration (preuve de concept). Tous les voyages et toutes les personnes affichés sont fictifs."
+    }
   },
   "feed": {
     "allCities": "Toutes les villes",
