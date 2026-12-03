@@ -109,7 +109,6 @@
       "verify": { "q": "Cum primesc insigna de verificare?", "a": "Încarcă o fotografie a cărții de identitate sau a pașaportului în Profil. După verificare primești insigna Utilizator verificat." },
       "ratings": { "q": "Cum funcționează notele organizatorilor?", "a": "Participanții pot nota un organizator după ce excursia a început. Media notelor apare lângă organizator." }
     },
-    "contactBadge": "Proiect de curs · Proof of concept",
     "copyEmail": "Copiază e-mailul",
     "copied": "Copiat!",
     "jumpFaq": "Mergi la întrebări frecvente ↑",
@@ -125,8 +124,7 @@
       "sent": "Mesaj trimis!",
       "sentBody": "Mulțumim că ne-ai scris. Îți răspundem pe e-mail.",
       "sendAnother": "Trimite alt mesaj"
-    },
-    "demoNotice": "Proiect demo (proof of concept). Toate excursiile și persoanele afișate sunt fictive."
+    }
   },
   "feed": {
     "allCities": "Toate orașele",
