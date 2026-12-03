@@ -7,7 +7,7 @@ import { useConsent } from "@/components/consent/consent-provider";
 import { SocialLinks } from "@/components/contact/social-links";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { Logo } from "@/components/logo";
-import { CONTACT_EMAIL, CONTACT_PHONE } from "@/lib/contact-info";
+import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_HREF } from "@/lib/contact-info";
 import { cn } from "@/lib/utils";
 
 const LINK = "underline-offset-4 transition-colors hover:text-coral hover:underline";
@@ -30,7 +30,7 @@ export function SiteFooter() {
             <p className="text-sm font-medium text-coral">{t("getInTouch")}</p>
             <ul className="mt-3 space-y-2 text-sm text-ink-foreground/70">
               <li>
-                <a href={`tel:${CONTACT_PHONE}`} data-track="footer-phone" className={cn(LINK, "inline-flex items-center gap-2")}>
+                <a href={`tel:${CONTACT_PHONE_HREF}`} data-track="footer-phone" className={cn(LINK, "inline-flex items-center gap-2")}>
                   <Phone aria-hidden className="size-4 shrink-0 text-coral" /> {CONTACT_PHONE}
                 </a>
               </li>

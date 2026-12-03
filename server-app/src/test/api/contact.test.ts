@@ -7,6 +7,16 @@ vi.mock("@/db/client", async () => (await import("../helpers")).dbModule());
 vi.mock("@/lib/auth", async () => (await import("../helpers")).authModule());
 const limit = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/contact-limit", () => ({ consumeContactAttempt: limit }));
+// after() callbacks are collected, never run by the framework: the test runs them when it wants to.
+const sched = vi.hoisted(() => ({ callbacks: [] as Array<() => unknown> }));
+vi.mock("next/server", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/server")>()),
+  after: (cb: () => unknown) => {
+    sched.callbacks.push(cb);
+  },
+}));
+const notify = vi.hoisted(() => vi.fn(async (_m: unknown) => undefined));
+vi.mock("@/lib/contact-notify", () => ({ notifyContactMessage: notify }));
 
 const { POST } = (await import("../../app/api/contact/route")) as { POST: (r: Request) => Promise<Response> };
 
@@ -25,6 +35,8 @@ beforeEach(() => {
   reset();
   limit.mockReset();
   limit.mockResolvedValue({ allowed: true });
+  sched.callbacks.length = 0;
+  notify.mockClear();
   vi.stubEnv("BETTER_AUTH_URL", "http://app.test");
   state.result = [{ salt: "daily-salt" }];
 });
@@ -101,5 +113,20 @@ describe("POST /api/contact", () => {
     expect(await res.json()).toEqual({ ok: true });
     expect(contactInserts()).toHaveLength(1);
     expect(contactInserts()[0].values).toEqual({ ...VALID });
+  });
+
+  it("emails the saved message only after the response, and only on success", async () => {
+    await POST(req());
+    expect(notify).not.toHaveBeenCalled();
+    expect(sched.callbacks).toHaveLength(1);
+    await sched.callbacks[0]();
+    expect(notify).toHaveBeenCalledWith({ ...VALID });
+
+    sched.callbacks.length = 0;
+    limit.mockResolvedValue({ allowed: false, retryAfterSeconds: 60 });
+    await POST(req());
+    await POST(req({ ...VALID, website: "bot" }));
+    await POST(req({ ...VALID, email: "nope" }));
+    expect(sched.callbacks).toHaveLength(0);
   });
 });

@@ -1,7 +1,7 @@
 import "server-only";
 import nodemailer from "nodemailer";
 
-type Mail = { to: string; subject: string; text: string; html: string };
+type Mail = { to: string; subject: string; text: string; html: string; replyTo?: string };
 
 function credentials(): { user: string; pass: string } | null {
   const user = process.env.SMTP_USER?.trim();

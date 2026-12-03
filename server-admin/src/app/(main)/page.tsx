@@ -12,7 +12,7 @@ import { FeedClient } from "@/components/trips/feed-client";
 import { HomeOrganizeButton } from "@/components/trips/home-organize-button";
 import { FeedCounter, FeedCounterProvider } from "@/components/trips/feed-counter";
 import { apiGet } from "@/lib/api";
-import { CONTACT_EMAIL, CONTACT_PHONE } from "@/lib/contact-info";
+import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_HREF } from "@/lib/contact-info";
 import { hasFilters, parseFilters, type FeedPlace } from "@/lib/feed-filters";
 import { feedQuery } from "@/lib/feed-state";
 import { JOIN_TRIP_LOGIN_HREF, NEW_TRIP_LOGIN_HREF } from "@/lib/new-trip-url";
@@ -335,7 +335,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
               <ContactIcon><Phone aria-hidden className="size-5" /></ContactIcon>
               <span>
                 <span className="block text-xs text-foreground/70">{t("phoneLabel")}</span>
-                <a href={`tel:${CONTACT_PHONE}`} data-track="contact-phone" className="font-medium underline-offset-4 hover:text-primary hover:underline">
+                <a href={`tel:${CONTACT_PHONE_HREF}`} data-track="contact-phone" className="font-medium underline-offset-4 hover:text-primary hover:underline">
                   {CONTACT_PHONE}
                 </a>
               </span>
