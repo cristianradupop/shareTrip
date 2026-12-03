@@ -9,7 +9,7 @@ import { accountSubject, buildEvent, changedFields, recordEvent } from "@/lib/au
 import { nameMatches } from "@/lib/name-match";
 import { errorSummary } from "@/lib/safe-error";
 import { deleteIdDocument } from "@/lib/storage";
-import { adminUserSchema, signUpSchema } from "@/lib/validators";
+import { adminUserSchema, birthDateAgeError, signUpSchema } from "@/lib/validators";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -43,10 +43,15 @@ export async function PATCH(req: Request, ctx: Ctx) {
 
   const actor = { id: guard.user.id, name: guard.user.name, role: "admin" as const };
   let clearedImage: string | null = null;
+  let outcome: { found: boolean; ageError: string | null };
   try {
-    const found = await db.transaction(async (tx) => {
+    outcome = await db.transaction(async (tx) => {
       const [before] = await tx.select().from(user).where(eq(user.id, id)).for("update");
-      if (!before) return false;
+      if (!before) return { found: false, ageError: null };
+      if (d.birthDate !== before.birthDate) {
+        const ageError = birthDateAgeError(d.birthDate);
+        if (ageError) return { found: true, ageError };
+      }
       // Compare the normalised values we write. name/displayUsername are derived, so they are not listed.
       const fields = changedFields(
         before,
@@ -101,13 +106,14 @@ export async function PATCH(req: Request, ctx: Ctx) {
         await recordEvent(tx, buildEvent("account.id_cleared", actor, subject));
         clearedImage = verification.imagePath;
       }
-      return true;
+      return { found: true, ageError: null };
     });
-    if (!found) return jsonError("User not found", 404);
   } catch (e) {
     if (isUniqueViolation(e)) return jsonError("That username or email is already in use", 409);
     return jsonError("Could not update the user", 400);
   }
+  if (!outcome.found) return jsonError("User not found", 404);
+  if (outcome.ageError) return jsonError(outcome.ageError, 400);
   await removeIdImageBestEffort(clearedImage);
   return Response.json({ ok: true });
 }

@@ -11,14 +11,16 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ACCOUNT_GENDER_OPTIONS, adminUserSchema, signUpSchema, type AdminUserRow } from "server-app/shared";
+import { ACCOUNT_GENDER_OPTIONS, adminCreateUserSchema, adminUserSchema, birthDateBounds, keptOrAdultBirthDate, signUpSchema, type AdminUserRow } from "server-app/shared";
 import { clientFetch } from "@/lib/client-api";
 
-const createSchema = adminUserSchema.extend({ password: signUpSchema.shape.password });
-const editSchema = adminUserSchema.extend({
-  // Leave empty to keep the current password.
-  password: z.union([z.literal(""), signUpSchema.shape.password]).optional(),
-});
+const createSchema = adminCreateUserSchema;
+const makeEditSchema = (storedBirthDate: string) =>
+  adminUserSchema.extend({
+    birthDate: keptOrAdultBirthDate(storedBirthDate),
+    // Leave empty to keep the current password.
+    password: z.union([z.literal(""), signUpSchema.shape.password]).optional(),
+  });
 type FormValues = z.infer<typeof createSchema>;
 
 const ROLES = [
@@ -78,6 +80,8 @@ function UserForm({ user, onClose }: { user?: AdminUserRow; onClose: () => void 
   const editing = Boolean(user);
   const router = useRouter();
   const [serverError, setServerError] = useState<string | null>(null);
+  const [birthBounds] = useState(() => birthDateBounds());
+  const [schema] = useState(() => (user ? (makeEditSchema(user.birthDate) as unknown as typeof createSchema) : createSchema));
 
   const {
     register,
@@ -85,7 +89,7 @@ function UserForm({ user, onClose }: { user?: AdminUserRow; onClose: () => void 
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
-    resolver: zodResolver(editing ? (editSchema as unknown as typeof createSchema) : createSchema),
+    resolver: zodResolver(schema),
     defaultValues: toValues(user),
   });
 
@@ -111,7 +115,15 @@ function UserForm({ user, onClose }: { user?: AdminUserRow; onClose: () => void 
       hint={hint}
       className={wide ? "sm:col-span-2" : undefined}
     >
-      <Input id={`u-${name}`} type={type} placeholder={name === "phone" ? "+40712345678" : undefined} aria-invalid={Boolean(errors[name])} {...register(name)} />
+      <Input
+        id={`u-${name}`}
+        type={type}
+        placeholder={name === "phone" ? "+40712345678" : undefined}
+        min={name === "birthDate" ? birthBounds.min : undefined}
+        max={name === "birthDate" ? birthBounds.max : undefined}
+        aria-invalid={Boolean(errors[name])}
+        {...register(name)}
+      />
     </FormField>
   );
 

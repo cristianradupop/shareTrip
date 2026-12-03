@@ -14,7 +14,7 @@ import {
 import { nameMatches } from "@/lib/name-match";
 import { errorSummary } from "@/lib/safe-error";
 import { deleteIdDocument, deleteProfilePhoto, uploadProfilePhoto } from "@/lib/storage";
-import { profileSchema } from "@/lib/validators";
+import { birthDateAgeError, profileSchema } from "@/lib/validators";
 
 async function removeProfilePhotoBestEffort(url: string | null | undefined) {
   try {
@@ -89,6 +89,10 @@ export async function PATCH(req: Request) {
     const result = await db.transaction(async (tx) => {
       const [before] = await tx.select().from(user).where(eq(user.id, guard.user.id)).for("update");
       if (!before) return null;
+      if (values.birthDate !== undefined && values.birthDate !== before.birthDate) {
+        const ageError = birthDateAgeError(values.birthDate);
+        if (ageError) return { ageError };
+      }
 
       const updates: Partial<typeof user.$inferInsert> = { ...values };
       if (values.firstName !== undefined || values.lastName !== undefined) {
@@ -130,6 +134,10 @@ export async function PATCH(req: Request) {
     if (!result) {
       if (uploadedUrl) await removeProfilePhotoBestEffort(uploadedUrl);
       return jsonError("Profile not found", 404);
+    }
+    if (result.ageError) {
+      if (uploadedUrl) await removeProfilePhotoBestEffort(uploadedUrl);
+      return jsonError(result.ageError, 400);
     }
     if (uploadedUrl && result.oldImage !== uploadedUrl) {
       await removeProfilePhotoBestEffort(result.oldImage);

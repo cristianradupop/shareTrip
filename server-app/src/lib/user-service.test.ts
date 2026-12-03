@@ -93,4 +93,16 @@ describe("createCredentialUser", () => {
     expect(JSON.stringify(ev[0])).not.toContain("Demo-Pass-123!");
     expect(JSON.stringify(ev[0])).not.toContain("hashed:");
   });
+
+  it("rejects an under-18 birth date and writes nothing", async () => {
+    const n = new Date();
+    const young = new Date(Date.UTC(n.getUTCFullYear() - 17, 0, 1)).toISOString().slice(0, 10);
+    await expect(createCredentialUser({ ...input, birthDate: young })).rejects.toThrow("You must be at least 18 years old");
+    expect(inserts).toHaveLength(0);
+  });
+
+  it("rejects over 120 years", async () => {
+    await expect(createCredentialUser({ ...input, birthDate: "1850-01-01" })).rejects.toThrow("Birth date is not valid");
+    expect(inserts).toHaveLength(0);
+  });
 });
