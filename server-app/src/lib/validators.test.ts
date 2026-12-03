@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
+import { ageOn } from "./join-rules";
 import {
+  BIRTH_DATE_TOO_OLD,
+  MAX_AGE,
+  MIN_AGE,
+  UNDER_AGE,
+  birthDateAgeError,
+  birthDateBounds,
+  keptOrAdultBirthDate,
+  profileFormSchema,
   ACCOUNT_GENDERS,
   ACCOUNT_GENDER_OPTIONS,
   PHONE_FORMAT_MESSAGE,
@@ -424,5 +433,86 @@ describe("resetPasswordFormSchema and resetPasswordSchema", () => {
   it("refuses a malformed token with RESET_LINK_INVALID", () => {
     const r = resetPasswordSchema.safeParse({ ...full, token: "short" });
     expect(issues(r)).toContain(`token: ${RESET_LINK_INVALID}`);
+  });
+});
+
+describe("18+ birth date rule", () => {
+  const dayShift = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+  const { min, max } = birthDateBounds();
+
+  it("exports the constants and messages", () => {
+    expect(MIN_AGE).toBe(18);
+    expect(MAX_AGE).toBe(120);
+    expect(UNDER_AGE).toBe("You must be at least 18 years old");
+    expect(BIRTH_DATE_TOO_OLD).toBe("Birth date is not valid");
+  });
+
+  it("accepts an 18th birthday today and refuses tomorrow's", () => {
+    expect(signUpSchema.safeParse({ ...validSignUp, birthDate: max }).success).toBe(true);
+    const r = signUpSchema.safeParse({ ...validSignUp, birthDate: dayShift(max, 1) });
+    expect(r.success).toBe(false);
+    expect(issues(r)).toContain(`birthDate: ${UNDER_AGE}`);
+  });
+
+  it("accepts exactly 120 years and refuses one day more", () => {
+    expect(signUpSchema.safeParse({ ...validSignUp, birthDate: min }).success).toBe(true);
+    const r = signUpSchema.safeParse({ ...validSignUp, birthDate: dayShift(min, -1) });
+    expect(r.success).toBe(false);
+    expect(issues(r)).toContain(`birthDate: ${BIRTH_DATE_TOO_OLD}`);
+  });
+
+  it("still refuses a future date with the past-date message", () => {
+    const r = signUpSchema.safeParse({ ...validSignUp, birthDate: "2999-01-01" });
+    expect(issues(r)).toContain("birthDate: Birth date must be in the past");
+  });
+
+  it("birthDateBounds shifts the year only and maps a missing leap day to 02-28", () => {
+    expect(birthDateBounds("2028-02-29")).toEqual({ max: "2010-02-28", min: "1908-02-29" });
+    expect(birthDateBounds("2026-12-03")).toEqual({ max: "2008-12-03", min: "1906-12-03" });
+  });
+
+  it("birthDateAgeError returns the right message or null", () => {
+    const now = "2026-12-03";
+    expect(birthDateAgeError("2008-12-03", now)).toBeNull();
+    expect(birthDateAgeError("2008-12-04", now)).toBe(UNDER_AGE);
+    expect(birthDateAgeError("1906-12-03", now)).toBeNull();
+    expect(birthDateAgeError("1906-12-02", now)).toBe(BIRTH_DATE_TOO_OLD);
+  });
+
+  it.each(["2008-12-02", "2008-12-03", "2008-12-04", "2009-01-01", "2007-12-04", "2000-02-29"])(
+    "birthDateAgeError agrees with ageOn for %s",
+    (d) => {
+      const now = "2026-12-03";
+      const adult = ageOn(d, now) >= 18;
+      expect(birthDateAgeError(d, now) === null).toBe(adult);
+    },
+  );
+
+  it("profileSchema and adminUserSchema accept an under-18 past date", () => {
+    const young = dayShift(max, 400);
+    expect(profileSchema.safeParse({ birthDate: young }).success).toBe(true);
+    const { password: _p, ...rest } = validSignUp;
+    expect(adminUserSchema.safeParse({ ...rest, role: "user", birthDate: young }).success).toBe(true);
+  });
+
+  it("adminCreateUserSchema and signUpSchema refuse an under-18 date", () => {
+    const young = dayShift(max, 400);
+    expect(signUpSchema.safeParse({ ...validSignUp, birthDate: young }).success).toBe(false);
+    expect(adminCreateUserSchema.safeParse({ ...validSignUp, role: "user", birthDate: young }).success).toBe(false);
+  });
+
+  it("profileFormSchema keeps the stored date but refuses another under-18 one", () => {
+    const stored = dayShift(max, 400);
+    const schema = profileFormSchema(stored);
+    expect(schema.safeParse({ birthDate: stored }).success).toBe(true);
+    expect(schema.safeParse({ birthDate: dayShift(stored, 1) }).success).toBe(false);
+    expect(schema.safeParse({ birthDate: "1990-01-31" }).success).toBe(true);
+    expect(schema.safeParse({}).success).toBe(false);
+  });
+
+  it("keptOrAdultBirthDate lets the stored value pass", () => {
+    const stored = dayShift(max, 400);
+    expect(keptOrAdultBirthDate(stored).safeParse(stored).success).toBe(true);
+    expect(keptOrAdultBirthDate(stored).safeParse(dayShift(stored, 2)).success).toBe(false);
   });
 });

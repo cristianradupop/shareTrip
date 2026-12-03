@@ -7,7 +7,7 @@ import { db } from "@/db/client";
 import * as schema from "@/db/schema";
 import { accountSubject, buildEvent, recordEvent } from "@/lib/audit";
 import { IP_ADDRESS_OPTIONS } from "@/lib/client-ip";
-import { isAccountGender } from "@/lib/validators";
+import { birthDateAgeError, isAccountGender } from "@/lib/validators";
 
 export const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL,
@@ -41,6 +41,13 @@ export const auth = betterAuth({
           }
           if (!isAccountGender(newUser.gender)) {
             throw new APIError("BAD_REQUEST", { message: "Choose your gender" });
+          }
+          if (typeof newUser.birthDate !== "string") {
+            throw new APIError("BAD_REQUEST", { message: "Pick a valid date" });
+          }
+          const ageError = birthDateAgeError(newUser.birthDate);
+          if (ageError) {
+            throw new APIError("BAD_REQUEST", { message: ageError });
           }
           return { data: newUser };
         },

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/db/client";
+import { birthDateBounds } from "@/lib/validators";
 import { auditEvents, tripMembers, tripRequests } from "@/db/schema";
 import { jpgFile, reset, send, sendForm, state } from "../helpers";
 
@@ -292,5 +293,49 @@ describe("PATCH /api/profile with an ID verification", () => {
   it("does not touch verification when the name is not part of the update", async () => {
     await patch(sendForm("PATCH", "/api/profile", { address: "Cluj" }));
     expect(storage.clear).not.toHaveBeenCalled();
+  });
+});
+
+describe("PATCH /api/profile 18+ rule (checked only when the date changes)", () => {
+  // Boundaries come from birthDateBounds (leap-day safe): 18 = youngest allowed, 17 = one day too young,
+  // 120 = oldest allowed, 121 = one day too old; dayOffset shifts further.
+  const ymd = (yearsAgo: number, dayOffset = 0) => {
+    const { min, max } = birthDateBounds();
+    const shift = (d: string, n: number) => new Date(Date.parse(d) + n * 86_400_000).toISOString().slice(0, 10);
+    return yearsAgo <= 18 ? shift(max, dayOffset + (yearsAgo < 18 ? 1 : 0)) : shift(min, dayOffset - (yearsAgo > 120 ? 1 : 0));
+  };
+
+  it("refuses a changed under-18 date with 400, no write, no event, and removes the uploaded photo", async () => {
+    const res = await patch(sendForm("PATCH", "/api/profile", { birthDate: ymd(18, 1) }, jpgFile()));
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({ ok: false, error: "You must be at least 18 years old" });
+    expect(state.updates).toHaveLength(0);
+    expect(events()).toHaveLength(0);
+    expect(storage.remove).toHaveBeenCalledWith("https://abc.supabase.co/storage/v1/object/public/profile-photos/new.jpg");
+  });
+
+  it("refuses a changed over-120 date with 400 and no write", async () => {
+    const res = await patch(sendForm("PATCH", "/api/profile", { birthDate: ymd(121) }));
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({ ok: false, error: "Birth date is not valid" });
+    expect(state.updates).toHaveLength(0);
+    expect(events()).toHaveLength(0);
+  });
+
+  it("accepts a changed date of exactly 18 today", async () => {
+    expect((await patch(sendForm("PATCH", "/api/profile", { birthDate: ymd(18) }))).status).toBe(200);
+  });
+
+  it("saves another field when the stored under-18 date is sent unchanged", async () => {
+    const young = ymd(17);
+    state.result = [row({ birthDate: young })];
+    const res = await patch(sendForm("PATCH", "/api/profile", { birthDate: young, phone: "+40721000111" }));
+    expect(res.status).toBe(200);
+    expect(state.updates.length).toBeGreaterThan(0);
+  });
+
+  it("saves when birthDate is omitted and the stored date is under 18", async () => {
+    state.result = [row({ birthDate: ymd(17) })];
+    expect((await patch(sendForm("PATCH", "/api/profile", { phone: "+40721000111" }))).status).toBe(200);
   });
 });

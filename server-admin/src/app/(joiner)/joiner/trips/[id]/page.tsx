@@ -9,6 +9,7 @@ import { OrganizerRatingBadge } from "@/components/ratings/organizer-rating-badg
 import { RateOrganizerForm } from "@/components/ratings/rate-organizer-form";
 import { TripCover } from "@/components/trips/trip-cover";
 import { INTL_LOCALE, type Locale } from "@/i18n/config";
+import { countryName } from "@/lib/country-name";
 import { apiFetch } from "@/lib/api";
 import { formatDateRange } from "@/lib/format";
 import { requireUser } from "@/lib/session";
@@ -28,7 +29,7 @@ export default async function JoinerTripDetailPage({ params }: PageProps<"/joine
   if (!res.ok) throw new Error(`server-app /api/joiner/trips/:id answered ${res.status}`);
   const { trip } = (await res.json()) as JoinerTripDetailResponse;
 
-  const destination = `${trip.destinationCity}, ${trip.destinationCountry}`;
+  const destination = `${trip.destinationCity}, ${countryName(trip.destinationCountry, intlLocale)}`;
   return (
     <div className="space-y-6">
       <Link href="/joiner/requests" data-track="joiner-trip-back" className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">

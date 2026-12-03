@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  BIRTH_DATE_TOO_OLD,
+  UNDER_AGE,
   ID_CHECK_MESSAGES,
   PASSWORDS_DIFFER,
   PASSWORD_RESET_DONE,
@@ -34,6 +36,8 @@ const validSignUp = {
   gender: "male",
 };
 
+const yearsAgo = (n: number) => `${new Date().getUTCFullYear() - n}-01-01`;
+
 // A syntactically valid address of 311 characters (64-char local part, distinct 60-char labels), so only max(254) fails.
 const longEmail = `${"a".repeat(64)}@${["b", "c", "d", "e"].map((c) => c.repeat(60)).join(".")}.ro`;
 
@@ -60,6 +64,8 @@ const badInputs: [string, string[]][] = [
   ["signup bad gender", messagesOf(signUpFormSchema.safeParse({ ...validSignUp, gender: "x" }))],
   ["signup bad birth date", messagesOf(signUpFormSchema.safeParse({ ...validSignUp, birthDate: "not-a-date" }))],
   ["signup under age", messagesOf(signUpFormSchema.safeParse({ ...validSignUp, birthDate: "2999-01-01" }))],
+  ["signup under 18", messagesOf(signUpFormSchema.safeParse({ ...validSignUp, birthDate: yearsAgo(17) }))],
+  ["signup over 120", messagesOf(signUpFormSchema.safeParse({ ...validSignUp, birthDate: yearsAgo(121) }))],
   ["signup too long email", messagesOf(signUpFormSchema.safeParse({ ...validSignUp, email: longEmail }))],
   ["forgot too long email", messagesOf(forgotPasswordSchema.safeParse({ email: longEmail }))],
   ["contact empty", messagesOf(contactSchema.safeParse({}))],
@@ -92,6 +98,12 @@ describe("VALIDATION_KEYS", () => {
     const key = VALIDATION_KEYS[message];
     expect(key, `no key for "${message}"`).toBeDefined();
     expect(typeof lookup(en, key)).toBe("string");
+  });
+
+  it("maps the two age messages to their own keys", () => {
+    expect(VALIDATION_KEYS[UNDER_AGE]).toBe("validation.underAge");
+    expect(VALIDATION_KEYS[BIRTH_DATE_TOO_OLD]).toBe("validation.birthDateTooOld");
+    expect(typeof lookup(en, "auth.signup.birthDateHint")).toBe("string");
   });
 
   it("only points at validation.* keys that exist in en.json", () => {

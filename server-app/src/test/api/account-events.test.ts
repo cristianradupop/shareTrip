@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { auditEvents, session as sessionTable, user as userTable } from "@/db/schema";
+import { birthDateBounds } from "@/lib/validators";
 import { ctx, reset, send, state, type TestSession } from "../helpers";
 
 // Account events. The fake db returns `state.result` for every select, so `state.result = [row]` is the
@@ -78,6 +79,45 @@ describe("POST /api/admin/users", () => {
       expect.objectContaining({ email: "n@test.dev" }),
       { actor: expect.objectContaining({ id: "admin-1", name: "Ada Admin" }) },
     );
+  });
+});
+
+describe("admin 18+ rule", () => {
+  // Boundaries come from birthDateBounds (leap-day safe): 18 = youngest allowed, 17 = one day too young,
+  // 120 = oldest allowed, 121 = one day too old; dayOffset shifts further.
+  const ymd = (yearsAgo: number, dayOffset = 0) => {
+    const { min, max } = birthDateBounds();
+    const shift = (d: string, n: number) => new Date(Date.parse(d) + n * 86_400_000).toISOString().slice(0, 10);
+    return yearsAgo <= 18 ? shift(max, dayOffset + (yearsAgo < 18 ? 1 : 0)) : shift(min, dayOffset - (yearsAgo > 120 ? 1 : 0));
+  };
+
+  it("POST with an under-18 date gives 400 and does not call createCredentialUser", async () => {
+    const res = await (adminUsers.POST as Handler)(
+      send("POST", "/api/admin/users", { ...body({ username: "new.user", email: "n@test.dev", birthDate: ymd(18, 1) }), password: "Strong-Pass-123" }),
+    );
+    expect(res.status).toBe(400);
+    expect(createUser).not.toHaveBeenCalled();
+  });
+
+  it("PATCH with a new under-18 date gives 400, no user update and no event", async () => {
+    const res = await patch(body({ birthDate: ymd(17) }));
+    expect(res.status).toBe(400);
+    expect(JSON.stringify(await res.json())).toContain("You must be at least 18 years old");
+    expect(state.updates.filter((u) => u === userTable)).toHaveLength(0);
+    expect(events()).toHaveLength(0);
+  });
+
+  it("PATCH with a new over-120 date gives 400", async () => {
+    expect((await patch(body({ birthDate: ymd(121) }))).status).toBe(400);
+    expect(events()).toHaveLength(0);
+  });
+
+  it("PATCH with the unchanged stored under-18 date still saves another field", async () => {
+    const young = ymd(17);
+    state.result = [before({ birthDate: young })];
+    const res = await patch(body({ birthDate: young, phone: "+40799999999" }));
+    expect(res.status).toBe(200);
+    expect(events()[0]).toMatchObject({ changedFields: ["phone"] });
   });
 });
 
