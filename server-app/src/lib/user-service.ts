@@ -5,7 +5,7 @@ import { db } from "@/db/client";
 import { account, user } from "@/db/schema";
 import { auth } from "@/lib/auth";
 import { accountSubject, buildEvent, recordEvent } from "@/lib/audit";
-import type { AccountGender } from "@/lib/validators";
+import { birthDateAgeError, type AccountGender } from "@/lib/validators";
 
 export type NewUserData = {
   email: string;
@@ -26,6 +26,8 @@ export async function createCredentialUser(
   u: NewUserData,
   opts?: { actor?: { id: string; name: string } },
 ): Promise<string> {
+  const ageError = birthDateAgeError(u.birthDate);
+  if (ageError) throw new Error(ageError);
   const ctx = await auth.$context;
   const id = crypto.randomUUID();
   const passwordHash = await ctx.password.hash(u.password);

@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
+import { birthDateBounds } from "@/lib/validators";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/db/client", async () => (await import("../helpers")).dbModule());
@@ -21,7 +22,7 @@ const GOOD = `${BASE}/storage/v1/object/public/${BUCKET}/a.jpg`;
 
 describe("user.create.before photo hook", () => {
   it("accepts a URL inside the configured public bucket", async () => {
-    await expect(before({ image: GOOD, gender: "female" })).resolves.toBeTruthy();
+    await expect(before({ image: GOOD, gender: "female", birthDate: "1995-04-12" })).resolves.toBeTruthy();
   });
 
   it.each([
@@ -30,13 +31,13 @@ describe("user.create.before photo hook", () => {
     ["a different host", `https://evil.test/storage/v1/object/public/${BUCKET}/a.jpg`],
     ["no image", ""],
   ])("rejects %s", async (_n, image) => {
-    await expect(before({ image, gender: "male" })).rejects.toThrow();
+    await expect(before({ image, gender: "male", birthDate: "1995-04-12" })).rejects.toThrow();
   });
 });
 
 describe("user.create.before gender rule", () => {
   it.each(["male", "female", "unspecified"])("accepts gender %s with a valid photo", async (gender) => {
-    await expect(before({ image: GOOD, gender })).resolves.toBeTruthy();
+    await expect(before({ image: GOOD, gender, birthDate: "1995-04-12" })).resolves.toBeTruthy();
   });
 
   it.each([
@@ -47,7 +48,34 @@ describe("user.create.before gender rule", () => {
     ["garbage", "robot"],
     ["a wrong-case value", "Male"],
   ])("rejects %s", async (_n, gender) => {
-    await expect(before({ image: GOOD, gender })).rejects.toThrow(/gender/i);
+    await expect(before({ image: GOOD, gender, birthDate: "1995-04-12" })).rejects.toThrow(/gender/i);
+  });
+});
+
+describe("user.create.before 18+ rule", () => {
+  // Boundaries come from birthDateBounds (leap-day safe): 18 = youngest allowed, 17 = one day too young,
+  // 120 = oldest allowed, 121 = one day too old; dayOffset shifts further.
+  const ymd = (yearsAgo: number, dayOffset = 0) => {
+    const { min, max } = birthDateBounds();
+    const shift = (d: string, n: number) => new Date(Date.parse(d) + n * 86_400_000).toISOString().slice(0, 10);
+    return yearsAgo <= 18 ? shift(max, dayOffset + (yearsAgo < 18 ? 1 : 0)) : shift(min, dayOffset - (yearsAgo > 120 ? 1 : 0));
+  };
+
+  it("resolves for an adult and for an 18th birthday today", async () => {
+    await expect(before({ image: GOOD, gender: "male", birthDate: "1995-04-12" })).resolves.toBeTruthy();
+    await expect(before({ image: GOOD, gender: "male", birthDate: ymd(18) })).resolves.toBeTruthy();
+  });
+
+  it("rejects under 18 with the age message", async () => {
+    await expect(before({ image: GOOD, gender: "male", birthDate: ymd(18, 1) })).rejects.toThrow(/at least 18/);
+  });
+
+  it("rejects over 120 years", async () => {
+    await expect(before({ image: GOOD, gender: "male", birthDate: ymd(121) })).rejects.toThrow(/not valid/);
+  });
+
+  it.each([["missing", undefined], ["null", null], ["a number", 5]])("rejects %s birthDate", async (_n, birthDate) => {
+    await expect(before({ image: GOOD, gender: "male", birthDate })).rejects.toThrow();
   });
 });
 

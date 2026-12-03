@@ -7,6 +7,47 @@ const isoDate = z.iso.date("Pick a valid date");
 
 const today = () => new Date().toISOString().slice(0, 10);
 
+// ---------- Birth date: adults only ----------
+
+export const MIN_AGE = 18;
+export const MAX_AGE = 120;
+export const UNDER_AGE = "You must be at least 18 years old";
+export const BIRTH_DATE_TOO_OLD = "Birth date is not valid";
+
+const shiftYears = (date: string, years: number): string => {
+  const year = Number(date.slice(0, 4)) - years;
+  const monthDay = date.slice(5);
+  const leap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+  const safe = monthDay === "02-29" && !leap ? "02-28" : monthDay;
+  return `${String(year).padStart(4, "0")}-${safe}`;
+};
+
+export const birthDateBounds = (now: string = today()): { min: string; max: string } => ({
+  max: shiftYears(now, MIN_AGE),
+  min: shiftYears(now, MAX_AGE),
+});
+
+export const birthDateAgeError = (
+  birthDate: string,
+  now: string = today(),
+): typeof UNDER_AGE | typeof BIRTH_DATE_TOO_OLD | null => {
+  const { min, max } = birthDateBounds(now);
+  if (birthDate > max) return UNDER_AGE;
+  if (birthDate < min) return BIRTH_DATE_TOO_OLD;
+  return null;
+};
+
+const pastBirthDate = isoDate.refine((d) => d < today(), "Birth date must be in the past");
+
+const adultBirthDate = pastBirthDate
+  .refine((d) => d <= birthDateBounds().max, UNDER_AGE)
+  .refine((d) => d >= birthDateBounds().min, BIRTH_DATE_TOO_OLD);
+
+export const keptOrAdultBirthDate = (stored?: string) =>
+  pastBirthDate
+    .refine((d) => d === stored || d <= birthDateBounds().max, UNDER_AGE)
+    .refine((d) => d === stored || d >= birthDateBounds().min, BIRTH_DATE_TOO_OLD);
+
 // ---------- Account ----------
 
 export const ACCOUNT_GENDERS = ["male", "female", "unspecified"] as const;
@@ -47,7 +88,7 @@ export const signUpSchema = z.object({
   email: z.email("Enter a valid email address").max(254),
   phone: z.string().trim().regex(PHONE_PATTERN, PHONE_FORMAT_MESSAGE),
   address: requiredText("Address", 200),
-  birthDate: isoDate.refine((d) => d < today(), "Birth date must be in the past"),
+  birthDate: adultBirthDate,
   gender: accountGender,
 });
 export type SignUpInput = z.infer<typeof signUpSchema>;
@@ -112,17 +153,25 @@ export const resetPasswordSchema = z
   });
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
 
+const profileShape = {
+  firstName: signUpSchema.shape.firstName.optional(),
+  lastName: signUpSchema.shape.lastName.optional(),
+  phone: signUpSchema.shape.phone.optional(),
+  address: signUpSchema.shape.address.optional(),
+  gender: accountGender.optional(),
+};
+const AT_LEAST_ONE_FIELD = "Provide at least one profile field";
+
 export const profileSchema = z
-  .object({
-    firstName: signUpSchema.shape.firstName.optional(),
-    lastName: signUpSchema.shape.lastName.optional(),
-    phone: signUpSchema.shape.phone.optional(),
-    address: signUpSchema.shape.address.optional(),
-    birthDate: signUpSchema.shape.birthDate.optional(),
-    gender: accountGender.optional(),
-  })
-  .refine((profile) => Object.keys(profile).length > 0, "Provide at least one profile field");
+  .object({ ...profileShape, birthDate: pastBirthDate.optional() })
+  .refine((profile) => Object.keys(profile).length > 0, AT_LEAST_ONE_FIELD);
 export type ProfileInput = z.infer<typeof profileSchema>;
+
+// Browser-only: a stored under-18 date can be kept, any other date must be an adult one.
+export const profileFormSchema = (storedBirthDate: string) =>
+  z
+    .object({ ...profileShape, birthDate: keptOrAdultBirthDate(storedBirthDate).optional() })
+    .refine((profile) => Object.keys(profile).length > 0, AT_LEAST_ONE_FIELD);
 
 export const loginSchema = z.object({
   identifier: requiredText("Username or email", 254),
@@ -218,13 +267,14 @@ export const adminUserSchema = z.object({
   lastName: signUpSchema.shape.lastName,
   phone: signUpSchema.shape.phone,
   address: signUpSchema.shape.address,
-  birthDate: signUpSchema.shape.birthDate,
+  birthDate: pastBirthDate,
   gender: signUpSchema.shape.gender,
   role: z.enum(["user", "admin"]),
 });
 export type AdminUserInput = z.infer<typeof adminUserSchema>;
 
 export const adminCreateUserSchema = adminUserSchema.extend({
+  birthDate: adultBirthDate,
   password: signUpSchema.shape.password,
 });
 export type AdminCreateUserInput = z.infer<typeof adminCreateUserSchema>;

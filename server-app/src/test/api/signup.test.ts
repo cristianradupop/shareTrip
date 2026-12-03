@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { reset, signUpEmail } from "../helpers";
+import { birthDateBounds } from "@/lib/validators";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/db/client", async () => (await import("../helpers")).dbModule());
@@ -160,5 +161,43 @@ describe("POST /api/signup photo rules", () => {
     const res = await post(f);
     expect(res.status).toBe(400);
     expect(await res.json()).toEqual({ ok: false, error: "At least 10 characters" });
+  });
+});
+
+describe("POST /api/signup 18+ rule", () => {
+  const jpg = () => new File([bytes(64, [0xff, 0xd8, 0xff])], "p.jpg", { type: "image/jpeg" });
+  // Boundaries come from birthDateBounds (leap-day safe): 18 = youngest allowed, 17 = one day too young,
+  // 120 = oldest allowed, 121 = one day too old; dayOffset shifts further.
+  const ymd = (yearsAgo: number, dayOffset = 0) => {
+    const { min, max } = birthDateBounds();
+    const shift = (d: string, n: number) => new Date(Date.parse(d) + n * 86_400_000).toISOString().slice(0, 10);
+    return yearsAgo <= 18 ? shift(max, dayOffset + (yearsAgo < 18 ? 1 : 0)) : shift(min, dayOffset - (yearsAgo > 120 ? 1 : 0));
+  };
+
+  it("refuses an under-18 date with 400, no upload and no signUpEmail", async () => {
+    const f = form(jpg());
+    f.set("birthDate", ymd(18, 1));
+    const res = await post(f);
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ ok: false, error: "You must be at least 18 years old" });
+    expect(upload).not.toHaveBeenCalled();
+    expect(signUpEmail).not.toHaveBeenCalled();
+  });
+
+  it("refuses over 120 years with 400", async () => {
+    const f = form(jpg());
+    f.set("birthDate", ymd(121));
+    const res = await post(f);
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ ok: false, error: "Birth date is not valid" });
+    expect(signUpEmail).not.toHaveBeenCalled();
+  });
+
+  it("accepts an 18th birthday today", async () => {
+    const f = form(jpg());
+    f.set("birthDate", ymd(18));
+    upload.mockResolvedValueOnce({ ok: true, url: "https://abc.supabase.co/storage/v1/object/public/profile-photos/new.jpg" });
+    expect((await post(f)).status).toBe(200);
+    expect(signUpEmail).toHaveBeenCalledTimes(1);
   });
 });

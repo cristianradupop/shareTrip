@@ -14,7 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { trackInteraction } from "@/lib/analytics";
 import { downscaleImage } from "@/lib/image-downscale";
 import { safeNext } from "@/lib/safe-next";
-import { ACCOUNT_GENDER_OPTIONS, type IdCheckCode, PASSWORDS_DIFFER, PHOTO_MAX_BYTES, signUpFormSchema, type SignUpFormInput } from "server-app/shared";
+import { ACCOUNT_GENDER_OPTIONS, birthDateBounds, type IdCheckCode, PASSWORDS_DIFFER, PHOTO_MAX_BYTES, signUpFormSchema, type SignUpFormInput } from "server-app/shared";
 import { clientFetch } from "@/lib/client-api";
 import { useValidationMessage } from "@/i18n/validation";
 
@@ -37,6 +37,7 @@ export function SignUpForm({ next }: { next?: string }) {
   const tEnum = useTranslations("enums.accountGender");
   const vm = useValidationMessage();
   const genderItems = ACCOUNT_GENDER_OPTIONS.map((g) => ({ value: g.value, label: tEnum(g.value) }));
+  const [birthBounds] = useState(() => birthDateBounds());
   const fileRef = useRef<HTMLInputElement>(null);
   const [photo, setPhoto] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -170,6 +171,7 @@ export function SignUpForm({ next }: { next?: string }) {
               htmlFor={f.name}
               error={fieldError(f.name)}
               invalid={invalid}
+              hint={f.name === "birthDate" ? t("birthDateHint") : undefined}
               className={wide ? "sm:col-span-2" : undefined}
             >
               {f.type === "password" ? (
@@ -185,6 +187,8 @@ export function SignUpForm({ next }: { next?: string }) {
                   type={f.type ?? "text"}
                   placeholder={f.name === "phone" ? t("phonePlaceholder") : undefined}
                   autoComplete={f.autoComplete}
+                  min={f.name === "birthDate" ? birthBounds.min : undefined}
+                  max={f.name === "birthDate" ? birthBounds.max : undefined}
                   aria-invalid={invalid}
                   {...register(f.name)}
                 />
@@ -273,7 +277,7 @@ export function SignUpForm({ next }: { next?: string }) {
 
       {serverError && (
         <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">
-          {serverError}
+          {vm(serverError)}
         </p>
       )}
 

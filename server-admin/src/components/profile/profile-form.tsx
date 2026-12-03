@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { ImagePlus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { FormField } from "@/components/form-field";
@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useValidationMessage } from "@/i18n/validation";
 import { clientFetch } from "@/lib/client-api";
-import { ACCOUNT_GENDER_OPTIONS, type AccountGender, PHOTO_MAX_BYTES, PHOTO_TYPES, profileSchema, type ProfileInput } from "server-app/shared";
+import { ACCOUNT_GENDER_OPTIONS, type AccountGender, birthDateBounds, PHOTO_MAX_BYTES, PHOTO_TYPES, profileFormSchema, type ProfileInput } from "server-app/shared";
 
 type ProfileFormProps = {
   firstName: string;
@@ -35,7 +35,8 @@ export function ProfileForm({ firstName, lastName, phone, address, birthDate, ge
   const genderItems = ACCOUNT_GENDER_OPTIONS.map((item) => ({ value: item.value, label: tGender(item.value) }));
   const fileRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
-  const [maxBirthDate] = useState(() => new Date(Date.now() - 86_400_000).toISOString().slice(0, 10));
+  const [birthBounds] = useState(() => birthDateBounds());
+  const resolverSchema = useMemo(() => profileFormSchema(birthDate), [birthDate]);
   const [photo, setPhoto] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [photoError, setPhotoError] = useState<"photoType" | "photoSize" | null>(null);
@@ -47,7 +48,7 @@ export function ProfileForm({ firstName, lastName, phone, address, birthDate, ge
     reset,
     formState: { errors, isDirty, isSubmitting, isValid },
   } = useForm<ProfileInput>({
-    resolver: zodResolver(profileSchema),
+    resolver: zodResolver(resolverSchema),
     mode: "onChange",
     defaultValues: { firstName, lastName, phone, address, birthDate, gender: gender ?? undefined },
   });
@@ -131,7 +132,8 @@ export function ProfileForm({ firstName, lastName, phone, address, birthDate, ge
             <Input
               id="birthDate"
               type="date"
-              max={maxBirthDate}
+              min={birthBounds.min}
+              max={birthBounds.max}
               autoComplete="bday"
               aria-invalid={Boolean(errors.birthDate)}
               {...register("birthDate")}
@@ -185,7 +187,7 @@ export function ProfileForm({ firstName, lastName, phone, address, birthDate, ge
         {photoError && <p className="text-sm text-destructive" role="alert">{t(photoError)}</p>}
       </section>
 
-      {serverError && <p className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive" role="alert">{serverError}</p>}
+      {serverError && <p className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive" role="alert">{vm(serverError)}</p>}
 
       <div className="flex flex-wrap gap-3">
         <Button type="submit" size="lg" data-track="profile-save" disabled={!canSave}>

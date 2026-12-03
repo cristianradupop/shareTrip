@@ -1,10 +1,12 @@
 import { useTranslations } from "next-intl";
 import {
+  BIRTH_DATE_TOO_OLD,
   PASSWORDS_DIFFER,
   PASSWORD_RESET_DONE,
   PHONE_FORMAT_MESSAGE,
   RESET_LINK_INVALID,
   RESET_REQUEST_SENT,
+  UNDER_AGE,
 } from "server-app/shared";
 
 /** The exact English text of the shared zod messages, mapped to the `validation.*` key that translates it. */
@@ -42,6 +44,8 @@ export const VALIDATION_KEYS: Record<string, string> = {
   "Message is too long": "validation.messageTooLong",
   "Too many messages. Try again later.": "validation.tooManyMessages",
   [PHONE_FORMAT_MESSAGE]: "validation.phoneFormat",
+  [UNDER_AGE]: "validation.underAge",
+  [BIRTH_DATE_TOO_OLD]: "validation.birthDateTooOld",
   [PASSWORDS_DIFFER]: "validation.passwordsDiffer",
   [RESET_LINK_INVALID]: "validation.resetLinkInvalid",
   [RESET_REQUEST_SENT]: "validation.resetRequestSent",
