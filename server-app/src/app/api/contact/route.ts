@@ -1,4 +1,6 @@
+import { after } from "next/server";
 import { checkSameOrigin, jsonError, requireJson } from "@/lib/api-auth";
+import { notifyContactMessage } from "@/lib/contact-notify";
 import { consumeContactAttempt } from "@/lib/contact-limit";
 import { getDailySalt } from "@/data/analytics";
 import { saveContactMessage } from "@/data/contact";
@@ -37,5 +39,7 @@ export async function POST(req: Request) {
   }
 
   await saveContactMessage(parsed.data);
+  // The email to the team runs after the response, so a slow or failing SMTP never delays or breaks the form.
+  after(() => notifyContactMessage(parsed.data));
   return Response.json({ ok: true }, { status: 201 });
 }
