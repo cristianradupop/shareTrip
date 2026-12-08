@@ -5,6 +5,7 @@ import {
   countriesOf,
   filtersToSearch,
   hasFilters,
+  isPastMonth,
   monthKey,
   monthLabel,
   monthName,
@@ -82,6 +83,15 @@ describe("months", () => {
 
   it("allows the current year to two years ahead", () => {
     expect(monthYears(2026)).toEqual({ min: 2026, max: 2028 });
+  });
+
+  it("treats months before the current one as past, the current month as not past", () => {
+    const now = new Date(2026, 11, 8); // 8 Dec 2026
+    expect(isPastMonth(2026, 0, now)).toBe(true); // Jan 2026
+    expect(isPastMonth(2026, 10, now)).toBe(true); // Nov 2026
+    expect(isPastMonth(2026, 11, now)).toBe(false); // Dec 2026: trips later this month still count
+    expect(isPastMonth(2027, 0, now)).toBe(false);
+    expect(isPastMonth(2025, 11, now)).toBe(true);
   });
 
   it("names months with Intl in the given locale", () => {

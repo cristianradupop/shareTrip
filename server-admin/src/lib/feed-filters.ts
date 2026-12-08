@@ -69,6 +69,10 @@ export function withCountry(f: FeedFilters, country: string | undefined, places:
 /** Month buttons need a year inside the allowed window: the current year to two years ahead. */
 export const monthYears = (currentYear: number) => ({ min: currentYear, max: currentYear + 2 });
 
+/** A month that has fully ended: the feed only lists upcoming trips, so picking it can only show "0 trips". */
+export const isPastMonth = (year: number, monthIndex: number, now: Date = new Date()): boolean =>
+  year < now.getFullYear() || (year === now.getFullYear() && monthIndex < now.getMonth());
+
 export function monthName(locale: string, monthIndex: number): string {
   return new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" }).format(Date.UTC(2000, monthIndex, 1));
 }
