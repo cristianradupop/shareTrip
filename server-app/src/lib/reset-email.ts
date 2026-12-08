@@ -3,7 +3,7 @@ export function escapeHtml(s: string): string {
 }
 
 export function buildResetEmail({ name, url }: { name: string; url: string }): { subject: string; text: string; html: string } {
-  const subject = "Reset your TripTogether password";
+  const subject = "Reset your ShareTrip password";
   const text = [
     `Hi ${name},`,
     "",

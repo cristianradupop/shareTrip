@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "TripTogether",
-    "titleTemplate": "%s | TripTogether",
+    "title": "ShareTrip",
+    "titleTemplate": "%s | ShareTrip",
     "description": "Entdecken. Planen. Gemeinsam reisen. Finde Reisebegleiter oder führe dein eigenes Abenteuer an."
   },
   "nav": {
@@ -41,7 +41,7 @@
     "wordExplore": "Entdecken",
     "wordPlan": "Planen",
     "wordTravelTogether": "Gemeinsam reisen",
-    "copyright": "© {year} TripTogether, ein Kursprojekt",
+    "copyright": "© {year} ShareTrip, ein Kursprojekt",
     "photos": "Fotos: Unsplash"
   },
   "home": {
@@ -76,9 +76,9 @@
     "destinations": "{count, plural, one {Reiseziel} other {Reiseziele}} heute im Feed",
     "tripsMatch": "{count, plural, one {Reise passt} other {Reisen passen}}",
     "bridgeAlt": "Ein Reisender überquert bei Sonnenaufgang eine Hängebrücke im Wald",
-    "aboutLabel": "Über TripTogether",
+    "aboutLabel": "Über ShareTrip",
     "aboutLead": "Für Menschen, die reisen möchten, aber niemanden zum Mitreisen haben.",
-    "aboutBody": "Allein zu reisen kann einsam sein, und Freunde haben selten zur gleichen Zeit frei. TripTogether bringt Reisende zusammen, damit ihr Unterkunft und Transport teilen könnt, statt alles allein zu bezahlen.",
+    "aboutBody": "Allein zu reisen kann einsam sein, und Freunde haben selten zur gleichen Zeit frei. ShareTrip bringt Reisende zusammen, damit ihr Unterkunft und Transport teilen könnt, statt alles allein zu bezahlen.",
     "aboutBody2": "Lerne Mitreisende mit gutem Gefühl kennen: Profile können per Ausweis verifiziert werden, Organisatoren werden von früheren Mitreisenden bewertet, und jede Beitrittsanfrage bestätigt der Organisator.",
     "aboutStatVerify": "Optionale Ausweisprüfung",
     "aboutStatGroup": "Gruppengröße legt der Organisator fest",
@@ -96,7 +96,7 @@
     "emailLabel": "E-Mail",
     "phoneLabel": "Telefon",
     "followUs": "Folge unseren Reisen",
-    "whyHeading": "Warum TripTogether",
+    "whyHeading": "Warum ShareTrip",
     "why": {
       "verified": { "title": "Verifizierte Reisende und Organisatoren", "text": "Reisende können ein Ausweis-Verifizierungsabzeichen erhalten, und Organisatoren werden von ihren Mitreisenden bewertet, damit du weißt, mit wem du unterwegs bist." },
       "budget": { "title": "Reisebudget von Anfang an", "text": "Jede Reise zeigt geschätzte Kosten, Termine und die Gruppengröße, bevor du dich anmeldest, damit es später keine Überraschungen gibt." },
@@ -106,7 +106,7 @@
     "faqHeading": "Häufige Fragen",
     "faq": {
       "join": { "q": "Wie nehme ich an einer Reise teil?", "a": "Öffne eine Reise und sende eine Beitrittsanfrage. Sobald der Organisator zustimmt, bist du Mitglied und kannst dich mit der Gruppe unter Nachrichten abstimmen." },
-      "booking": { "q": "Bucht TripTogether Flüge oder Hotels?", "a": "Nein. Die Plattform bringt Reisebegleiter zusammen und hilft bei der Planung. Flüge und Unterkünfte buchen die Reisenden gemeinsam selbst." },
+      "booking": { "q": "Bucht ShareTrip Flüge oder Hotels?", "a": "Nein. Die Plattform bringt Reisebegleiter zusammen und hilft bei der Planung. Flüge und Unterkünfte buchen die Reisenden gemeinsam selbst." },
       "verify": { "q": "Wie werde ich verifiziert?", "a": "Lade im Profil ein Foto deines Ausweises oder Reisepasses hoch. Nach der Prüfung erhältst du das Abzeichen Verifizierter Nutzer." },
       "ratings": { "q": "Wie funktionieren die Bewertungen der Organisatoren?", "a": "Teilnehmende können einen Organisator bewerten, sobald die Reise begonnen hat. Die Durchschnittsnote steht neben dem Organisator." }
     },
@@ -343,7 +343,7 @@
       "gender": "Geschlecht",
       "notSet": "Nicht angegeben",
       "notAdded": "Nicht hinzugefügt",
-      "traveler": "TripTogether-Reisender",
+      "traveler": "ShareTrip-Reisender",
       "edit": "Bearbeiten",
       "readOnly": "Benutzername und E-Mail sind schreibgeschützt, um deine Anmeldedaten zu schützen."
     },
@@ -745,11 +745,11 @@
   },
   "privacy": {
     "metaTitle": "Datenschutz",
-    "back": "Zurück zu TripTogether",
+    "back": "Zurück zu ShareTrip",
     "title": "Datenschutz",
-    "intro": "Wie TripTogether mit deinen personenbezogenen Daten umgeht.",
+    "intro": "Wie ShareTrip mit deinen personenbezogenen Daten umgeht.",
     "controllerHeading": "Wer verantwortlich ist",
-    "controllerBody": "Verantwortlich ist das TripTogether-Team, ein Kursprojekt. Kontakt: <mail>contact@sharetrip.win</mail>.",
+    "controllerBody": "Verantwortlich ist das ShareTrip-Team, ein Kursprojekt. Kontakt: <mail>contact@sharetrip.win</mail>.",
     "processHeading": "Was wir verarbeiten",
     "accountHeading": "Dein Konto",
     "accountBody": "Name, Vor- und Nachname, E-Mail, Benutzername, Telefonnummer, Adresse, Geburtsdatum, Geschlecht (optional), Profilfoto, ein Passwort-Hash sowie Kontorolle und Sperrstatus. Das Foto wird in Supabase Storage gespeichert.",
@@ -776,7 +776,7 @@
     "processorSupabase": "Supabase: Datenbank und Fotospeicher (Region: Frankfurt, EU).",
     "processorVercel": "Vercel: Hosting (Region fra1, Frankfurt).",
     "processorGoogle": "Google (Gmail): versendet die E-Mails zum Zurücksetzen des Passworts und erhält daher deine E-Mail-Adresse und den Link zum Zurücksetzen. Eine Kopie jeder E-Mail bleibt im Ordner Gesendet des Absenders (deine Adresse und ein höchstens 1 Stunde gültiger Link).",
-    "translation": "Übersetzen-Schaltfläche bei Reisebeschreibungen (nur Chrome am Desktop): Die Übersetzung läuft auf deinem Gerät mit dem eingebauten Übersetzer des Browsers. TripTogether sendet nichts, und Chrome lädt beim ersten Mal eventuell ein Sprachmodell von Google herunter.",
+    "translation": "Übersetzen-Schaltfläche bei Reisebeschreibungen (nur Chrome am Desktop): Die Übersetzung läuft auf deinem Gerät mit dem eingebauten Übersetzer des Browsers. ShareTrip sendet nichts, und Chrome lädt beim ersten Mal eventuell ein Sprachmodell von Google herunter.",
     "rightsHeading": "Deine Rechte",
     "rightsBody": "Du kannst Auskunft, Berichtigung, Löschung, Einschränkung oder eine Kopie deiner Daten verlangen und der Verarbeitung auf Grundlage berechtigter Interessen widersprechen, indem du an den oben genannten Kontakt schreibst. Deine Einwilligung kannst du jederzeit über die Schaltfläche Cookie-Einstellungen im Footer widerrufen. Außerdem kannst du dich bei der rumänischen Datenschutzbehörde ANSPDCP (dataprotection.ro) beschweren.",
     "signals": "Wenn dein Browser ein Global-Privacy-Control- oder Do-Not-Track-Signal sendet, behandeln wir es als Ablehnung der Analyse.",
@@ -823,9 +823,9 @@
   },
   "openSource": {
     "metaTitle": "Open Source",
-    "back": "Zurück zu TripTogether",
+    "back": "Zurück zu ShareTrip",
     "title": "Open Source",
-    "intro": "TripTogether baut auf der Arbeit von Open-Source-Communities auf. Danke an alle, die diese Projekte pflegen.",
+    "intro": "ShareTrip baut auf der Arbeit von Open-Source-Communities auf. Danke an alle, die diese Projekte pflegen.",
     "colLibrary": "Bibliothek",
     "colUse": "Verwendet für",
     "colLicense": "Lizenz",

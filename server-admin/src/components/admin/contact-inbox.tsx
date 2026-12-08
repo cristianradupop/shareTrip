@@ -53,7 +53,7 @@ export function ContactInbox({ messages, meta }: { messages: AdminContactMessage
         {messages.length === 0 && <p className="py-10 text-center text-muted-foreground">No messages yet.</p>}
         {messages.map((m) => {
           const open = openId === m.id;
-          const subject = `Re: TripTogether — ${topicLabel(m.topic)}`;
+          const subject = `Re: ShareTrip — ${topicLabel(m.topic)}`;
           return (
             <div key={m.id} className="p-4">
               <button

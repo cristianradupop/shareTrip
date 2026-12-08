@@ -14,12 +14,12 @@ const TOPIC_LABELS: Record<ContactInput["topic"], string> = {
 /** The notification for one contact message. The subject carries only the topic label, never user text. */
 export function buildContactEmail(m: Pick<ContactInput, "name" | "email" | "topic" | "message">) {
   const topic = TOPIC_LABELS[m.topic];
-  const text = `New message from the TripTogether contact form.\n\nName: ${m.name}\nEmail: ${m.email}\nTopic: ${topic}\n\n${m.message}\n\nReply to this email to answer ${m.name}. All messages are also in Admin → Inbox.\n`;
-  const html = `<p>New message from the TripTogether contact form.</p>
+  const text = `New message from the ShareTrip contact form.\n\nName: ${m.name}\nEmail: ${m.email}\nTopic: ${topic}\n\n${m.message}\n\nReply to this email to answer ${m.name}. All messages are also in Admin → Inbox.\n`;
+  const html = `<p>New message from the ShareTrip contact form.</p>
 <p><strong>Name:</strong> ${escapeHtml(m.name)}<br><strong>Email:</strong> ${escapeHtml(m.email)}<br><strong>Topic:</strong> ${escapeHtml(topic)}</p>
 <p style="white-space:pre-line">${escapeHtml(m.message)}</p>
 <p style="color:#666">Reply to this email to answer ${escapeHtml(m.name)}. All messages are also in Admin → Inbox.</p>`;
-  return { subject: `TripTogether contact: ${topic}`, text, html };
+  return { subject: `ShareTrip contact: ${topic}`, text, html };
 }
 
 /**

@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "TripTogether",
-    "titleTemplate": "%s | TripTogether",
+    "title": "ShareTrip",
+    "titleTemplate": "%s | ShareTrip",
     "description": "探索，规划，结伴同行。寻找旅伴，或带领你自己的冒险。"
   },
   "nav": {
@@ -41,7 +41,7 @@
     "wordExplore": "探索",
     "wordPlan": "规划",
     "wordTravelTogether": "结伴同行",
-    "copyright": "© {year} TripTogether，课程项目",
+    "copyright": "© {year} ShareTrip，课程项目",
     "photos": "图片：Unsplash"
   },
   "home": {
@@ -76,9 +76,9 @@
     "destinations": "{count, plural, other {个目的地，今日上线}}",
     "tripsMatch": "{count, plural, other {个旅行符合条件}}",
     "bridgeAlt": "日出时分，一位旅行者走过森林中的吊桥",
-    "aboutLabel": "关于 TripTogether",
+    "aboutLabel": "关于 ShareTrip",
     "aboutLead": "写给想旅行却没有人同行的你。",
-    "aboutBody": "一个人旅行难免孤单，朋友的空闲时间又总是对不上。TripTogether 把旅行者聚在一起，让你们分摊住宿和交通费用，而不是一个人承担所有开销。",
+    "aboutBody": "一个人旅行难免孤单，朋友的空闲时间又总是对不上。ShareTrip 把旅行者聚在一起，让你们分摊住宿和交通费用，而不是一个人承担所有开销。",
     "aboutBody2": "放心结识旅伴：个人资料可以通过身份证件验证，组织者有往期旅伴的评分，每一份加入申请都由组织者审批。",
     "aboutStatVerify": "可选的身份验证",
     "aboutStatGroup": "人数由组织者设定",
@@ -96,7 +96,7 @@
     "emailLabel": "邮箱",
     "phoneLabel": "电话",
     "followUs": "关注我们的旅程",
-    "whyHeading": "为什么选择 TripTogether",
+    "whyHeading": "为什么选择 ShareTrip",
     "why": {
       "verified": { "title": "经过验证的旅行者和组织者", "text": "旅行者可以获得身份验证徽章，组织者由同行的人评分，让你清楚自己将和谁同行。" },
       "budget": { "title": "预算一目了然", "text": "每个行程在你申请加入之前就列出预计费用、日期和人数上限，之后不会有意外。" },
@@ -106,7 +106,7 @@
     "faqHeading": "常见问题",
     "faq": {
       "join": { "q": "如何加入行程？", "a": "打开一个行程并发送加入申请。组织者批准后，你就成为成员，可以在“消息”中与团队协调。" },
-      "booking": { "q": "TripTogether 会预订机票或酒店吗？", "a": "不会。它负责匹配旅伴并帮助你做计划，机票和住宿由旅行者自己一起预订。" },
+      "booking": { "q": "ShareTrip 会预订机票或酒店吗？", "a": "不会。它负责匹配旅伴并帮助你做计划，机票和住宿由旅行者自己一起预订。" },
       "verify": { "q": "如何完成身份验证？", "a": "在“个人资料”中上传身份证或护照照片。审核通过后，你会获得“已验证用户”徽章。" },
       "ratings": { "q": "组织者评分如何运作？", "a": "行程开始后，参与者可以为组织者评分。平均分会显示在组织者旁边。" }
     },
@@ -343,7 +343,7 @@
       "gender": "性别",
       "notSet": "未设置",
       "notAdded": "未添加",
-      "traveler": "TripTogether 旅行者",
+      "traveler": "ShareTrip 旅行者",
       "edit": "编辑",
       "readOnly": "为保护你的登录信息，用户名和邮箱为只读。"
     },
@@ -745,11 +745,11 @@
   },
   "privacy": {
     "metaTitle": "隐私",
-    "back": "返回 TripTogether",
+    "back": "返回 ShareTrip",
     "title": "隐私",
-    "intro": "TripTogether 如何处理你的个人数据。",
+    "intro": "ShareTrip 如何处理你的个人数据。",
     "controllerHeading": "责任方",
-    "controllerBody": "数据控制者是 TripTogether 团队（一个课程项目）。联系方式：<mail>contact@sharetrip.win</mail>。",
+    "controllerBody": "数据控制者是 ShareTrip 团队（一个课程项目）。联系方式：<mail>contact@sharetrip.win</mail>。",
     "processHeading": "我们处理哪些数据",
     "accountHeading": "你的账号",
     "accountBody": "姓名（名和姓）、电子邮箱、用户名、电话号码、地址、出生日期、性别（可选）、头像、密码哈希值，以及账号角色和封禁状态。头像存储在 Supabase Storage 中。",
@@ -776,7 +776,7 @@
     "processorSupabase": "Supabase：数据库和照片存储（区域：法兰克福，欧盟）。",
     "processorVercel": "Vercel：托管（区域 fra1，法兰克福）。",
     "processorGoogle": "Google（Gmail）：发送密码重置邮件，因此会收到你的邮箱地址和重置链接。每封邮件的副本会保留在发件人的“已发送”文件夹中（你的地址和一个最长 1 小时有效的链接）。",
-    "translation": "旅行描述的“翻译”按钮（仅限桌面版 Chrome）：翻译在你的设备上由浏览器内置的翻译功能完成。TripTogether 不会发送任何内容，Chrome 首次使用时可能会从 Google 下载语言模型。",
+    "translation": "旅行描述的“翻译”按钮（仅限桌面版 Chrome）：翻译在你的设备上由浏览器内置的翻译功能完成。ShareTrip 不会发送任何内容，Chrome 首次使用时可能会从 Google 下载语言模型。",
     "rightsHeading": "你的权利",
     "rightsBody": "你可以通过联系上述联系方式，要求访问、更正、删除、限制处理或获取你的数据副本，并可反对基于合法利益的处理。你可以随时通过页脚的“Cookie 设置”按钮撤回同意。你也可以向罗马尼亚数据保护机构 ANSPDCP（dataprotection.ro）投诉。",
     "signals": "如果你的浏览器发送了“全球隐私控制”（Global Privacy Control）或“请勿跟踪”（Do Not Track）信号，我们会将其视为拒绝分析。",
@@ -823,9 +823,9 @@
   },
   "openSource": {
     "metaTitle": "开源",
-    "back": "返回 TripTogether",
+    "back": "返回 ShareTrip",
     "title": "开源",
-    "intro": "TripTogether 建立在开源社区的成果之上。感谢每一位维护这些项目的人。",
+    "intro": "ShareTrip 建立在开源社区的成果之上。感谢每一位维护这些项目的人。",
     "colLibrary": "库",
     "colUse": "用途",
     "colLicense": "许可证",

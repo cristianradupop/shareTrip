@@ -1,6 +1,6 @@
 # server-admin
 
-The web UI of TripTogether: landing, login and signup, organizer, joiner, admin, with the public trip feed on the landing page (Next.js 16, React 19, Tailwind 4, shadcn/ui on Base UI). It has no database access and no secrets. All data comes from `server-app` over HTTP.
+The web UI of ShareTrip: landing, login and signup, organizer, joiner, admin, with the public trip feed on the landing page (Next.js 16, React 19, Tailwind 4, shadcn/ui on Base UI). It has no database access and no secrets. All data comes from `server-app` over HTTP.
 
 ## Run it
 

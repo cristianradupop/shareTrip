@@ -1,6 +1,6 @@
 # server-app
 
-The backend of TripTogether. It owns the database (Drizzle + Supabase Postgres), Better Auth, photo storage, migrations and a REST API under `/api`. It has no pages. The web UI is `server-admin`, which calls this module over HTTP.
+The backend of ShareTrip. It owns the database (Drizzle + Supabase Postgres), Better Auth, photo storage, migrations and a REST API under `/api`. It has no pages. The web UI is `server-admin`, which calls this module over HTTP.
 
 ## Run it
 

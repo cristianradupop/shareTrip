@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "TripTogether",
-    "titleTemplate": "%s | TripTogether",
+    "title": "ShareTrip",
+    "titleTemplate": "%s | ShareTrip",
     "description": "Explore. Plan. Travel Together. Find travel companions or lead your own adventure."
   },
   "nav": {
@@ -41,7 +41,7 @@
     "wordExplore": "Explore",
     "wordPlan": "Plan",
     "wordTravelTogether": "Travel together",
-    "copyright": "© {year} TripTogether, a course project",
+    "copyright": "© {year} ShareTrip, a course project",
     "photos": "Photos: Unsplash"
   },
   "home": {
@@ -76,9 +76,9 @@
     "destinations": "{count, plural, one {destination} other {destinations}} on the feed today",
     "tripsMatch": "{count, plural, one {trip matches} other {trips match}}",
     "bridgeAlt": "A traveler crossing a suspension bridge in a forest at sunrise",
-    "aboutLabel": "About TripTogether",
+    "aboutLabel": "About ShareTrip",
     "aboutLead": "For people who want to travel but have nobody to do it with.",
-    "aboutBody": "Traveling solo can be lonely, and friends rarely have the same free days. TripTogether brings travelers together so you can share the accommodation and transport costs instead of paying for everything alone.",
+    "aboutBody": "Traveling solo can be lonely, and friends rarely have the same free days. ShareTrip brings travelers together so you can share the accommodation and transport costs instead of paying for everything alone.",
     "aboutBody2": "Meet companions with confidence: profiles can be ID-verified, organizers carry ratings from past travelers, and every join request is approved by the organizer.",
     "aboutStatVerify": "Optional ID verification",
     "aboutStatGroup": "Group size set by the organizer",
@@ -96,7 +96,7 @@
     "emailLabel": "Email",
     "phoneLabel": "Phone",
     "followUs": "Follow our journeys",
-    "whyHeading": "Why TripTogether",
+    "whyHeading": "Why ShareTrip",
     "why": {
       "verified": { "title": "Verified travelers & organizers", "text": "Travelers can earn an ID verification badge, and organizers are rated by the people who traveled with them, so you know who you are joining." },
       "budget": { "title": "Upfront trip budgets", "text": "Every trip shows its estimated cost, dates and group size limit before you ask to join, so there are no surprises later." },
@@ -106,7 +106,7 @@
     "faqHeading": "Frequently asked questions",
     "faq": {
       "join": { "q": "How do I join a trip?", "a": "Open a trip and send a join request. When the organizer approves it, you become a member and can coordinate with the group in Messages." },
-      "booking": { "q": "Does TripTogether book flights or hotels?", "a": "No. It matches travel companions and helps you plan. Travelers book their flights and stays together." },
+      "booking": { "q": "Does ShareTrip book flights or hotels?", "a": "No. It matches travel companions and helps you plan. Travelers book their flights and stays together." },
       "verify": { "q": "How do I get verified?", "a": "Upload a photo of your ID card or passport in Profile. Once it is checked, you get the Verified user badge." },
       "ratings": { "q": "How do organizer ratings work?", "a": "Joiners can rate an organizer once the trip has started. The average rating is shown next to the organizer." }
     },
@@ -343,7 +343,7 @@
       "gender": "Gender",
       "notSet": "Not set",
       "notAdded": "Not added",
-      "traveler": "TripTogether traveler",
+      "traveler": "ShareTrip traveler",
       "edit": "Edit",
       "readOnly": "Username and email are read-only to protect your sign-in details."
     },
@@ -745,11 +745,11 @@
   },
   "privacy": {
     "metaTitle": "Privacy",
-    "back": "Back to TripTogether",
+    "back": "Back to ShareTrip",
     "title": "Privacy",
-    "intro": "How TripTogether handles your personal data.",
+    "intro": "How ShareTrip handles your personal data.",
     "controllerHeading": "Who is responsible",
-    "controllerBody": "The controller is the TripTogether team, a course project. Contact: <mail>contact@sharetrip.win</mail>.",
+    "controllerBody": "The controller is the ShareTrip team, a course project. Contact: <mail>contact@sharetrip.win</mail>.",
     "processHeading": "What we process",
     "accountHeading": "Your account",
     "accountBody": "Name, first and last name, email, username, phone number, address, birth date, gender (optional), profile photo, a password hash, and the account role and ban status. The photo is stored in Supabase Storage.",
@@ -776,7 +776,7 @@
     "processorSupabase": "Supabase: database and photo storage (region: Frankfurt, EU).",
     "processorVercel": "Vercel: hosting (region fra1, Frankfurt).",
     "processorGoogle": "Google (Gmail): sends the password reset emails, so it receives your email address and the reset link. A copy of each email stays in the sender's Sent folder (your address and a link valid for up to 1 hour).",
-    "translation": "Translate button on trip descriptions (desktop Chrome only): the translation runs on your device with the browser's built-in translator. TripTogether sends nothing, and Chrome may download a language model from Google the first time.",
+    "translation": "Translate button on trip descriptions (desktop Chrome only): the translation runs on your device with the browser's built-in translator. ShareTrip sends nothing, and Chrome may download a language model from Google the first time.",
     "rightsHeading": "Your rights",
     "rightsBody": "You can ask for access, correction, deletion, restriction or a copy of your data, and object to processing based on legitimate interest, by writing to the contact above. You can withdraw your consent at any time with the Cookie settings button in the footer. You can also complain to the Romanian data protection authority, ANSPDCP (dataprotection.ro).",
     "signals": "If your browser sends a Global Privacy Control or Do Not Track signal, we treat it as a refusal of analytics.",
@@ -823,9 +823,9 @@
   },
   "openSource": {
     "metaTitle": "Open source",
-    "back": "Back to TripTogether",
+    "back": "Back to ShareTrip",
     "title": "Open source",
-    "intro": "TripTogether is built on the work of open source communities. Thank you to everyone who maintains these projects.",
+    "intro": "ShareTrip is built on the work of open source communities. Thank you to everyone who maintains these projects.",
     "colLibrary": "Library",
     "colUse": "Used for",
     "colLicense": "License",

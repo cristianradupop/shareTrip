@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
-/** A folded red flag on a peak: the TripTogether mark. Inherits its color from `text-*`. */
+/** A folded red flag on a peak: the ShareTrip mark. Inherits its color from `text-*`. */
 export function MountainMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" fill="none" className={cn("size-7", className)} aria-hidden="true">
@@ -17,7 +17,7 @@ export function Logo({ href = "/", className }: { href?: string; className?: str
     <Link href={href} className={cn("flex items-center gap-1.5 font-semibold tracking-tight", className)}>
       <MountainMark className="text-primary" />
       <span className="text-xl">
-        Trip<span className="text-primary">Together</span>
+        Share<span className="text-primary">Trip</span>
       </span>
     </Link>
   );
