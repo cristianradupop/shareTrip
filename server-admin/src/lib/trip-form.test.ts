@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { OrganizerTrip } from "server-app/shared";
-import { returnDateError, photoFileError, toTripFormData, toTripFormValues } from "./trip-form";
+import type { FeedTrip, OrganizerTrip } from "server-app/shared";
+import { feedTripToOrganizerTrip, returnDateError, photoFileError, toTripFormData, toTripFormValues } from "./trip-form";
 
 const trip: OrganizerTrip = {
   id: "t1",
@@ -115,5 +115,38 @@ describe("returnDateError", () => {
     expect(returnDateError("", "2027-03-04")).toBeUndefined();
     expect(returnDateError("2027-03-05", "")).toBeUndefined();
     expect(returnDateError(undefined, undefined)).toBeUndefined();
+  });
+});
+
+describe("feedTripToOrganizerTrip", () => {
+  const feed: FeedTrip = {
+    id: "t1",
+    city: "Mirissa",
+    country: "Sri Lanka",
+    departureDate: "2027-03-05",
+    returnDate: "2027-03-12",
+    budget: "1200.00",
+    currency: "EUR",
+    transport: "plane",
+    gender: "mixed",
+    theme: "Whales, beaches and surf.",
+    maxTravelers: 6,
+    status: "active",
+    createdAt: "2026-11-01T10:00:00.000Z",
+    joined: 2,
+    organizerName: "Ana P.",
+    organizerImage: null,
+    organizerVerified: false,
+    organizerId: "u1",
+    organizerRating: { averageRating: null, count: 0 },
+    photoUrl: null,
+  };
+
+  it("gives the edit form the same values as the organizer list does", () => {
+    expect(toTripFormValues(feedTripToOrganizerTrip(feed))).toEqual(toTripFormValues(trip));
+  });
+  it("keeps the id, the photo and the joined count (max travelers cannot go below it)", () => {
+    const t = feedTripToOrganizerTrip({ ...feed, photoUrl: "https://x/trips/a.jpg" });
+    expect(t).toMatchObject({ id: "t1", organizerId: "u1", photoUrl: "https://x/trips/a.jpg", joined: 2, status: "active" });
   });
 });

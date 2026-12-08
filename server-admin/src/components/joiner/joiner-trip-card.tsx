@@ -9,6 +9,7 @@ import { inboxHref } from "@/lib/chat";
 import { formatDateRange } from "@/lib/format";
 import { joinerCardView, joinerTripStatus } from "@/lib/joiner";
 import { formatAverage } from "@/lib/rating";
+import { EditOrganizedTripButton } from "@/components/joiner/edit-organized-trip-button";
 import { ReviewTripDialog } from "@/components/joiner/review-trip-dialog";
 import { TripCover } from "@/components/trips/trip-cover";
 
@@ -16,7 +17,7 @@ export function JoinerTripCard({ trip }: { trip: JoinerTrip }) {
   const t = useTranslations("joiner");
   const intlLocale = INTL_LOCALE[useLocale() as Locale];
   const today = new Date().toISOString().slice(0, 10);
-  const { organizedByMe, showView } = joinerCardView(trip, today);
+  const { organizedByMe, showView, showEdit } = joinerCardView(trip, today);
   const label = t(`status.trip.${joinerTripStatus(trip, today)}`);
   return (
     <article className="group overflow-hidden rounded-[1.5rem] bg-card ring-1 ring-border shadow-sm transition-shadow duration-300 hover:shadow-md">
@@ -71,6 +72,7 @@ export function JoinerTripCard({ trip }: { trip: JoinerTrip }) {
               {t("card.reviewed", { stars: formatAverage(trip.myRatingStars, intlLocale) })}
             </span>
           )}
+          {showEdit && <EditOrganizedTripButton tripId={trip.id} city={trip.destinationCity} />}
           {showView && (
             <Link
               href={`/joiner/trips/${trip.id}`}
