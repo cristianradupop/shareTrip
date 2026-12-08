@@ -8,6 +8,7 @@
     "home": "Start",
     "about": "Über uns",
     "contact": "Kontakt",
+    "menu": "Navigationsmenü",
     "admin": "Admin",
     "myProfile": "Mein Profil",
     "dashboard": "Dashboard",
@@ -205,6 +206,7 @@
       "gender": "Geschlecht",
       "genderPlaceholder": "Wähle dein Geschlecht",
       "fillAll": "Bitte fülle alle Felder aus",
+      "requiredNote": "Pflichtfelder",
       "photoLabel": "Lade hier dein Foto hoch",
       "photoChoose": "Foto auswählen",
       "photoChange": "Foto ändern",
@@ -579,7 +581,6 @@
     },
     "strength": {
       "title": "Profilstärke",
-      "complete": "Dein Profil ist vollständig",
       "cta": "Profil vervollständigen"
     },
     "status": {
@@ -639,7 +640,7 @@
     "posted": "Veröffentlicht",
     "noReturnDate": "Rückreisedatum nicht festgelegt",
     "days": "{count, plural, one {# Tag} other {# Tage}}",
-    "seatsLine": "{joined} dabei · max. {max} Reisende · {spots}",
+    "seatsLine": "Organisator + {joined} dabei · {spots}",
     "yourTrip": "Deine Reise",
     "manage": "Deine Reisen verwalten",
     "memberPage": "Mitgliederseite"

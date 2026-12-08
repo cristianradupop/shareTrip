@@ -11,6 +11,7 @@ export function FormField({
   error,
   invalid,
   hint,
+  required,
   className,
   children,
 }: {
@@ -19,6 +20,8 @@ export function FormField({
   error?: string;
   invalid?: boolean;
   hint?: string;
+  /** Adds a red asterisk after the label (the form explains it once). */
+  required?: boolean;
   className?: string;
   children: React.ReactNode;
 }) {
@@ -26,6 +29,7 @@ export function FormField({
     <div className={cn("space-y-1.5", className)}>
       <Label htmlFor={htmlFor} className={cn(invalid && "text-destructive")}>
         {label}
+        {required && <span aria-hidden className="text-destructive">*</span>}
       </Label>
       {children}
       {invalid && error ? (

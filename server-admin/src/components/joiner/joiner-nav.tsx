@@ -111,7 +111,8 @@ export function JoinerShell({
           </div>
         </Link>
         <NavItems messages={counts.messages} />
-        <ProfileStrengthCard percent={profile.percent} complete={profile.complete} />
+        {/* Shown only while there is something left to fill in: at 100% it has no action and cannot be dismissed. */}
+        {!profile.complete && <ProfileStrengthCard percent={profile.percent} />}
       </aside>
 
       <div className="sticky top-0 z-30 m-3 rounded-[1.5rem] bg-sidebar text-sidebar-foreground ring-1 ring-sidebar-border md:hidden">
@@ -138,9 +139,11 @@ export function JoinerShell({
         {open && (
           <div id="joiner-mobile-navigation" className="flex flex-col border-t border-sidebar-border p-4">
             <NavItems onNavigate={() => setOpen(false)} messages={counts.messages} />
-            <div className="mt-4">
-              <ProfileStrengthCard percent={profile.percent} complete={profile.complete} onNavigate={() => setOpen(false)} />
-            </div>
+            {!profile.complete && (
+              <div className="mt-4">
+                <ProfileStrengthCard percent={profile.percent} onNavigate={() => setOpen(false)} />
+              </div>
+            )}
           </div>
         )}
       </div>

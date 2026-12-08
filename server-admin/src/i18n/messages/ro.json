@@ -8,6 +8,7 @@
     "home": "Acasă",
     "about": "Despre",
     "contact": "Contact",
+    "menu": "Meniu de navigare",
     "admin": "Admin",
     "myProfile": "Profilul meu",
     "dashboard": "Panou",
@@ -205,6 +206,7 @@
       "gender": "Gen",
       "genderPlaceholder": "Alege genul",
       "fillAll": "Te rugăm să completezi toate câmpurile",
+      "requiredNote": "Câmpuri obligatorii",
       "photoLabel": "Încarcă aici fotografia ta",
       "photoChoose": "Alege fotografia",
       "photoChange": "Schimbă fotografia",
@@ -579,7 +581,6 @@
     },
     "strength": {
       "title": "Completitudinea profilului",
-      "complete": "Profilul tău este complet",
       "cta": "Completează profilul"
     },
     "status": {
@@ -639,7 +640,7 @@
     "posted": "Publicată",
     "noReturnDate": "Data întoarcerii nu este stabilită",
     "days": "{count, plural, one {# zi} few {# zile} other {# de zile}}",
-    "seatsLine": "{joined} alăturați · maximum {max} călători · {spots}",
+    "seatsLine": "Organizator + {joined} participanți · {spots}",
     "yourTrip": "Excursia ta",
     "manage": "Gestionează-ți excursiile",
     "memberPage": "Pagina membrului"

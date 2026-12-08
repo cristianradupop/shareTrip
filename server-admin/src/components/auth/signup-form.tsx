@@ -156,8 +156,8 @@ export function SignUpForm({ next }: { next?: string }) {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
-      <p className="text-center text-sm font-medium text-destructive">
-        {canSubmit ? "" : t("fillAll")}
+      <p className="text-xs text-muted-foreground">
+        <span aria-hidden className="text-destructive">*</span> {t("requiredNote")}
       </p>
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -171,6 +171,7 @@ export function SignUpForm({ next }: { next?: string }) {
               htmlFor={f.name}
               error={fieldError(f.name)}
               invalid={invalid}
+              required
               hint={f.name === "birthDate" ? t("birthDateHint") : undefined}
               className={wide ? "sm:col-span-2" : undefined}
             >
@@ -196,7 +197,7 @@ export function SignUpForm({ next }: { next?: string }) {
             </FormField>
           );
         })}
-        <FormField label={t("gender")} htmlFor="gender" error={vm(errors.gender?.message)} invalid={showInvalid("gender")}>
+        <FormField label={t("gender")} htmlFor="gender" error={vm(errors.gender?.message)} invalid={showInvalid("gender")} required>
           <Controller
             control={control}
             name="gender"
@@ -226,6 +227,7 @@ export function SignUpForm({ next }: { next?: string }) {
       <div className="space-y-1.5">
         <p className={`text-sm font-medium ${photoError || (showAll && !photo) ? "text-destructive" : ""}`}>
           {t("photoLabel")}
+          <span aria-hidden className="ml-1 text-destructive">*</span>
         </p>
         <div className="flex items-center gap-3">
           <input
@@ -278,6 +280,13 @@ export function SignUpForm({ next }: { next?: string }) {
       {serverError && (
         <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">
           {vm(serverError)}
+        </p>
+      )}
+
+      {/* Only after a click on the disabled button, next to it: before that the form is simply unfinished. */}
+      {showAll && !canSubmit && (
+        <p className="text-center text-sm font-medium text-destructive" role="alert">
+          {t("fillAll")}
         </p>
       )}
 

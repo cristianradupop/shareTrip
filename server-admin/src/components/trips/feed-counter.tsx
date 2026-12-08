@@ -40,7 +40,7 @@ export function FeedCounter({ destinations }: { destinations: number }) {
     if (total === undefined) return null;
     return (
       <p className="mt-6 flex items-baseline gap-3" aria-live="polite">
-        <span className="text-4xl font-semibold text-primary">{total}</span>
+        <span className="text-4xl font-semibold text-primary">{total}</span>{" "}
         <span className="text-sm text-muted-foreground">{t("tripsMatch", { count: total })}</span>
       </p>
     );
@@ -48,7 +48,7 @@ export function FeedCounter({ destinations }: { destinations: number }) {
   if (destinations === 0) return null;
   return (
     <p className="mt-6 flex items-baseline gap-3">
-      <span className="text-4xl font-semibold text-primary">{destinations}</span>
+      <span className="text-4xl font-semibold text-primary">{destinations}</span>{" "}
       <span className="text-sm text-muted-foreground">{t("destinations", { count: destinations })}</span>
     </p>
   );

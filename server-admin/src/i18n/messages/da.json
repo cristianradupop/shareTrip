@@ -8,6 +8,7 @@
     "home": "Forside",
     "about": "Om os",
     "contact": "Kontakt",
+    "menu": "Navigationsmenu",
     "admin": "Admin",
     "myProfile": "Min profil",
     "dashboard": "Oversigt",
@@ -205,6 +206,7 @@
       "gender": "Køn",
       "genderPlaceholder": "Vælg dit køn",
       "fillAll": "Udfyld venligst alle felter",
+      "requiredNote": "Obligatoriske felter",
       "photoLabel": "Upload dit foto her",
       "photoChoose": "Vælg foto",
       "photoChange": "Skift foto",
@@ -579,7 +581,6 @@
     },
     "strength": {
       "title": "Profilstyrke",
-      "complete": "Din profil er udfyldt",
       "cta": "Udfyld profil"
     },
     "status": {
@@ -639,7 +640,7 @@
     "posted": "Oprettet",
     "noReturnDate": "Hjemrejsedato er ikke angivet",
     "days": "{count, plural, one {# dag} other {# dage}}",
-    "seatsLine": "{joined} tilmeldt · maks. {max} rejsende · {spots}",
+    "seatsLine": "Arrangør + {joined} tilmeldt · {spots}",
     "yourTrip": "Din rejse",
     "manage": "Administrer dine rejser",
     "memberPage": "Medlemsside"
