@@ -8,9 +8,9 @@ import { buildEvent, changedFields, recordEvent, tripSubject, type Actor } from 
 import { encodeFeedCursor, type FeedMonth } from "@/lib/feed-params";
 import { isTripFull, viewerJoinState, type AccountGender, type RequestStatus } from "@/lib/join-rules";
 import { checkCanRate, isTripFinished } from "@/lib/rating-rules";
-import type { TravelStyle, TripInput } from "@/lib/validators";
+import { toAccommodationColumns, type TravelStyle, type TripInput } from "@/lib/validators";
 import { DEFAULT_PAGE_SIZE, pageMeta, type Paging } from "@/shared/pagination";
-import type { FeedPlace, FeedTrip, JoinerOverview, JoinerTrip, JoinerTripDetail, OrganizerPendingRequest, OrganizerStats, OrganizerTrip, TripParticipant } from "@/shared/types";
+import type { FeedPlace, FeedTrip, JoinerOverview, JoinerTrip, JoinerTripDetail, OrganizerPendingRequest, OrganizerStats, OrganizerTrip, TripAccommodation, TripParticipant } from "@/shared/types";
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
 
@@ -91,6 +91,7 @@ export async function updateOrganizerTrip(
     currency: t.currency,
     transport: t.transport,
     theme: t.theme,
+    ...toAccommodationColumns(t),
     ...(photoUrl ? { photoUrl } : {}),
   };
   return db.transaction(async (tx) => {
@@ -103,7 +104,10 @@ export async function updateOrganizerTrip(
 
     await tx.update(trips).set(values).where(eq(trips.id, id));
 
-    const fields = changedFields(before, values).map((k) => (k === "photoUrl" ? "photo" : k));
+    const fields = changedFields(before, values, ["accommodationFacilities"]).map((k) => (k === "photoUrl" ? "photo" : k));
+    if ((before.accommodationFacilities ?? []).join(",") !== values.accommodationFacilities.join(",")) {
+      fields.push("accommodationFacilities");
+    }
     if (fields.length > 0) {
       await recordEvent(tx, buildEvent("trip.edited", actor, tripSubject(before), { changedFields: fields }));
     }
@@ -546,12 +550,30 @@ export async function getTripsSince(since: Date, filters: FeedFilters = {}, scop
 /** One visible trip for the public detail page; the organizer id lets the handler compute `isOwner` (it is also in `trip`, for the badge link). */
 export async function getPublicTrip(id: string, viewer?: FeedViewer): Promise<{ trip: FeedTrip; organizerId: string } | null> {
   const [row] = await db
-    .select({ ...feedColumns(), ...viewerColumns(viewer) })
+    .select({
+      ...feedColumns(),
+      ...viewerColumns(viewer),
+      accommodationType: trips.accommodationType,
+      accommodationStars: trips.accommodationStars,
+      accommodationRoomType: trips.accommodationRoomType,
+      accommodationFacilities: trips.accommodationFacilities,
+      accommodationLocation: trips.accommodationLocation,
+      accommodationLink: trips.accommodationLink,
+    })
     .from(trips)
     .innerJoin(user, eq(user.id, trips.organizerId))
     .where(and(eq(trips.id, id), ...visibleConditions({})))
     .limit(1);
-  return row ? { trip: toFeedTrip(row, viewer), organizerId: row.organizerId } : null;
+  if (!row) return null;
+  const accommodation: TripAccommodation = {
+    type: (row.accommodationType ?? null) as TripAccommodation["type"],
+    stars: row.accommodationStars ?? null,
+    roomType: (row.accommodationRoomType ?? null) as TripAccommodation["roomType"],
+    facilities: (row.accommodationFacilities ?? []) as TripAccommodation["facilities"],
+    location: row.accommodationLocation ?? null,
+    link: row.accommodationLink ?? null,
+  };
+  return { trip: { ...toFeedTrip(row, viewer), accommodation }, organizerId: row.organizerId };
 }
 
 /** Members who joined a trip (the organizer excluded), oldest first, with public profile fields only. At most 50 fit (max travelers). */

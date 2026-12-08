@@ -17,7 +17,8 @@ import { INTL_LOCALE, type Locale } from "@/i18n/config";
 import { countryName } from "@/lib/country-name";
 import { enumLabel } from "@/i18n/enum-label";
 import { formatDateRange, formatDay, formatMoney } from "@/lib/format";
-import { metaDescription, tripLengthDays } from "@/lib/trip-detail";
+import { accommodationView, metaDescription, tripLengthDays } from "@/lib/trip-detail";
+import { TripAccommodation } from "@/components/trips/trip-accommodation";
 import { OrganizerRatingBadge } from "@/components/ratings/organizer-rating-badge";
 import { VerifiedBadge } from "@/components/verified-badge";
 import { cn } from "@/lib/utils";
@@ -104,6 +105,8 @@ export default async function TripDetailPage({ params }: PageProps<"/trips/[id]"
                 </p>
               </div>
             </div>
+
+            <TripAccommodation view={accommodationView(trip.accommodation)} />
 
             {participants && <TripParticipants participants={participants} />}
           </div>

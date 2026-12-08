@@ -23,8 +23,19 @@ const fields = {
 };
 
 describe("TRIP_FIELDS", () => {
-  it("lists the 10 tripSchema keys", () => {
-    expect([...TRIP_FIELDS].sort()).toEqual(Object.keys(fields).sort());
+  it("lists the 16 tripSchema keys", () => {
+    expect([...TRIP_FIELDS].sort()).toEqual(
+      [
+        ...Object.keys(fields),
+        "accommodationType",
+        "accommodationStars",
+        "accommodationRoomType",
+        "accommodationFacilities",
+        "accommodationLocation",
+        "accommodationLink",
+      ].sort(),
+    );
+    expect(TRIP_FIELDS).toHaveLength(16);
   });
 });
 
@@ -79,6 +90,38 @@ describe("readTripForm", () => {
     const r = await readTripForm(req);
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.response.status).toBe(400);
+  });
+
+  it("reads repeated accommodationFacilities keys as an array", async () => {
+    const r = await readTripForm(
+      sendForm("POST", "/x", { ...fields, accommodationType: "hotel", accommodationFacilities: ["wifi", "pool"] }, jpgFile()),
+    );
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.trip).toMatchObject({ accommodationType: "hotel", accommodationFacilities: ["wifi", "pool"] });
+  });
+
+  it("ignores empty facility values", async () => {
+    const r = await readTripForm(sendForm("POST", "/x", { ...fields, accommodationFacilities: ["", "wifi", ""] }, jpgFile()));
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.trip.accommodationFacilities ?? []).toEqual(["wifi"]);
+  });
+
+  it("accepts a form without any accommodation key", async () => {
+    const r = await readTripForm(sendForm("POST", "/x", fields, jpgFile()));
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.trip.accommodationFacilities ?? []).toEqual([]);
+  });
+
+  it("returns 400 for an unknown facility key and for a javascript: link", async () => {
+    const bad = await readTripForm(sendForm("POST", "/x", { ...fields, accommodationFacilities: ["jacuzzi"] }, jpgFile()));
+    expect(bad.ok).toBe(false);
+    if (!bad.ok) expect(bad.response.status).toBe(400);
+    const link = await readTripForm(sendForm("POST", "/x", { ...fields, accommodationLink: "javascript:alert(1)" }, jpgFile()));
+    expect(link.ok).toBe(false);
+    if (!link.ok) {
+      expect(link.response.status).toBe(400);
+      expect(await link.response.json()).toEqual({ ok: false, error: "Link must be an http or https address" });
+    }
   });
 
   it("ignores a photoUrl form field", async () => {

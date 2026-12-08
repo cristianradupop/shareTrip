@@ -417,6 +417,31 @@
     }
   },
   "enums": {
+    "accommodationType": {
+      "hotel": "Hotel",
+      "apartment": "Lejlighed",
+      "guesthouse": "Gæstehus",
+      "hostel": "Vandrehjem",
+      "camping": "Camping",
+      "own": "Alle ordner det selv"
+    },
+    "roomType": {
+      "single": "Enkeltværelse",
+      "double": "Dobbeltværelse",
+      "shared": "Delt værelse"
+    },
+    "facility": {
+      "wifi": "Wi-Fi",
+      "breakfast": "Morgenmad inkluderet",
+      "parking": "Parkering",
+      "pool": "Swimmingpool",
+      "kitchen": "Køkken",
+      "ac": "Aircondition",
+      "private_bathroom": "Eget badeværelse",
+      "pets": "Kæledyr tilladt",
+      "washing_machine": "Vaskemaskine",
+      "accessible": "Handicapvenlig"
+    },
     "travelStyle": {
       "adventurer": "Eventyrer",
       "explorer": "Opdagelsesrejsende",
@@ -672,7 +697,18 @@
     "seatsLine": "Arrangør + {joined} tilmeldt · {spots}",
     "yourTrip": "Din rejse",
     "manage": "Administrer dine rejser",
-    "memberPage": "Medlemsside"
+    "memberPage": "Medlemsside",
+    "accommodation": {
+      "title": "Overnatning",
+      "type": "Type",
+      "stars": "Stjerner",
+      "starsValue": "{count, plural, one {# stjerne} other {# stjerner}}",
+      "roomType": "Værelse",
+      "facilities": "Faciliteter",
+      "location": "Sted",
+      "link": "Link",
+      "own": "Alle ordner selv deres overnatning"
+    }
   },
   "organizer": {
     "createTrip": {
@@ -703,6 +739,15 @@
       "transport": "Transport",
       "theme": "Tema / beskrivelse",
       "themePlaceholder": "Kulturtur, bjergvandring, byferie…",
+      "accommodation": "Overnatning (valgfrit)",
+      "accommodationType": "Type overnatning",
+      "stars": "Stjerner",
+      "roomType": "Værelsestype",
+      "facilities": "Faciliteter",
+      "location": "Sted eller adresse",
+      "link": "Link",
+      "linkHint": "En bookingside eller overnatningsstedets hjemmeside (http eller https)",
+      "notSpecified": "Ikke angivet",
       "choose": "Vælg…",
       "close": "Luk"
     },

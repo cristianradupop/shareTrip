@@ -23,6 +23,12 @@ const EMPTY = {
   currency: "EUR",
   transport: "",
   theme: "",
+  accommodationType: "",
+  accommodationStars: "",
+  accommodationRoomType: "",
+  accommodationFacilities: [],
+  accommodationLocation: "",
+  accommodationLink: "",
 } as unknown as TripFormInput;
 
 /** The "Trip details" pop-up that creates a trip. */

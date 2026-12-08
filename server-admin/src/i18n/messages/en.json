@@ -417,6 +417,31 @@
     }
   },
   "enums": {
+    "accommodationType": {
+      "hotel": "Hotel",
+      "apartment": "Apartment",
+      "guesthouse": "Guesthouse",
+      "hostel": "Hostel",
+      "camping": "Camping",
+      "own": "Own arrangements"
+    },
+    "roomType": {
+      "single": "Single room",
+      "double": "Double room",
+      "shared": "Shared room"
+    },
+    "facility": {
+      "wifi": "Wi-Fi",
+      "breakfast": "Breakfast included",
+      "parking": "Parking",
+      "pool": "Pool",
+      "kitchen": "Kitchen",
+      "ac": "Air conditioning",
+      "private_bathroom": "Private bathroom",
+      "pets": "Pets allowed",
+      "washing_machine": "Washing machine",
+      "accessible": "Accessible"
+    },
     "travelStyle": {
       "adventurer": "Adventurer",
       "explorer": "Explorer",
@@ -672,7 +697,18 @@
     "seatsLine": "Organizer + {joined} joined · {spots}",
     "yourTrip": "Your trip",
     "manage": "Manage your trips",
-    "memberPage": "Member page"
+    "memberPage": "Member page",
+    "accommodation": {
+      "title": "Accommodation",
+      "type": "Type",
+      "stars": "Stars",
+      "starsValue": "{count, plural, one {# star} other {# stars}}",
+      "roomType": "Room",
+      "facilities": "Facilities",
+      "location": "Location",
+      "link": "Link",
+      "own": "Everyone arranges their own accommodation"
+    }
   },
   "organizer": {
     "createTrip": {
@@ -703,6 +739,15 @@
       "transport": "Transport",
       "theme": "Theme / description",
       "themePlaceholder": "Cultural trip, mountain hike, city break…",
+      "accommodation": "Accommodation (optional)",
+      "accommodationType": "Accommodation type",
+      "stars": "Stars",
+      "roomType": "Room type",
+      "facilities": "Facilities",
+      "location": "Location or address",
+      "link": "Link",
+      "linkHint": "A booking page or the property's website (http or https)",
+      "notSpecified": "Not specified",
       "choose": "Choose…",
       "close": "Close"
     },

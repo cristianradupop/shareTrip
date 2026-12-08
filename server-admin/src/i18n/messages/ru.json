@@ -417,6 +417,31 @@
     }
   },
   "enums": {
+    "accommodationType": {
+      "hotel": "Отель",
+      "apartment": "Апартаменты",
+      "guesthouse": "Гостевой дом",
+      "hostel": "Хостел",
+      "camping": "Кемпинг",
+      "own": "Каждый устраивается сам"
+    },
+    "roomType": {
+      "single": "Одноместный номер",
+      "double": "Двухместный номер",
+      "shared": "Общий номер"
+    },
+    "facility": {
+      "wifi": "Wi-Fi",
+      "breakfast": "Завтрак включён",
+      "parking": "Парковка",
+      "pool": "Бассейн",
+      "kitchen": "Кухня",
+      "ac": "Кондиционер",
+      "private_bathroom": "Отдельная ванная",
+      "pets": "Можно с животными",
+      "washing_machine": "Стиральная машина",
+      "accessible": "Доступная среда"
+    },
     "travelStyle": {
       "adventurer": "Искатель приключений",
       "explorer": "Исследователь",
@@ -672,7 +697,18 @@
     "seatsLine": "Организатор + присоединились: {joined} · {spots}",
     "yourTrip": "Ваша поездка",
     "manage": "Управление поездками",
-    "memberPage": "Страница участника"
+    "memberPage": "Страница участника",
+    "accommodation": {
+      "title": "Проживание",
+      "type": "Тип",
+      "stars": "Звёзды",
+      "starsValue": "{count, plural, one {# звезда} few {# звезды} many {# звёзд} other {# звезды}}",
+      "roomType": "Номер",
+      "facilities": "Удобства",
+      "location": "Место",
+      "link": "Ссылка",
+      "own": "Каждый сам организует проживание"
+    }
   },
   "organizer": {
     "createTrip": {
@@ -703,6 +739,15 @@
       "transport": "Транспорт",
       "theme": "Тема / описание",
       "themePlaceholder": "Культурная поездка, поход в горы, городской отдых…",
+      "accommodation": "Проживание (необязательно)",
+      "accommodationType": "Тип проживания",
+      "stars": "Звёзды",
+      "roomType": "Тип номера",
+      "facilities": "Удобства",
+      "location": "Место или адрес",
+      "link": "Ссылка",
+      "linkHint": "Страница бронирования или сайт объекта (http или https)",
+      "notSpecified": "Не указано",
       "choose": "Выбрать…",
       "close": "Закрыть"
     },

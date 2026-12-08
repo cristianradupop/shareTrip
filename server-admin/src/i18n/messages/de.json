@@ -417,6 +417,31 @@
     }
   },
   "enums": {
+    "accommodationType": {
+      "hotel": "Hotel",
+      "apartment": "Ferienwohnung",
+      "guesthouse": "Pension",
+      "hostel": "Hostel",
+      "camping": "Camping",
+      "own": "Jeder organisiert selbst"
+    },
+    "roomType": {
+      "single": "Einzelzimmer",
+      "double": "Doppelzimmer",
+      "shared": "Mehrbettzimmer"
+    },
+    "facility": {
+      "wifi": "WLAN",
+      "breakfast": "Frühstück inklusive",
+      "parking": "Parkplatz",
+      "pool": "Pool",
+      "kitchen": "Küche",
+      "ac": "Klimaanlage",
+      "private_bathroom": "Eigenes Bad",
+      "pets": "Haustiere erlaubt",
+      "washing_machine": "Waschmaschine",
+      "accessible": "Barrierefrei"
+    },
     "travelStyle": {
       "adventurer": "Abenteurer",
       "explorer": "Entdecker",
@@ -672,7 +697,18 @@
     "seatsLine": "Organisator + {joined} dabei · {spots}",
     "yourTrip": "Deine Reise",
     "manage": "Deine Reisen verwalten",
-    "memberPage": "Mitgliederseite"
+    "memberPage": "Mitgliederseite",
+    "accommodation": {
+      "title": "Unterkunft",
+      "type": "Art",
+      "stars": "Sterne",
+      "starsValue": "{count, plural, one {# Stern} other {# Sterne}}",
+      "roomType": "Zimmer",
+      "facilities": "Ausstattung",
+      "location": "Ort",
+      "link": "Link",
+      "own": "Jeder organisiert seine Unterkunft selbst"
+    }
   },
   "organizer": {
     "createTrip": {
@@ -703,6 +739,15 @@
       "transport": "Verkehrsmittel",
       "theme": "Thema / Beschreibung",
       "themePlaceholder": "Kulturreise, Bergwanderung, Städtetrip…",
+      "accommodation": "Unterkunft (optional)",
+      "accommodationType": "Art der Unterkunft",
+      "stars": "Sterne",
+      "roomType": "Zimmerart",
+      "facilities": "Ausstattung",
+      "location": "Ort oder Adresse",
+      "link": "Link",
+      "linkHint": "Eine Buchungsseite oder die Website der Unterkunft (http oder https)",
+      "notSpecified": "Keine Angabe",
       "choose": "Auswählen…",
       "close": "Schließen"
     },

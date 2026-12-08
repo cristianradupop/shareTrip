@@ -19,8 +19,12 @@ export async function readTripForm(req: Request): Promise<TripForm> {
     return { ok: false, response: jsonError("Invalid form data", 400) };
   }
 
-  const raw: Record<string, string> = {};
+  const raw: Record<string, string | string[]> = {};
   for (const key of TRIP_FIELDS) {
+    if (key === "accommodationFacilities") {
+      raw[key] = form.getAll(key).filter((v): v is string => typeof v === "string" && v !== "");
+      continue;
+    }
     const value = form.get(key);
     if (typeof value === "string") raw[key] = value;
   }

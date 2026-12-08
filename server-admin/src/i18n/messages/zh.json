@@ -417,6 +417,31 @@
     }
   },
   "enums": {
+    "accommodationType": {
+      "hotel": "酒店",
+      "apartment": "公寓",
+      "guesthouse": "民宿",
+      "hostel": "青年旅舍",
+      "camping": "露营",
+      "own": "各自安排"
+    },
+    "roomType": {
+      "single": "单人间",
+      "double": "双人间",
+      "shared": "合住房间"
+    },
+    "facility": {
+      "wifi": "无线网络",
+      "breakfast": "含早餐",
+      "parking": "停车位",
+      "pool": "游泳池",
+      "kitchen": "厨房",
+      "ac": "空调",
+      "private_bathroom": "独立卫浴",
+      "pets": "允许携带宠物",
+      "washing_machine": "洗衣机",
+      "accessible": "无障碍设施"
+    },
     "travelStyle": {
       "adventurer": "冒险家",
       "explorer": "探索者",
@@ -672,7 +697,18 @@
     "seatsLine": "组织者 + 已加入 {joined} 人 · {spots}",
     "yourTrip": "你的旅行",
     "manage": "管理你的旅行",
-    "memberPage": "成员主页"
+    "memberPage": "成员主页",
+    "accommodation": {
+      "title": "住宿",
+      "type": "类型",
+      "stars": "星级",
+      "starsValue": "{count, plural, other {#星}}",
+      "roomType": "房型",
+      "facilities": "设施",
+      "location": "地点",
+      "link": "链接",
+      "own": "每个人自行安排住宿"
+    }
   },
   "organizer": {
     "createTrip": {
@@ -703,6 +739,15 @@
       "transport": "交通方式",
       "theme": "主题 / 描述",
       "themePlaceholder": "文化之旅、登山徒步、城市短途游…",
+      "accommodation": "住宿（选填）",
+      "accommodationType": "住宿类型",
+      "stars": "星级",
+      "roomType": "房型",
+      "facilities": "设施",
+      "location": "地点或地址",
+      "link": "链接",
+      "linkHint": "预订页面或住宿官网（http 或 https）",
+      "notSpecified": "未指定",
       "choose": "请选择…",
       "close": "关闭"
     },

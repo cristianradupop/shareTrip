@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 vi.mock("@/db/client", async () => (await import("../test/helpers")).dbModule());
 
+import { auditEvents } from "@/db/schema";
 import { state, reset } from "../test/helpers";
 import { getOrganizerStats, toFeedTrip, updateOrganizerTrip } from "./trips";
 
@@ -136,6 +137,15 @@ describe("getOrganizerStats", () => {
   });
 });
 
+describe("toFeedTrip accommodation", () => {
+  it("adds no accommodation to feed items, even when the row carries the columns", () => {
+    const withCols = { ...row, accommodationType: "hotel", accommodationFacilities: ["wifi"] };
+    const t = toFeedTrip(withCols as unknown as Row);
+    expect(t).not.toHaveProperty("accommodation");
+    expect(Object.keys(t).sort()).toEqual(ALLOWED_KEYS);
+  });
+});
+
 describe("toFeedTrip photoUrl", () => {
   it("passes photoUrl through, null or set", () => {
     expect(toFeedTrip(row as Row).photoUrl).toBeNull();
@@ -179,5 +189,61 @@ describe("updateOrganizerTrip", () => {
     state.result = [before(null)];
     expect(await updateOrganizerTrip("t1", "org-1", t, actor, "https://x.test/trips/new.jpg")).toEqual({ previousPhotoUrl: null });
     expect(state.sets[0]).toMatchObject({ photoUrl: "https://x.test/trips/new.jpg" });
+  });
+
+  describe("accommodation", () => {
+    const NONE = {
+      accommodationType: null,
+      accommodationStars: null,
+      accommodationRoomType: null,
+      accommodationFacilities: [] as string[],
+      accommodationLocation: null,
+      accommodationLink: null,
+    };
+    const stored = { ...NONE, accommodationType: "hotel", accommodationStars: 4, accommodationFacilities: ["wifi", "pool"], accommodationLocation: "Rua 1", accommodationLink: "https://example.com" };
+    const withAcc = { ...t, accommodationType: "hotel" as const, accommodationStars: 4, accommodationFacilities: ["pool" as const, "wifi" as const], accommodationLocation: "Rua 1", accommodationLink: "https://example.com" };
+    const changed = () => {
+      const ev = state.inserts.find((i) => i.table === auditEvents)?.values as { changedFields?: string[] } | undefined;
+      return ev?.changedFields;
+    };
+    const prior = (acc: object) => ({ ...before(null), ...acc });
+
+    it("sets the six columns, facilities in canonical order", async () => {
+      reset();
+      state.result = [prior(NONE)];
+      await updateOrganizerTrip("t1", "org-1", withAcc as never, actor);
+      expect(state.sets[0]).toMatchObject({ ...stored, accommodationRoomType: null });
+    });
+
+    it("clears 'own' to the type only", async () => {
+      reset();
+      state.result = [prior(stored)];
+      await updateOrganizerTrip("t1", "org-1", { ...withAcc, accommodationType: "own" } as never, actor);
+      expect(state.sets[0]).toMatchObject({ ...NONE, accommodationType: "own" });
+    });
+
+    it("lists the changed accommodation field names, facilities included when they differ", async () => {
+      reset();
+      state.result = [prior(NONE)];
+      await updateOrganizerTrip("t1", "org-1", withAcc as never, actor);
+      expect(changed()).toEqual(
+        expect.arrayContaining(["accommodationType", "accommodationStars", "accommodationFacilities", "accommodationLocation", "accommodationLink"]),
+      );
+      expect(changed()).not.toContain("accommodationRoomType");
+    });
+
+    it("does not list facilities when the same set is saved in another order", async () => {
+      reset();
+      state.result = [prior(stored)];
+      await updateOrganizerTrip("t1", "org-1", withAcc as never, actor);
+      expect(changed()).toBeUndefined();
+    });
+
+    it("lists only accommodationFacilities when only the facilities change", async () => {
+      reset();
+      state.result = [prior(stored)];
+      await updateOrganizerTrip("t1", "org-1", { ...withAcc, accommodationFacilities: ["wifi"] } as never, actor);
+      expect(changed()).toEqual(["accommodationFacilities"]);
+    });
   });
 });

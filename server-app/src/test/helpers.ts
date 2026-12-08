@@ -136,7 +136,11 @@ const SESSION_COOKIE = "better-auth.session_token=x";
 /** A multipart request: string fields plus an optional `photo` file (the browser sets the boundary header). */
 export function sendForm(method: string, path: string, fields: Record<string, unknown>, photo?: File) {
   const form = new FormData();
-  for (const [k, v] of Object.entries(fields)) if (v !== undefined) form.set(k, String(v));
+  for (const [k, v] of Object.entries(fields)) {
+    if (v === undefined) continue;
+    if (Array.isArray(v)) for (const item of v) form.append(k, String(item));
+    else form.set(k, String(v));
+  }
   if (photo) form.set("photo", photo);
   return new Request(`http://app.test${path}`, { method, headers: { cookie: SESSION_COOKIE }, body: form });
 }

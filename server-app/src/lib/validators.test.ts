@@ -36,6 +36,12 @@ import {
   signUpFormSchema,
   signUpSchema,
   tripSchema,
+  ACCOMMODATION_TYPES,
+  ROOM_TYPES,
+  ACCOMMODATION_FACILITIES,
+  ACCOMMODATION_LINK_INVALID,
+  isHttpUrl,
+  toAccommodationColumns,
 } from "./validators";
 
 const iso = (offsetDays: number) => new Date(Date.now() + offsetDays * 86_400_000).toISOString().slice(0, 10);
@@ -262,6 +268,176 @@ describe("tripSchema", () => {
 
   it("requires a description of at least 10 characters", () => {
     expect(tripSchema.safeParse({ ...validTrip, theme: "short" }).success).toBe(false);
+  });
+});
+
+describe("tripSchema accommodation", () => {
+  const ok = (extra: object) => tripSchema.safeParse({ ...validTrip, ...extra });
+
+  it("exposes the fixed value lists", () => {
+    expect([...ACCOMMODATION_TYPES]).toEqual(["hotel", "apartment", "guesthouse", "hostel", "camping", "own"]);
+    expect([...ROOM_TYPES]).toEqual(["single", "double", "shared"]);
+    expect([...ACCOMMODATION_FACILITIES]).toEqual([
+      "wifi", "breakfast", "parking", "pool", "kitchen", "ac", "private_bathroom", "pets", "washing_machine", "accessible",
+    ]);
+  });
+
+  it("accepts a trip with no accommodation keys", () => {
+    expect(ok({}).success).toBe(true);
+  });
+
+  it("accepts every accommodation key as an empty string", () => {
+    const r = ok({
+      accommodationType: "",
+      accommodationStars: "",
+      accommodationRoomType: "",
+      accommodationLocation: "",
+      accommodationLink: "",
+    });
+    expect(r.success).toBe(true);
+  });
+
+  it("accepts a full valid accommodation with stars as a form string", () => {
+    const r = ok({
+      accommodationType: "hotel",
+      accommodationStars: "3",
+      accommodationRoomType: "double",
+      accommodationFacilities: ["wifi", "pool"],
+      accommodationLocation: "Rua Augusta 1, Lisbon",
+      accommodationLink: "https://example.com/hotel",
+    });
+    expect(r.success).toBe(true);
+  });
+
+  it.each(["1", "5"])("accepts stars %s", (accommodationStars) => {
+    expect(ok({ accommodationStars }).success).toBe(true);
+  });
+
+  it.each([
+    ["type", { accommodationType: "castle" }],
+    ["room type", { accommodationRoomType: "suite" }],
+    ["facility", { accommodationFacilities: ["wifi", "jacuzzi"] }],
+    ["stars 0", { accommodationStars: "0" }],
+    ["stars 6", { accommodationStars: "6" }],
+    ["stars 2.5", { accommodationStars: "2.5" }],
+  ])("refuses an unknown or out-of-range %s", (_n, extra) => {
+    expect(ok(extra).success).toBe(false);
+  });
+
+  it.each([
+    ["javascript:alert(1)"],
+    ["data:text/html,x"],
+    ["ftp://x"],
+    ["example.com"],
+    ["a".repeat(501)],
+  ])("refuses the link %j", (accommodationLink) => {
+    expect(ok({ accommodationLink }).success).toBe(false);
+  });
+
+  it("reports an invalid link with ACCOMMODATION_LINK_INVALID", () => {
+    const r = ok({ accommodationLink: "javascript:alert(1)" });
+    expect(issues(r)).toContain(`accommodationLink: ${ACCOMMODATION_LINK_INVALID}`);
+    expect(ACCOMMODATION_LINK_INVALID).toBe("Link must be an http or https address");
+  });
+
+  it("accepts a 500-character https link and refuses a 501-character location boundary", () => {
+    const link = `https://example.com/${"a".repeat(500 - "https://example.com/".length)}`;
+    expect(link).toHaveLength(500);
+    expect(ok({ accommodationLink: link }).success).toBe(true);
+    expect(ok({ accommodationLocation: "a".repeat(200) }).success).toBe(true);
+    expect(ok({ accommodationLocation: "a".repeat(201) }).success).toBe(false);
+  });
+});
+
+describe("isHttpUrl", () => {
+  it.each(["http://example.com", "https://example.com/a?b=1"])("is true for %s", (u) => {
+    expect(isHttpUrl(u)).toBe(true);
+  });
+  it.each(["javascript:alert(1)", "data:text/html,x", "ftp://x", "example.com", ""])("is false for %j", (u) => {
+    expect(isHttpUrl(u)).toBe(false);
+  });
+});
+
+describe("toAccommodationColumns", () => {
+  const parse = (extra: object) => {
+    const r = tripSchema.safeParse({ ...validTrip, ...extra });
+    if (!r.success) throw new Error(JSON.stringify(r.error.issues));
+    return r.data;
+  };
+
+  it("turns every empty value into null and no facilities into []", () => {
+    expect(
+      toAccommodationColumns(
+        parse({ accommodationType: "", accommodationStars: "", accommodationRoomType: "", accommodationLocation: "", accommodationLink: "" }),
+      ),
+    ).toEqual({
+      accommodationType: null,
+      accommodationStars: null,
+      accommodationRoomType: null,
+      accommodationFacilities: [],
+      accommodationLocation: null,
+      accommodationLink: null,
+    });
+  });
+
+  it("gives nulls and [] when no key was sent", () => {
+    expect(toAccommodationColumns(parse({}))).toEqual({
+      accommodationType: null,
+      accommodationStars: null,
+      accommodationRoomType: null,
+      accommodationFacilities: [],
+      accommodationLocation: null,
+      accommodationLink: null,
+    });
+  });
+
+  it("maps a full accommodation to columns, stars as a number", () => {
+    expect(
+      toAccommodationColumns(
+        parse({
+          accommodationType: "hotel",
+          accommodationStars: "4",
+          accommodationRoomType: "double",
+          accommodationFacilities: ["wifi"],
+          accommodationLocation: "Rua Augusta 1",
+          accommodationLink: "https://example.com/h",
+        }),
+      ),
+    ).toEqual({
+      accommodationType: "hotel",
+      accommodationStars: 4,
+      accommodationRoomType: "double",
+      accommodationFacilities: ["wifi"],
+      accommodationLocation: "Rua Augusta 1",
+      accommodationLink: "https://example.com/h",
+    });
+  });
+
+  it("dedupes facilities and stores them in canonical order", () => {
+    const c = toAccommodationColumns(parse({ accommodationType: "hotel", accommodationFacilities: ["pool", "wifi", "pool", "accessible", "breakfast"] }));
+    expect(c.accommodationFacilities).toEqual(["wifi", "breakfast", "pool", "accessible"]);
+  });
+
+  it("keeps only the type for 'own'", () => {
+    expect(
+      toAccommodationColumns(
+        parse({
+          accommodationType: "own",
+          accommodationStars: "5",
+          accommodationRoomType: "single",
+          accommodationFacilities: ["wifi"],
+          accommodationLocation: "Somewhere",
+          accommodationLink: "https://example.com",
+        }),
+      ),
+    ).toEqual({
+      accommodationType: "own",
+      accommodationStars: null,
+      accommodationRoomType: null,
+      accommodationFacilities: [],
+      accommodationLocation: null,
+      accommodationLink: null,
+    });
   });
 });
 
