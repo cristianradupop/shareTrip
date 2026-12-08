@@ -22,6 +22,7 @@ import {
   getOrganizerTripForEdit,
   getOrganizerTrips,
   getSuggestedTrips,
+  getTripParticipants,
   getTripsSince,
   getUpcomingJoinerTrips,
 } from "./trips";
@@ -310,5 +311,23 @@ describe("feed filters in SQL", () => {
     const q = await sqlOf(() => getActiveCities());
     expect(q).toContain(`min("destination_country")`);
     expect(q).toContain(`group by lower("trips"."destination_city"), lower("trips"."destination_country")`);
+  });
+});
+
+describe("getTripParticipants SQL", () => {
+  it("is one statement, correlated and filtered by qualified columns, ordered and capped", async () => {
+    const q = await sqlOf(() => getTripParticipants("t1", "o1"));
+    expect(q).toContain(`"identity_verifications"."user_id" = "user"."id"`);
+    expect(q).toContain(`"traveler_profiles"."user_id" = "user"."id"`);
+    expect(q).toContain(`"trip_members"."trip_id" = $`);
+    expect(q).toContain(`"trip_members"."user_id" <> $`);
+    expect(q).toContain(`order by "trip_members"."joined_at" asc, "trip_members"."user_id" asc`);
+    expect(q).toContain("limit $");
+  });
+
+  it("has no unqualified self-correlation and selects no private column", async () => {
+    const q = await sqlOf(() => getTripParticipants("t1", "o1"));
+    expect(q).not.toContain(`= "id"`);
+    for (const c of ["email", "phone", "address", "birth_date", "gender"]) expect(q).not.toContain(`"${c}"`);
   });
 });

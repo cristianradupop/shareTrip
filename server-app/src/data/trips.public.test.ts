@@ -20,7 +20,7 @@ vi.mock("@/db/client", () => {
   return { db: { select: () => p } };
 });
 
-const { getPublicTrip } = await import("./trips");
+const { getPublicTrip, getTripParticipants } = await import("./trips");
 
 const dialect = new PgDialect();
 const renderWhere = () => {
@@ -101,5 +101,27 @@ describe("getPublicTrip", () => {
     expect(res?.trip).toMatchObject({ id: "t1", city: "Lisbon", joined: 2, organizerName: "Ana P.", status: "active" });
     expect(res?.trip.organizerId).toBe("user-1");
     expect(res?.trip).not.toHaveProperty("email");
+  });
+});
+
+describe("getTripParticipants", () => {
+  const member = { id: "u2", name: "Ion P.", image: null, verified: true, travelStyles: ["budget"] };
+
+  it("maps null travel styles to []", async () => {
+    seen.rows = [{ ...member, travelStyles: null }];
+    const res = await getTripParticipants("t1", "user-1");
+    expect(res[0].travelStyles).toEqual([]);
+  });
+
+  it("returns exactly id, name, image, verified, travelStyles", async () => {
+    seen.rows = [{ ...member, email: "x@test.dev", phone: "1" }];
+    const res = await getTripParticipants("t1", "user-1");
+    expect(Object.keys(res[0]).sort()).toEqual(["id", "image", "name", "travelStyles", "verified"]);
+    expect(res[0]).toEqual(member);
+  });
+
+  it("returns [] for zero rows", async () => {
+    seen.rows = [];
+    expect(await getTripParticipants("t1", "user-1")).toEqual([]);
   });
 });

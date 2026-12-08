@@ -132,7 +132,11 @@ export type FeedPage = { trips: FeedTrip[]; nextCursor: string | null; now: stri
 /** `GET /api/feed/cities`. */
 export type FeedCitiesResponse = { cities: string[]; places: FeedPlace[] };
 
-export type PublicTripResponse = { trip: FeedTrip; isOwner: boolean };
+/** A joined member shown on the trip page; only public profile fields. */
+export type TripParticipant = { id: string; name: string; image: string | null; verified: boolean; travelStyles: TravelStyle[] };
+
+/** `participants` is present only for a signed-in viewer. */
+export type PublicTripResponse = { trip: FeedTrip; isOwner: boolean; participants?: TripParticipant[] };
 
 export type JoinerTripsPreview ={ trips: JoinerTrip[] };
 

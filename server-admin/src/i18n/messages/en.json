@@ -659,6 +659,8 @@
     "back": "Back to trips",
     "about": "About this trip",
     "organizedBy": "Organized by",
+    "participants": "Participants",
+    "noParticipants": "No one has joined yet",
     "dates": "Dates",
     "length": "Length",
     "budget": "Budget",

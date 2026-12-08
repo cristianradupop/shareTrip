@@ -659,6 +659,8 @@
     "back": "返回旅行列表",
     "about": "关于这次旅行",
     "organizedBy": "组织者",
+    "participants": "参与者",
+    "noParticipants": "还没有人加入",
     "dates": "日期",
     "length": "时长",
     "budget": "预算",

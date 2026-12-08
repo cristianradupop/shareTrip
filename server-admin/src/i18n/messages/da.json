@@ -659,6 +659,8 @@
     "back": "Tilbage til rejser",
     "about": "Om denne rejse",
     "organizedBy": "Arrangeret af",
+    "participants": "Deltagere",
+    "noParticipants": "Ingen har tilmeldt sig endnu",
     "dates": "Datoer",
     "length": "Varighed",
     "budget": "Budget",
