@@ -923,5 +923,14 @@
     "unavailable": "Übersetzung nicht verfügbar",
     "google": "Mit Google übersetzen",
     "googleTitle": "Öffnet Google Übersetzer in einem neuen Tab und sendet diese Beschreibung an Google"
+  },
+  "errors": {
+    "notFoundTitle": "Seite nicht gefunden",
+    "notFoundBody": "Die gesuchte Seite existiert nicht oder wurde verschoben.",
+    "errorTitle": "Etwas ist schiefgelaufen",
+    "errorBody": "Diese Seite konnte nicht geladen werden. Bitte versuche es erneut.",
+    "retry": "Erneut versuchen",
+    "home": "Zur Startseite",
+    "code": "Fehlercode: {digest}"
   }
 }

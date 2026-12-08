@@ -1,0 +1,58 @@
+# Daily logical backup of the production database (the free Supabase plan gives no restorable backups).
+# The repository is PUBLIC and Actions artifacts of a public repo can be downloaded by any GitHub user,
+# so the dump is encrypted (AES-256, gpg symmetric) before upload and never leaves the runner in clear.
+# Restore steps: docs/runbook-restore-rollback.md. Covers the `public` and `drizzle` schemas (all app tables and the
+# migration journal), not the Storage buckets (photos, ID images): those stay in Supabase Storage.
+name: Backup database
+
+on:
+  schedule:
+    - cron: "17 2 * * *" # every day 02:17 UTC
+  workflow_dispatch:
+
+concurrency:
+  group: backup-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # DIRECT_URL (session pooler, port 5432) and BACKUP_PASSPHRASE live only in this environment.
+    environment: production
+    steps:
+      - name: Check the secrets are set
+        env:
+          DIRECT_URL: ${{ secrets.DIRECT_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          [ -n "$DIRECT_URL" ] || { echo "::error::secret DIRECT_URL is missing in the production environment"; exit 1; }
+          [ "${#BACKUP_PASSPHRASE}" -ge 20 ] || { echo "::error::secret BACKUP_PASSPHRASE is missing or shorter than 20 characters"; exit 1; }
+
+      - name: Dump and encrypt
+        env:
+          DIRECT_URL: ${{ secrets.DIRECT_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          umask 077
+          name="sharetrip-$(date -u +%Y%m%dT%H%MZ).dump"
+          # pg_dump 17 reads servers up to 17; the image is official and needs no install step.
+          docker run --rm -e DIRECT_URL postgres:17 \
+            sh -c 'pg_dump "$DIRECT_URL" --format=custom --no-owner --no-privileges --schema=public --schema=drizzle' > "$name"
+          [ -s "$name" ] || { echo "::error::empty dump"; exit 1; }
+          gpg --batch --yes --pinentry-mode loopback --passphrase-fd 3 --symmetric --cipher-algo AES256 \
+            --output "$name.gpg" "$name" 3<<<"$BACKUP_PASSPHRASE"
+          shred -u "$name"
+          echo "BACKUP_FILE=$name.gpg" >> "$GITHUB_ENV"
+          ls -l "$name.gpg"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ env.BACKUP_FILE }}
+          path: ${{ env.BACKUP_FILE }}
+          retention-days: 30
+          if-no-files-found: error

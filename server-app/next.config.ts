@@ -19,6 +19,21 @@ const ocrFiles = [
 
 const nextConfig: NextConfig = {
   serverExternalPackages: ["tesseract.js", "tesseract.js-core"],
+  // Only JSON comes from here: never sniff it as another type, never frame it (security audit M1).
+  // These must be set here: server-admin's headers() do not apply to the /api/* responses it proxies from this app.
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+        ],
+      },
+    ];
+  },
   outputFileTracingIncludes: {
     "/api/signup": ocrFiles,
     "/api/profile/verification": ocrFiles,
