@@ -180,9 +180,8 @@ export async function getJoinerOverview(joinerId: string): Promise<JoinerOvervie
         trips: count(),
         upcoming: sql<number>`count(*) filter (where ${trips.status} <> 'cancelled' and ${trips.departureDate} >= ${todayIso()})`.mapWith(Number),
       })
-      .from(tripMembers)
-      .innerJoin(trips, eq(trips.id, tripMembers.tripId))
-      .where(eq(tripMembers.userId, joinerId)),
+      .from(trips)
+      .where(myTrip(joinerId)),
     db
       .select({
         pending: sql<number>`count(*) filter (where ${tripRequests.status} = 'pending')`.mapWith(Number),
@@ -203,7 +202,17 @@ export async function getJoinerOverview(joinerId: string): Promise<JoinerOvervie
   };
 }
 
-const joinerTripColumns = {
+/**
+ * "My trips": the ones the user organizes or joined. The organizer is never a trip_members row (their seat
+ * is counted as joined + 1), so lists that read only trip_members missed every trip the user created.
+ */
+// One uncorrelated IN over a UNION ALL, not `organizer_id = $1 OR exists (...)`: Postgres can't serve an OR
+// across two tables with indexes and would scan "trips"; here each side uses its own index
+// (trip_members_user_idx, trips_organizer_idx) and the IN becomes a join. A trip is never in both halves.
+const myTrip = (userId: string) =>
+  sql`${trips.id} in (select ${tripMembers.tripId} from ${tripMembers} where ${eq(tripMembers.userId, userId)} union all select "t"."id" from "trips" "t" where "t"."organizer_id" = ${userId})`;
+
+const joinerTripColumns = (userId: string) => ({
   id: trips.id,
   destinationCity: trips.destinationCity,
   destinationCountry: trips.destinationCountry,
@@ -217,7 +226,8 @@ const joinerTripColumns = {
   ...ratingSummaryColumns(trips.organizerId),
   // The joiner's own rating of this trip (null until rated), from the left join on (trip, reviewer).
   myRatingStars: organizerRatings.stars,
-};
+  role: sql<"organizer" | "member">`case when ${trips.organizerId} = ${userId} then 'organizer' else 'member' end`,
+});
 
 type JoinerTripRow = Omit<JoinerTrip, "organizerRating" | "canRate" | "myRatingStars"> & {
   organizerRatingAvg: string | number | null;
@@ -226,15 +236,15 @@ type JoinerTripRow = Omit<JoinerTrip, "organizerRating" | "canRate" | "myRatingS
 };
 
 /**
- * Every list row is a membership, so the joiner may rate once the trip is over (last day before today) and
- * not cancelled, and only while they have not rated it yet — the same rule as checkCanRate.
+ * A member may rate once the trip is over (last day before today) and not cancelled, and only while they have
+ * not rated it yet — the same rule as checkCanRate. Nobody rates a trip they organize.
  */
 export function toJoinerTrip({ organizerRatingAvg, organizerRatingCount, ...rest }: JoinerTripRow, today: string = todayIso()): JoinerTrip {
   const finished = isTripFinished(rest, today);
   return {
     ...rest,
     organizerRating: toRatingSummary(organizerRatingAvg, organizerRatingCount),
-    canRate: finished && rest.status !== "cancelled" && rest.myRatingStars == null,
+    canRate: finished && rest.status !== "cancelled" && rest.myRatingStars == null && rest.role !== "organizer",
   };
 }
 
@@ -244,12 +254,11 @@ const myRatingJoin = (joinerId: string) =>
 /** The joiner's next trips (not cancelled, departing today or later), soonest first. For previews: `limit` is the caller's bound. */
 export async function getUpcomingJoinerTrips(joinerId: string, limit: number): Promise<JoinerTrip[]> {
   const rows = await db
-    .select(joinerTripColumns)
-    .from(tripMembers)
-    .innerJoin(trips, eq(trips.id, tripMembers.tripId))
+    .select(joinerTripColumns(joinerId))
+    .from(trips)
     .innerJoin(user, eq(user.id, trips.organizerId))
     .leftJoin(organizerRatings, myRatingJoin(joinerId))
-    .where(and(eq(tripMembers.userId, joinerId), ne(trips.status, "cancelled"), gte(trips.departureDate, todayIso())))
+    .where(and(myTrip(joinerId), ne(trips.status, "cancelled"), gte(trips.departureDate, todayIso())))
     .orderBy(asc(trips.departureDate), asc(trips.id))
     .limit(limit);
   return rows.map((r) => toJoinerTrip(r));
@@ -332,23 +341,22 @@ export async function getJoinerTripDetail(tripId: string, joinerId: string): Pro
 }
 
 /**
- * One page of the joiner's trips, soonest departure first. A page past the end gives the last page.
+ * One page of the user's trips (organized or joined), soonest departure first. A page past the end gives the last page.
  * With "past": only finished, not cancelled trips (last day before today), newest first.
  */
 export async function getJoinerTripsPage(joinerId: string, paging: Paging, when?: "past") {
   // "Past" = started trips (departure before today), the ones the joiner can rate (see isTripFinished).
   const where =
     when === "past"
-      ? and(eq(tripMembers.userId, joinerId), ne(trips.status, "cancelled"), lt(trips.departureDate, todayIso()))
-      : eq(tripMembers.userId, joinerId);
+      ? and(myTrip(joinerId), ne(trips.status, "cancelled"), lt(trips.departureDate, todayIso()))
+      : myTrip(joinerId);
   const order = when === "past" ? [desc(trips.departureDate), desc(trips.id)] : [asc(trips.departureDate), asc(trips.id)];
 
   const readPage = async (page: number): Promise<JoinerTrip[]> =>
     (
       await db
-        .select(joinerTripColumns)
-        .from(tripMembers)
-        .innerJoin(trips, eq(trips.id, tripMembers.tripId))
+        .select(joinerTripColumns(joinerId))
+        .from(trips)
         .innerJoin(user, eq(user.id, trips.organizerId))
         .leftJoin(organizerRatings, myRatingJoin(joinerId))
         .where(where)
@@ -358,7 +366,7 @@ export async function getJoinerTripsPage(joinerId: string, paging: Paging, when?
     ).map((r) => toJoinerTrip(r));
 
   const [[{ total }], firstRows] = await Promise.all([
-    db.select({ total: count() }).from(tripMembers).innerJoin(trips, eq(trips.id, tripMembers.tripId)).where(where),
+    db.select({ total: count() }).from(trips).where(where),
     readPage(paging.page),
   ]);
   const meta = pageMeta(paging.page, paging.size, total);

@@ -476,7 +476,7 @@
       "explore": "Explorer les voyages",
       "summaryLabel": "Résumé de l’activité voyageur",
       "summary": {
-        "trips": "Voyages auxquels vous participez",
+        "trips": "Vos voyages",
         "upcoming": "Aventures à venir",
         "pending": "Demandes en attente de réponse"
       },
@@ -496,7 +496,7 @@
     "trips": {
       "eyebrow": "Vos projets de voyage",
       "title": "Mes voyages",
-      "lead": "Les voyages pour lesquels l’organisateur a approuvé votre demande.",
+      "lead": "Les voyages que vous organisez et ceux pour lesquels l’organisateur a approuvé votre demande.",
       "find": "Trouver un voyage",
       "filterLabel": "Filtre des voyages",
       "all": "Tous",
@@ -543,6 +543,7 @@
     "card": {
       "travelDates": "Dates du voyage",
       "organizer": "Organisateur du voyage",
+      "organizerBadge": "Organisateur",
       "view": "Voir le voyage",
       "chat": "Ouvrir la discussion du voyage",
       "ask": "Écrire à l’organisateur",

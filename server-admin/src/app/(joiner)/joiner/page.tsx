@@ -35,7 +35,8 @@ export default async function JoinerPage() {
 
   const profileComplete = profileStrength(user).complete;
   const { pending, approved, declined } = overview.requests;
-  const hasRequested = overview.trips > 0 || pending + approved + declined > 0;
+  // Requests only: overview.trips also counts trips the user organizes, which involve no join request.
+  const hasRequested = pending + approved + declined > 0;
 
   return (
     <div className="space-y-8">

@@ -105,6 +105,8 @@ export type JoinerTrip = {
   canRate?: boolean;
   /** The joiner's own stars for this trip, or null when not rated. */
   myRatingStars?: number | null;
+  /** "organizer" for a trip the user created, "member" for one they joined. */
+  role?: "organizer" | "member";
 };
 
 export type JoinerRequest = {

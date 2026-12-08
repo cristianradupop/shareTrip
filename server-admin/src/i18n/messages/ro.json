@@ -476,7 +476,7 @@
       "explore": "Explorează excursii",
       "summaryLabel": "Rezumatul activității de participant",
       "summary": {
-        "trips": "Excursii la care participi",
+        "trips": "Excursiile tale",
         "upcoming": "Aventuri în curând",
         "pending": "Cereri în așteptarea unui răspuns"
       },
@@ -496,7 +496,7 @@
     "trips": {
       "eyebrow": "Planurile tale de călătorie",
       "title": "Excursiile mele",
-      "lead": "Excursiile la care organizatorul ți-a aprobat cererea.",
+      "lead": "Excursiile pe care le organizezi și cele la care organizatorul ți-a aprobat cererea.",
       "find": "Găsește o excursie",
       "filterLabel": "Filtru excursii",
       "all": "Toate",
@@ -543,6 +543,7 @@
     "card": {
       "travelDates": "Date de călătorie",
       "organizer": "Organizatorul excursiei",
+      "organizerBadge": "Organizator",
       "view": "Vezi excursia",
       "chat": "Deschide chatul excursiei",
       "ask": "Întreabă organizatorul",

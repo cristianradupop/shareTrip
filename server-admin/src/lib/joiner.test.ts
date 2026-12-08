@@ -6,6 +6,7 @@ import {
   REQUEST_STATUSES,
   badgeLabel,
   canCancelRequest,
+  joinerCardView,
   joinerTripStatus,
   profileStrength,
   quickGuideState,
@@ -130,5 +131,32 @@ describe("canCancelRequest", () => {
     expect(canCancelRequest("pending")).toBe(true);
     expect(canCancelRequest("approved")).toBe(false);
     expect(canCancelRequest("declined")).toBe(false);
+  });
+});
+
+describe("joinerCardView", () => {
+  const base = {
+    id: "t1",
+    destinationCity: "Rome",
+    destinationCountry: "Italy",
+    departureDate: "2026-11-01",
+    returnDate: "2026-11-05",
+    organizerName: "Ana P.",
+    status: "active" as const,
+    organizerId: "org-1",
+  };
+  const TODAY = "2026-12-08";
+
+  it("a joined, finished trip shows the View link and no organizer label", () => {
+    expect(joinerCardView({ ...base, role: "member" }, TODAY)).toEqual({ organizedByMe: false, showView: true });
+  });
+  it("a trip I organize gets the organizer label and no View link (the joiner detail page has no data for it)", () => {
+    expect(joinerCardView({ ...base, role: "organizer" }, TODAY)).toEqual({ organizedByMe: true, showView: false });
+  });
+  it("an upcoming trip shows no View link", () => {
+    expect(joinerCardView({ ...base, departureDate: "2027-01-10", returnDate: "2027-01-12", role: "member" }, TODAY).showView).toBe(false);
+  });
+  it("a row without a role (older API) counts as joined", () => {
+    expect(joinerCardView(base, TODAY)).toEqual({ organizedByMe: false, showView: true });
   });
 });
