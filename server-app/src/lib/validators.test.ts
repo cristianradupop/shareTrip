@@ -322,18 +322,31 @@ describe("phone rule", () => {
     expect(adminUserSchema.safeParse({ ...noPassword, role: "user", phone }).success).toBe(true);
   });
 
-  it.each(["+40 721 000 111", "0712345678", "+0123456789", "+1234567", "+1234567890123456", "abc"])(
+  it.each([
+    ["+40 712 345 678", "+40712345678"],
+    ["0712345678", "+40712345678"],
+    ["0712 345 678", "+40712345678"],
+    ["(0712) 345-678", "+40712345678"],
+    ["0040712345678", "+40712345678"],
+    [" +40712345678 ", "+40712345678"],
+    ["+1 202 555 0101", "+12025550101"],
+  ])("accepts %j and stores it as %s on every schema", (phone, stored) => {
+    const signUp = signUpSchema.safeParse({ ...validSignUp, phone });
+    expect(signUp.success && signUp.data.phone).toBe(stored);
+    const profile = profileSchema.safeParse({ phone });
+    expect(profile.success && profile.data.phone).toBe(stored);
+    const { password: _password, ...noPassword } = validSignUp;
+    const admin = adminUserSchema.safeParse({ ...noPassword, role: "user", phone });
+    expect(admin.success && admin.data.phone).toBe(stored);
+  });
+
+  it.each(["40712345678", "+0123456789", "+1234567", "+1234567890123456", "abc", "0712 abc 678", ""])(
     "rejects %j with the format message",
     (phone) => {
       expect(issues(signUpSchema.safeParse({ ...validSignUp, phone }))).toContain(`phone: ${PHONE_FORMAT_MESSAGE}`);
       expect(issues(profileSchema.safeParse({ phone }))).toContain(`phone: ${PHONE_FORMAT_MESSAGE}`);
     },
   );
-
-  it("trims surrounding whitespace before checking", () => {
-    const r = signUpSchema.safeParse({ ...validSignUp, phone: " +40712345678 " });
-    expect(r.success && r.data.phone).toBe("+40712345678");
-  });
 });
 
 describe("returnBeforeDeparture", () => {

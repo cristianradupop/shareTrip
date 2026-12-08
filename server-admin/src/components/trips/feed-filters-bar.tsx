@@ -13,6 +13,7 @@ import {
   citiesFor,
   countriesOf,
   hasFilters,
+  isPastMonth,
   monthKey,
   monthLabel,
   monthName,
@@ -35,10 +36,11 @@ function MonthPicker({ month, onChange }: { month: string | undefined; onChange:
   const [open, setOpen] = useState(false);
   const selected = parseMonth(month);
   const currentYear = new Date().getFullYear();
-  const { min, max } = monthYears(currentYear);
-  const lo = Math.min(min, selected?.year ?? min);
+  const { min: lo, max } = monthYears(currentYear);
   const hi = Math.max(max, selected?.year ?? max);
-  const [year, setYear] = useState(selected?.year ?? currentYear);
+  // A shared link may hold a past month: it still shows on the trigger, but the grid opens on the current year.
+  const startYear = selected && selected.year >= lo ? selected.year : currentYear;
+  const [year, setYear] = useState(startYear);
 
   function pick(value: string | undefined) {
     onChange(value);
@@ -49,7 +51,7 @@ function MonthPicker({ month, onChange }: { month: string | undefined; onChange:
     <Popover.Root
       open={open}
       onOpenChange={(next) => {
-        if (next) setYear(selected?.year ?? currentYear);
+        if (next) setYear(startYear);
         setOpen(next);
       }}
     >
@@ -100,6 +102,7 @@ function MonthPicker({ month, onChange }: { month: string | undefined; onChange:
                     size="sm"
                     data-track={`feed-month-${i + 1}`}
                     aria-pressed={active}
+                    disabled={isPastMonth(year, i)}
                     onClick={() => pick(monthKey(year, i))}
                   >
                     {monthName(intl, i)}

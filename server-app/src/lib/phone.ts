@@ -1,10 +1,8 @@
-import { PHONE_PATTERN } from "./validators";
+import { cleanPhone, PHONE_PATTERN } from "./validators";
 
 /** Best-effort fix of a stored phone number to the `+<digits>` rule; null when it cannot be fixed. */
 export function normalizePhone(raw: string): string | null {
-  let value = raw.trim().replace(/[\s\-.()]/g, "");
-  if (value.startsWith("00")) value = `+${value.slice(2)}`;
-  else if (value.startsWith("0")) value = `+40${value.slice(1)}`;
+  const value = cleanPhone(raw);
   return PHONE_PATTERN.test(value) ? value : null;
 }
 

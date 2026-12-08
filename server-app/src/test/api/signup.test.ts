@@ -121,12 +121,12 @@ describe("POST /api/signup unspecified gender and phone format", () => {
     expect(signUpEmail).toHaveBeenCalledTimes(1);
   });
 
-  it("rejects a loosely formatted phone with 400 and the format message", async () => {
+  it("rejects a phone without a country prefix or leading 0 with 400 and the format message", async () => {
     const f = form(jpg());
-    f.set("phone", "0721 000 111");
+    f.set("phone", "40721000111"); // a local number keeps its leading 0 (read as +40); without it nothing says the country
     const res = await post(f);
     expect(res.status).toBe(400);
-    expect(JSON.stringify(await res.json())).toContain("Enter the country prefix followed by the number");
+    expect(JSON.stringify(await res.json())).toContain("Enter a valid phone number");
     expect(signUpEmail).not.toHaveBeenCalled();
   });
 });

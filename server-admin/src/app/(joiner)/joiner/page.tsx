@@ -84,9 +84,11 @@ export default async function JoinerPage() {
             {suggestedTrips.length > 0 && (
               <div>
                 <p className="mb-4 text-sm font-medium text-primary">{t("handpicked")}</p>
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {/* FeedTripCard is a wide card (15rem cover beside the text): next to the sidebar, three columns
+                    squeezed the text column to nothing, so two columns only on very wide screens. */}
+                <div className="grid gap-4 2xl:grid-cols-2">
                   {suggestedTrips.map((trip) => (
-                    <FeedTripCard key={trip.id} trip={trip} />
+                    <FeedTripCard key={trip.id} trip={trip} href={`/trips/${trip.id}`} />
                   ))}
                 </div>
               </div>

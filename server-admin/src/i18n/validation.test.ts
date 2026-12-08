@@ -59,7 +59,7 @@ const badInputs: [string, string[]][] = [
   ["signup mismatch", messagesOf(signUpFormSchema.safeParse({ ...validSignUp, confirmPassword: "Different-Pass-1" }))],
   ["signup weak password", messagesOf(signUpFormSchema.safeParse({ ...validSignUp, password: "abc", confirmPassword: "abc" }))],
   ["signup bad email", messagesOf(signUpFormSchema.safeParse({ ...validSignUp, email: "nope" }))],
-  ["signup bad phone", messagesOf(signUpFormSchema.safeParse({ ...validSignUp, phone: "0712345678" }))],
+  ["signup bad phone", messagesOf(signUpFormSchema.safeParse({ ...validSignUp, phone: "40712345678" }))],
   ["signup bad username", messagesOf(signUpFormSchema.safeParse({ ...validSignUp, username: "a" }))],
   ["signup bad gender", messagesOf(signUpFormSchema.safeParse({ ...validSignUp, gender: "x" }))],
   ["signup bad birth date", messagesOf(signUpFormSchema.safeParse({ ...validSignUp, birthDate: "not-a-date" }))],

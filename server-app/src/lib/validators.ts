@@ -62,8 +62,18 @@ export const ACCOUNT_GENDER_OPTIONS = [
 const accountGender = z.enum(ACCOUNT_GENDERS, "Choose your gender");
 
 export const PHONE_PATTERN = /^\+[1-9][0-9]{7,14}$/;
-export const PHONE_FORMAT_MESSAGE =
-  "Enter the country prefix followed by the number, digits only, e.g. +40712345678";
+export const PHONE_FORMAT_MESSAGE = "Enter a valid phone number, e.g. 0712 345 678 or +40712345678";
+
+/**
+ * Brings a typed number to the stored `+<digits>` form before PHONE_PATTERN checks it: drops spaces,
+ * dashes, dots and brackets, turns a leading 00 into +, and reads a leading 0 as a Romanian number (+40).
+ */
+export function cleanPhone(raw: string): string {
+  let value = raw.trim().replace(/[\s\-.()]/g, "");
+  if (value.startsWith("00")) value = `+${value.slice(2)}`;
+  else if (value.startsWith("0")) value = `+40${value.slice(1)}`;
+  return value;
+}
 
 export const RETURN_BEFORE_DEPARTURE = "Return date can't be before the departure date";
 export const returnBeforeDeparture = (departure?: string, ret?: string): boolean =>
@@ -86,7 +96,7 @@ export const signUpSchema = z.object({
   firstName: requiredText("First name", 50),
   lastName: requiredText("Last name", 50),
   email: z.email("Enter a valid email address").max(254),
-  phone: z.string().trim().regex(PHONE_PATTERN, PHONE_FORMAT_MESSAGE),
+  phone: z.string().transform(cleanPhone).pipe(z.string().regex(PHONE_PATTERN, PHONE_FORMAT_MESSAGE)),
   address: requiredText("Address", 200),
   birthDate: adultBirthDate,
   gender: accountGender,
