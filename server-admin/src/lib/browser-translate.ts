@@ -35,6 +35,13 @@ export function baseLanguage(tag: string): string {
   return tag.split(/[-_]/)[0].toLowerCase();
 }
 
+/** Google Translate page for a text, target = the UI language (Google writes Chinese as zh-CN). Opened only on a click. */
+export function googleTranslateUrl(text: string, locale: string): string {
+  const base = baseLanguage(locale);
+  const target = base === "zh" ? "zh-CN" : base;
+  return `https://translate.google.com/?sl=auto&tl=${encodeURIComponent(target)}&op=translate&text=${encodeURIComponent(text)}`;
+}
+
 /** The description's language, only when detection is confident and it differs from the UI language. */
 export function pickSource(
   results: { detectedLanguage: string; confidence: number }[],

@@ -5,7 +5,9 @@
 // language than the picked UI language: when the pair's model is already on the device it is translated
 // automatically; otherwise a "Translate" button downloads the model on click (a download needs a user
 // gesture). "Show original" toggles back. Nothing is sent anywhere or stored.
-import { useEffect, useRef, useState } from "react";
+// With `googleFallback` (trip page only), browsers without the Translator API, or a device translation that
+// failed, get a "Translate with Google" link instead: the text goes to Google only when the link is clicked.
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Languages } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
@@ -13,6 +15,7 @@ import {
   baseLanguage,
   detectSourceOnClick,
   getBrowserTranslation,
+  googleTranslateUrl,
   planFor,
   sharedTranslator,
   translatePreservingLines,
@@ -22,18 +25,27 @@ import {
 type Status = "idle" | "downloading" | "translating" | "translated" | "failed" | "same";
 type View = { key: string; status: Status; translated: string | null; show: boolean };
 
+const subscribeNothing = () => () => {};
+const deviceSnapshot = () => (getBrowserTranslation(globalThis) ? "device" : "none");
+const serverSnapshot = () => "unknown";
+
 export function TranslatableText({
   text,
   className,
   buttonClassName,
+  googleFallback = false,
 }: {
   text: string;
   className?: string;
   /** e.g. "relative z-20" on the feed card, so the button sits above the card's stretched link. */
   buttonClassName?: string;
+  /** Offer a "Translate with Google" link when the browser has no (working) built-in translator. */
+  googleFallback?: boolean;
 }) {
   const t = useTranslations("translate");
   const locale = useLocale();
+  // "unknown" on the server and the first client render, so hydration matches and no link is rendered there.
+  const device = useSyncExternalStore(subscribeNothing, deviceSnapshot, serverSnapshot);
   // All state is tagged with the text + UI language it belongs to, so a language switch (router.refresh keeps
   // client state) starts over for the new language without resetting state inside an effect.
   const key = `${locale}|${text}`;
@@ -118,6 +130,20 @@ export function TranslatableText({
 
   const busy = status === "downloading" || status === "translating";
   const visible = offer && status !== "failed" && status !== "same";
+  const showGoogle = googleFallback && text.trim() !== "" && (device === "none" || (!!offer && status === "failed"));
+  const googleLink = (
+    <a
+      href={googleTranslateUrl(text, locale)}
+      target="_blank"
+      rel="noopener noreferrer"
+      title={t("googleTitle")}
+      data-track="trip-translate-google"
+      className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
+    >
+      <Languages className="size-3.5" aria-hidden />
+      {t("google")}
+    </a>
+  );
   return (
     <>
       <p className={className} lang={show && translated ? baseLanguage(locale) : undefined}>
@@ -151,7 +177,8 @@ export function TranslatableText({
           )}
         </div>
       )}
-      {offer && status === "failed" && <p className="mt-1 text-xs text-muted-foreground">{t("unavailable")}</p>}
+      {offer && status === "failed" && !showGoogle && <p className="mt-1 text-xs text-muted-foreground">{t("unavailable")}</p>}
+      {showGoogle && <div className={cn("mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs", buttonClassName)}>{googleLink}</div>}
     </>
   );
 }

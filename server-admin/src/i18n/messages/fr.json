@@ -858,6 +858,7 @@
     "processorVercel": "Vercel : hébergement (région fra1, Francfort).",
     "processorGoogle": "Google (Gmail) : envoie les e-mails de réinitialisation du mot de passe, et reçoit donc votre adresse e-mail et le lien de réinitialisation. Une copie de chaque e-mail reste dans le dossier Envoyés de l’expéditeur (votre adresse et un lien valable 1 heure au maximum).",
     "translation": "Bouton Traduire sur les descriptions de voyage (Chrome sur ordinateur uniquement) : la traduction se fait sur votre appareil avec le traducteur intégré du navigateur. ShareTrip n’envoie rien, et Chrome peut télécharger un modèle de langue auprès de Google la première fois.",
+    "translationGoogle": "Lien « Traduire avec Google » sur la page d’un voyage (affiché quand votre navigateur ne peut pas le traduire lui-même) : uniquement si vous cliquez dessus, la description du voyage est envoyée à Google Traduction, qui s’ouvre dans un nouvel onglet selon les conditions de confidentialité propres à Google. Rien n’est envoyé avant le clic.",
     "rightsHeading": "Vos droits",
     "rightsBody": "Vous pouvez demander l’accès, la rectification, la suppression, la limitation ou une copie de vos données, et vous opposer au traitement fondé sur l’intérêt légitime, en écrivant au contact ci-dessus. Vous pouvez retirer votre consentement à tout moment avec le bouton Paramètres des cookies en bas de page. Vous pouvez aussi déposer une plainte auprès de l’autorité roumaine de protection des données, l’ANSPDCP (dataprotection.ro).",
     "signals": "Si votre navigateur envoie un signal Global Privacy Control ou Do Not Track, nous le considérons comme un refus de l’analyse.",
@@ -918,6 +919,8 @@
     "note": "Traduit par votre navigateur",
     "downloading": "Téléchargement de la langue… {percent} %",
     "translating": "Traduction…",
-    "unavailable": "Traduction indisponible"
+    "unavailable": "Traduction indisponible",
+    "google": "Traduire avec Google",
+    "googleTitle": "Ouvre Google Traduction dans un nouvel onglet et lui envoie cette description"
   }
 }

@@ -858,6 +858,7 @@
     "processorVercel": "Vercel: Hosting (Region fra1, Frankfurt).",
     "processorGoogle": "Google (Gmail): versendet die E-Mails zum Zurücksetzen des Passworts und erhält daher deine E-Mail-Adresse und den Link zum Zurücksetzen. Eine Kopie jeder E-Mail bleibt im Ordner Gesendet des Absenders (deine Adresse und ein höchstens 1 Stunde gültiger Link).",
     "translation": "Übersetzen-Schaltfläche bei Reisebeschreibungen (nur Chrome am Desktop): Die Übersetzung läuft auf deinem Gerät mit dem eingebauten Übersetzer des Browsers. ShareTrip sendet nichts, und Chrome lädt beim ersten Mal eventuell ein Sprachmodell von Google herunter.",
+    "translationGoogle": "Link „Mit Google übersetzen“ auf einer Reiseseite (erscheint, wenn dein Browser den Text nicht selbst übersetzen kann): Nur wenn du darauf klickst, wird die Reisebeschreibung an Google Übersetzer gesendet, der sich in einem neuen Tab unter den eigenen Datenschutzbedingungen von Google öffnet. Vor dem Klick wird nichts gesendet.",
     "rightsHeading": "Deine Rechte",
     "rightsBody": "Du kannst Auskunft, Berichtigung, Löschung, Einschränkung oder eine Kopie deiner Daten verlangen und der Verarbeitung auf Grundlage berechtigter Interessen widersprechen, indem du an den oben genannten Kontakt schreibst. Deine Einwilligung kannst du jederzeit über die Schaltfläche Cookie-Einstellungen im Footer widerrufen. Außerdem kannst du dich bei der rumänischen Datenschutzbehörde ANSPDCP (dataprotection.ro) beschweren.",
     "signals": "Wenn dein Browser ein Global-Privacy-Control- oder Do-Not-Track-Signal sendet, behandeln wir es als Ablehnung der Analyse.",
@@ -918,6 +919,8 @@
     "note": "Von deinem Browser übersetzt",
     "downloading": "Sprache wird geladen… {percent} %",
     "translating": "Wird übersetzt…",
-    "unavailable": "Übersetzung nicht verfügbar"
+    "unavailable": "Übersetzung nicht verfügbar",
+    "google": "Mit Google übersetzen",
+    "googleTitle": "Öffnet Google Übersetzer in einem neuen Tab und sendet diese Beschreibung an Google"
   }
 }
