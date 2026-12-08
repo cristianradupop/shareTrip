@@ -20,7 +20,7 @@ jobs:
       && (github.event.context == 'Vercel' || endsWith(github.event.context, ' share-trip'))
       && contains(github.event.branches.*.name, 'main')
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - name: Pages answer, protected area redirects, API is reachable through the rewrite
         env:
@@ -36,6 +36,10 @@ jobs:
           [ "$(printf '%s' "$health" | tail -n1)" = "200" ] || { echo "/api/health is not 200"; exit 1; }
           printf '%s' "$health" | sed '$d' | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{process.exit(JSON.parse(s).status==="ok"?0:1)}catch{process.exit(1)}})' || { echo "/api/health status is not ok"; exit 1; }
           [ "$(code "$URL/api/admin/users")" = "401" ] || { echo "/api/admin/users is not 401 through the rewrite"; exit 1; }
-          [ "$(code "$URL/api/health/db")" = "200" ] || { echo "/api/health/db is not 200: the database does not answer"; exit 1; }
+          # Only the frontend's status starts this job: server-app may still be deploying (a new endpoint answers 404
+          # until it is live), so give it up to 3 minutes before calling the database down.
+          db=""
+          for _ in $(seq 1 18); do db=$(code "$URL/api/health/db"); [ "$db" = "200" ] && break; sleep 10; done
+          [ "$db" = "200" ] || { echo "/api/health/db is $db, not 200: the database does not answer"; exit 1; }
           curl -sI --retry 3 --retry-delay 5 "$URL/" | grep -qi "^x-frame-options: DENY" || { echo "security headers missing"; exit 1; }
           echo "OK: $URL"
