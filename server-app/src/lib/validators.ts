@@ -249,6 +249,41 @@ export const TRANSPORT_OPTIONS = [
 
 export const CURRENCIES = ["EUR", "RON", "USD"] as const;
 
+export const ACCOMMODATION_TYPES = ["hotel", "apartment", "guesthouse", "hostel", "camping", "own"] as const;
+export const ROOM_TYPES = ["single", "double", "shared"] as const;
+export const ACCOMMODATION_FACILITIES = [
+  "wifi",
+  "breakfast",
+  "parking",
+  "pool",
+  "kitchen",
+  "ac",
+  "private_bathroom",
+  "pets",
+  "washing_machine",
+  "accessible",
+] as const;
+export type AccommodationType = (typeof ACCOMMODATION_TYPES)[number];
+export type RoomType = (typeof ROOM_TYPES)[number];
+export type AccommodationFacility = (typeof ACCOMMODATION_FACILITIES)[number];
+
+export const ACCOMMODATION_LINK_INVALID = "Link must be an http or https address";
+export const ACCOMMODATION_LOCATION_MAX = 200;
+export const ACCOMMODATION_LINK_MAX = 500;
+
+export const isHttpUrl = (s: string): boolean => {
+  // new URL in try/catch, not URL.canParse: this also runs in the browser (zodResolver), and older Safari/Chrome lack canParse.
+  try {
+    const { protocol } = new URL(s);
+    return protocol === "http:" || protocol === "https:";
+  } catch {
+    return false;
+  }
+};
+
+const optionalChoice = <T extends readonly [string, ...string[]]>(values: T, message: string) =>
+  z.union([z.enum(values, message), z.literal("")]).optional();
+
 export const tripSchema = z
   .object({
     destinationCity: requiredText("Town", 80),
@@ -268,6 +303,23 @@ export const tripSchema = z
     currency: z.enum(CURRENCIES),
     transport: z.enum(["plane", "car", "bus", "train", "ship", "other"], "Choose an option"),
     theme: z.string().trim().min(10, "Describe the trip in at least 10 characters").max(1000),
+    accommodationType: optionalChoice(ACCOMMODATION_TYPES, "Choose an accommodation type"),
+    accommodationStars: z
+      .union([z.literal(""), z.coerce.number<string | number>("Pick 1 to 5 stars").int("Pick 1 to 5 stars").min(1, "Pick 1 to 5 stars").max(5, "Pick 1 to 5 stars")])
+      .optional(),
+    accommodationRoomType: optionalChoice(ROOM_TYPES, "Choose a room type"),
+    accommodationFacilities: z.array(z.enum(ACCOMMODATION_FACILITIES, "Pick facilities from the list")).max(20).optional(),
+    accommodationLocation: z
+      .string()
+      .trim()
+      .max(ACCOMMODATION_LOCATION_MAX, "Location is too long")
+      .optional(),
+    accommodationLink: z
+      .string()
+      .trim()
+      .max(ACCOMMODATION_LINK_MAX, "Link is too long")
+      .refine((s) => s === "" || isHttpUrl(s), ACCOMMODATION_LINK_INVALID)
+      .optional(),
   })
   .refine((t) => !returnBeforeDeparture(t.departureDate, t.returnDate), {
     path: ["returnDate"],
@@ -284,9 +336,48 @@ export const TRIP_FIELDS = [
   "currency",
   "transport",
   "theme",
+  "accommodationType",
+  "accommodationStars",
+  "accommodationRoomType",
+  "accommodationFacilities",
+  "accommodationLocation",
+  "accommodationLink",
 ] as const;
 export type TripFormInput = z.input<typeof tripSchema>;
 export type TripInput = z.output<typeof tripSchema>;
+
+export type AccommodationColumns = {
+  accommodationType: AccommodationType | null;
+  accommodationStars: number | null;
+  accommodationRoomType: RoomType | null;
+  accommodationFacilities: AccommodationFacility[];
+  accommodationLocation: string | null;
+  accommodationLink: string | null;
+};
+
+/** The six accommodation columns of a trip: "" becomes null, facilities are deduped in canonical order, "own" keeps only the type. */
+export function toAccommodationColumns(t: TripInput): AccommodationColumns {
+  const type = t.accommodationType || null;
+  if (type === "own") {
+    return {
+      accommodationType: "own",
+      accommodationStars: null,
+      accommodationRoomType: null,
+      accommodationFacilities: [],
+      accommodationLocation: null,
+      accommodationLink: null,
+    };
+  }
+  const chosen = new Set(t.accommodationFacilities ?? []);
+  return {
+    accommodationType: type,
+    accommodationStars: t.accommodationStars === "" || t.accommodationStars === undefined ? null : t.accommodationStars,
+    accommodationRoomType: t.accommodationRoomType || null,
+    accommodationFacilities: ACCOMMODATION_FACILITIES.filter((f) => chosen.has(f)),
+    accommodationLocation: t.accommodationLocation || null,
+    accommodationLink: t.accommodationLink || null,
+  };
+}
 
 // A trip stays editable until it is cancelled or its departure day has passed.
 export const canEditTrip = (trip: { status: string; departureDate: string }, now = today()) =>

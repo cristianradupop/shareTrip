@@ -417,6 +417,31 @@
     }
   },
   "enums": {
+    "accommodationType": {
+      "hotel": "Hôtel",
+      "apartment": "Appartement",
+      "guesthouse": "Maison d'hôtes",
+      "hostel": "Auberge de jeunesse",
+      "camping": "Camping",
+      "own": "Chacun s'organise"
+    },
+    "roomType": {
+      "single": "Chambre simple",
+      "double": "Chambre double",
+      "shared": "Chambre partagée"
+    },
+    "facility": {
+      "wifi": "Wi-Fi",
+      "breakfast": "Petit-déjeuner inclus",
+      "parking": "Parking",
+      "pool": "Piscine",
+      "kitchen": "Cuisine",
+      "ac": "Climatisation",
+      "private_bathroom": "Salle de bain privée",
+      "pets": "Animaux acceptés",
+      "washing_machine": "Lave-linge",
+      "accessible": "Accessible"
+    },
     "travelStyle": {
       "adventurer": "Aventurier",
       "explorer": "Explorateur",
@@ -672,7 +697,18 @@
     "seatsLine": "Organisateur + {joined} inscrits · {spots}",
     "yourTrip": "Votre voyage",
     "manage": "Gérer vos voyages",
-    "memberPage": "Page du membre"
+    "memberPage": "Page du membre",
+    "accommodation": {
+      "title": "Hébergement",
+      "type": "Type",
+      "stars": "Étoiles",
+      "starsValue": "{count, plural, one {# étoile} other {# étoiles}}",
+      "roomType": "Chambre",
+      "facilities": "Équipements",
+      "location": "Lieu",
+      "link": "Lien",
+      "own": "Chacun organise son propre hébergement"
+    }
   },
   "organizer": {
     "createTrip": {
@@ -703,6 +739,15 @@
       "transport": "Transport",
       "theme": "Thème / description",
       "themePlaceholder": "Voyage culturel, randonnée en montagne, city break…",
+      "accommodation": "Hébergement (facultatif)",
+      "accommodationType": "Type d'hébergement",
+      "stars": "Étoiles",
+      "roomType": "Type de chambre",
+      "facilities": "Équipements",
+      "location": "Lieu ou adresse",
+      "link": "Lien",
+      "linkHint": "Une page de réservation ou le site de l'établissement (http ou https)",
+      "notSpecified": "Non précisé",
       "choose": "Choisir…",
       "close": "Fermer"
     },

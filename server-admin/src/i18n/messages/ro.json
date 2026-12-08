@@ -417,6 +417,31 @@
     }
   },
   "enums": {
+    "accommodationType": {
+      "hotel": "Hotel",
+      "apartment": "Apartament",
+      "guesthouse": "Pensiune",
+      "hostel": "Hostel",
+      "camping": "Camping",
+      "own": "Fiecare se organizează singur"
+    },
+    "roomType": {
+      "single": "Cameră single",
+      "double": "Cameră dublă",
+      "shared": "Cameră comună"
+    },
+    "facility": {
+      "wifi": "Wi-Fi",
+      "breakfast": "Mic dejun inclus",
+      "parking": "Parcare",
+      "pool": "Piscină",
+      "kitchen": "Bucătărie",
+      "ac": "Aer condiționat",
+      "private_bathroom": "Baie privată",
+      "pets": "Animale permise",
+      "washing_machine": "Mașină de spălat",
+      "accessible": "Accesibil"
+    },
     "travelStyle": {
       "adventurer": "Aventurier",
       "explorer": "Explorator",
@@ -672,7 +697,18 @@
     "seatsLine": "Organizator + {joined} participanți · {spots}",
     "yourTrip": "Excursia ta",
     "manage": "Gestionează-ți excursiile",
-    "memberPage": "Pagina membrului"
+    "memberPage": "Pagina membrului",
+    "accommodation": {
+      "title": "Cazare",
+      "type": "Tip",
+      "stars": "Stele",
+      "starsValue": "{count, plural, one {# stea} few {# stele} other {# de stele}}",
+      "roomType": "Cameră",
+      "facilities": "Facilități",
+      "location": "Locație",
+      "link": "Link",
+      "own": "Fiecare își organizează singur cazarea"
+    }
   },
   "organizer": {
     "createTrip": {
@@ -703,6 +739,15 @@
       "transport": "Transport",
       "theme": "Temă / descriere",
       "themePlaceholder": "Excursie culturală, drumeție la munte, city break…",
+      "accommodation": "Cazare (opțional)",
+      "accommodationType": "Tip de cazare",
+      "stars": "Stele",
+      "roomType": "Tip de cameră",
+      "facilities": "Facilități",
+      "location": "Locație sau adresă",
+      "link": "Link",
+      "linkHint": "O pagină de rezervare sau site-ul unității (http sau https)",
+      "notSpecified": "Nespecificat",
       "choose": "Alege…",
       "close": "Închide"
     },

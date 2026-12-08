@@ -3,10 +3,25 @@
 
 import type { AuditEventRow } from "./audit";
 import type { PageMeta } from "./pagination";
-import type { AccountGender, TravelStyle } from "../lib/validators";
+import type {
+  AccommodationFacility,
+  AccommodationType,
+  AccountGender,
+  RoomType,
+  TravelStyle,
+} from "../lib/validators";
 
 /** What the signed-in viewer can do with a feed trip. */
 export type JoinState = "join" | "requested" | "declined" | "joined" | "full" | "wrong_gender";
+
+export type TripAccommodation = {
+  type: AccommodationType | null;
+  stars: number | null;
+  roomType: RoomType | null;
+  facilities: AccommodationFacility[];
+  location: string | null;
+  link: string | null;
+};
 
 export type FeedTrip = {
   id: string;
@@ -29,6 +44,8 @@ export type FeedTrip = {
   organizerId: string;
   organizerRating: OrganizerRatingSummary;
   photoUrl: string | null;
+  /** Only present on the single-trip read (`getPublicTrip`), never in feed lists. */
+  accommodation?: TripAccommodation;
   /** Only present when the request has a session. */
   viewerState?: JoinState;
 };
@@ -49,6 +66,12 @@ export type OrganizerTrip = {
   status: string;
   createdAt: string;
   photoUrl: string | null;
+  accommodationType: AccommodationType | null;
+  accommodationStars: number | null;
+  accommodationRoomType: RoomType | null;
+  accommodationFacilities: AccommodationFacility[];
+  accommodationLocation: string | null;
+  accommodationLink: string | null;
   joined: number;
   pending: number;
 };

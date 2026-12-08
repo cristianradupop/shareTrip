@@ -10,6 +10,7 @@ import {
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
+import type { AccommodationFacility, AccommodationType, RoomType } from "../../lib/validators";
 import { user } from "./auth";
 
 // Group gender preference of a trip (see "Trip details" in the spec).
@@ -49,6 +50,17 @@ export const trips = pgTable(
     createdAt: timestamp("created_at").defaultNow().notNull(),
     // Public Supabase Storage URL of the cover photo; null = automatic photo.
     photoUrl: text("photo_url"),
+    // Optional accommodation details; values are checked by zod (lib/validators.ts), not by the database.
+    accommodationType: text("accommodation_type").$type<AccommodationType>(),
+    accommodationStars: integer("accommodation_stars"),
+    accommodationRoomType: text("accommodation_room_type").$type<RoomType>(),
+    accommodationFacilities: text("accommodation_facilities")
+      .array()
+      .$type<AccommodationFacility[]>()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    accommodationLocation: text("accommodation_location"),
+    accommodationLink: text("accommodation_link"),
   },
   (t) => [
     index("trips_departure_idx").on(t.departureDate, t.id),

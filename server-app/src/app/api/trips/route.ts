@@ -4,7 +4,7 @@ import { buildEvent, recordEvent, tripSubject } from "@/lib/audit";
 import { checkSameOrigin, jsonError, requireMultipart, requireApiUser } from "@/lib/api-auth";
 import { deleteTripPhoto, uploadTripPhoto } from "@/lib/storage";
 import { readTripForm } from "@/lib/trip-upload";
-import { TRIP_PHOTO_REQUIRED } from "@/lib/validators";
+import { TRIP_PHOTO_REQUIRED, toAccommodationColumns } from "@/lib/validators";
 
 export async function POST(req: Request) {
   const crossOrigin = checkSameOrigin(req);
@@ -42,6 +42,7 @@ export async function POST(req: Request) {
           transport: t.transport,
           theme: t.theme,
           photoUrl: photo.url,
+          ...toAccommodationColumns(t),
         })
         .returning({ id: trips.id });
       await recordEvent(

@@ -20,9 +20,46 @@ const trip: OrganizerTrip = {
   joined: 2,
   pending: 0,
   photoUrl: null,
+  accommodationType: null,
+  accommodationStars: null,
+  accommodationRoomType: null,
+  accommodationFacilities: [],
+  accommodationLocation: null,
+  accommodationLink: null,
+};
+
+const fullAcc: Partial<OrganizerTrip> = {
+  accommodationType: "hotel",
+  accommodationStars: 4,
+  accommodationRoomType: "double",
+  accommodationFacilities: ["wifi", "pool"],
+  accommodationLocation: "Rua Augusta 1",
+  accommodationLink: "https://example.com/h",
 };
 
 describe("toTripFormValues", () => {
+  it("maps null accommodation columns to empty strings and no facilities", () => {
+    expect(toTripFormValues(trip)).toMatchObject({
+      accommodationType: "",
+      accommodationStars: "",
+      accommodationRoomType: "",
+      accommodationFacilities: [],
+      accommodationLocation: "",
+      accommodationLink: "",
+    });
+  });
+
+  it("maps a full accommodation to the form values, stars as a string", () => {
+    expect(toTripFormValues({ ...trip, ...fullAcc })).toMatchObject({
+      accommodationType: "hotel",
+      accommodationStars: "4",
+      accommodationRoomType: "double",
+      accommodationFacilities: ["wifi", "pool"],
+      accommodationLocation: "Rua Augusta 1",
+      accommodationLink: "https://example.com/h",
+    });
+  });
+
   it("maps every form field and keeps budget and currency strings", () => {
     const v = toTripFormValues(trip);
     expect(v).toMatchObject({
@@ -64,9 +101,17 @@ describe("toTripFormData", () => {
   const values = toTripFormValues(trip);
   const jpg = new File([new Uint8Array([0xff, 0xd8, 0xff])], "c.jpg", { type: "image/jpeg" });
 
+  const ACCOMMODATION_KEYS = [
+    "accommodationType",
+    "accommodationStars",
+    "accommodationRoomType",
+    "accommodationLocation",
+    "accommodationLink",
+  ];
+
   it("contains every trip field as a string", () => {
     const f = toTripFormData(values, null);
-    for (const k of TRIP_FIELDS) expect(typeof f.get(k)).toBe("string");
+    for (const k of [...TRIP_FIELDS, ...ACCOMMODATION_KEYS]) expect(typeof f.get(k)).toBe("string");
     expect(f.get("destinationCity")).toBe("Mirissa");
     expect(f.get("maxTravelers")).toBe("6");
     expect(f.get("budgetEstimate")).toBe("1200.00");
@@ -83,8 +128,22 @@ describe("toTripFormData", () => {
     expect(f.get("photo")).toBeInstanceOf(File);
   });
 
-  it("carries no field besides the trip fields and photo", () => {
-    expect([...toTripFormData(values, jpg).keys()].sort()).toEqual([...TRIP_FIELDS, "photo"].sort());
+  it("carries no field besides the trip fields, accommodation fields and photo", () => {
+    expect([...new Set(toTripFormData(values, jpg).keys())].sort()).toEqual([...TRIP_FIELDS, ...ACCOMMODATION_KEYS, "photo"].sort());
+  });
+
+  it("repeats accommodationFacilities once per selected facility, not as a joined string", () => {
+    const v = toTripFormValues({ ...trip, ...fullAcc });
+    const f = toTripFormData(v, null);
+    expect(f.getAll("accommodationFacilities")).toEqual(["wifi", "pool"]);
+    expect(f.get("accommodationStars")).toBe("4");
+  });
+
+  it("sends no facility key when none is selected and empty strings for the other empty fields", () => {
+    const f = toTripFormData(values, null);
+    expect(f.getAll("accommodationFacilities")).toEqual([]);
+    expect(f.get("accommodationType")).toBe("");
+    expect(f.get("accommodationLink")).toBe("");
   });
 });
 
@@ -144,6 +203,24 @@ describe("feedTripToOrganizerTrip", () => {
 
   it("gives the edit form the same values as the organizer list does", () => {
     expect(toTripFormValues(feedTripToOrganizerTrip(feed))).toEqual(toTripFormValues(trip));
+  });
+  it("carries the accommodation of a public trip so editing does not wipe it", () => {
+    const t = feedTripToOrganizerTrip({
+      ...feed,
+      accommodation: { type: "hotel", stars: 4, roomType: "double", facilities: ["wifi", "pool"], location: "Rua Augusta 1", link: "https://example.com/h" },
+    });
+    expect(t).toMatchObject(fullAcc);
+    expect(toTripFormValues(t)).toEqual(toTripFormValues({ ...trip, ...fullAcc }));
+  });
+  it("gives empty accommodation when the feed trip has none", () => {
+    expect(feedTripToOrganizerTrip(feed)).toMatchObject({
+      accommodationType: null,
+      accommodationStars: null,
+      accommodationRoomType: null,
+      accommodationFacilities: [],
+      accommodationLocation: null,
+      accommodationLink: null,
+    });
   });
   it("keeps the id, the photo and the joined count (max travelers cannot go below it)", () => {
     const t = feedTripToOrganizerTrip({ ...feed, photoUrl: "https://x/trips/a.jpg" });

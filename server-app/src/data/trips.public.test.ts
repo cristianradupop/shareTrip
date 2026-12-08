@@ -104,6 +104,60 @@ describe("getPublicTrip", () => {
   });
 });
 
+describe("getPublicTrip accommodation", () => {
+  it("maps the accommodation columns to trip.accommodation", async () => {
+    seen.rows = [
+      {
+        ...row,
+        accommodationType: "hotel",
+        accommodationStars: 4,
+        accommodationRoomType: "double",
+        accommodationFacilities: ["wifi", "pool"],
+        accommodationLocation: "Rua Augusta 1",
+        accommodationLink: "https://example.com/h",
+      },
+    ];
+    const res = await getPublicTrip("t1");
+    expect(res?.trip.accommodation).toEqual({
+      type: "hotel",
+      stars: 4,
+      roomType: "double",
+      facilities: ["wifi", "pool"],
+      location: "Rua Augusta 1",
+      link: "https://example.com/h",
+    });
+  });
+
+  it("gives nulls and [] for a row without accommodation columns", async () => {
+    seen.rows = [row];
+    const res = await getPublicTrip("t1");
+    expect(res?.trip.accommodation).toEqual({ type: null, stars: null, roomType: null, facilities: [], location: null, link: null });
+  });
+
+  it("maps null columns and a null facilities array to nulls and []", async () => {
+    seen.rows = [
+      {
+        ...row,
+        accommodationType: null,
+        accommodationStars: null,
+        accommodationRoomType: null,
+        accommodationFacilities: null,
+        accommodationLocation: null,
+        accommodationLink: null,
+      },
+    ];
+    const res = await getPublicTrip("t1");
+    expect(res?.trip.accommodation).toEqual({ type: null, stars: null, roomType: null, facilities: [], location: null, link: null });
+  });
+
+  it("keeps the raw column names out of the trip", async () => {
+    seen.rows = [{ ...row, accommodationType: "hotel", accommodationFacilities: ["wifi"] }];
+    const res = await getPublicTrip("t1");
+    expect(res?.trip).not.toHaveProperty("accommodationType");
+    expect(res?.trip).not.toHaveProperty("accommodationFacilities");
+  });
+});
+
 describe("getTripParticipants", () => {
   const member = { id: "u2", name: "Ion P.", image: null, verified: true, travelStyles: ["budget"] };
 

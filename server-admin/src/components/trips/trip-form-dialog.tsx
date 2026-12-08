@@ -21,9 +21,15 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { cn } from "cn";
 import {
+  ACCOMMODATION_FACILITIES,
+  ACCOMMODATION_LINK_MAX,
+  ACCOMMODATION_LOCATION_MAX,
+  ACCOMMODATION_TYPES,
   CURRENCIES,
   GENDER_OPTIONS,
+  ROOM_TYPES,
   TRANSPORT_OPTIONS,
   TRIP_PHOTO_REQUIRED,
   tripSchema,
@@ -32,6 +38,9 @@ import {
 } from "server-app/shared";
 import { enumLabel } from "@/i18n/enum-label";
 import { photoFileError, returnDateError } from "@/lib/trip-form";
+
+const NOT_SPECIFIED = "__none";
+const STAR_VALUES = ["1", "2", "3", "4", "5"] as const;
 
 export type TripFormDialogProps = {
   open: boolean;
@@ -92,6 +101,7 @@ function TripForm({
 }: TripFormDialogProps & { onCloseRequestChange: (fn: (() => void) | null) => void }) {
   const t = useTranslations("organizer.tripForm");
   const tEnums = useTranslations("enums");
+  const tAcc = useTranslations("trip.accommodation");
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false); // highlight all invalid fields after a click on the disabled button
@@ -104,6 +114,7 @@ function TripForm({
     register,
     control,
     handleSubmit,
+    setValue,
     formState: { errors, isValid, isDirty, touchedFields, isSubmitting },
   } = useForm<TripFormInput, unknown, TripInput>({
     resolver: zodResolver(tripSchema),
@@ -113,6 +124,7 @@ function TripForm({
 
   const [departureValue, returnValue] = useWatch({ control, name: ["departureDate", "returnDate"] });
   const dateError = returnDateError(departureValue, returnValue);
+  const accommodationType = useWatch({ control, name: "accommodationType" });
 
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
 
@@ -163,6 +175,53 @@ function TripForm({
           <Select items={items} value={field.value || null} onValueChange={(v) => field.onChange(v ?? "")}>
             <SelectTrigger id={name} className="w-full" aria-invalid={invalid(name)} onBlur={field.onBlur} data-track={`trip-form-${name}`}>
               <SelectValue placeholder={t("choose")} />
+            </SelectTrigger>
+            <SelectContent>
+              {items.map((o) => (
+                <SelectItem key={o.value} value={o.value}>
+                  {o.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
+      />
+    );
+  };
+
+  // A select with a "Not specified" item that stores "" (the item value is a sentinel, because Base UI treats "" as no selection).
+  const optionalSelect = (
+    name: "accommodationType" | "accommodationStars" | "accommodationRoomType",
+    values: readonly string[],
+    kind: "accommodationType" | "roomType" | null,
+  ) => {
+    const items = [
+      { value: NOT_SPECIFIED, label: t("notSpecified") },
+      ...values.map((v) => ({ value: v, label: kind ? enumLabel(tEnums, kind, v) : `${"★".repeat(Number(v))} · ${tAcc("starsValue", { count: Number(v) })}` })),
+    ];
+    return (
+      <Controller
+        control={control}
+        name={name}
+        render={({ field }) => (
+          <Select
+            items={items}
+            value={String(field.value ?? "") || NOT_SPECIFIED}
+            onValueChange={(v) => {
+              const next = !v || v === NOT_SPECIFIED ? "" : v;
+              field.onChange(next);
+              if (name === "accommodationType" && next === "own") {
+                // The other accommodation fields are hidden for "own": clear them so a hidden invalid value cannot block saving.
+                setValue("accommodationStars", "", { shouldDirty: true, shouldValidate: true });
+                setValue("accommodationRoomType", "", { shouldDirty: true, shouldValidate: true });
+                setValue("accommodationFacilities", [], { shouldDirty: true, shouldValidate: true });
+                setValue("accommodationLocation", "", { shouldDirty: true, shouldValidate: true });
+                setValue("accommodationLink", "", { shouldDirty: true, shouldValidate: true });
+              }
+            }}
+          >
+            <SelectTrigger id={name} className="w-full" aria-invalid={invalid(name)} onBlur={field.onBlur} data-track={`trip-form-${name}`}>
+              <SelectValue />
             </SelectTrigger>
             <SelectContent>
               {items.map((o) => (
@@ -280,6 +339,64 @@ function TripForm({
             <FormField label={t("theme")} htmlFor="theme" error={err("theme")} invalid={invalid("theme")}>
               <Textarea id="theme" rows={3} placeholder={t("themePlaceholder")} aria-invalid={invalid("theme")} {...register("theme")} />
             </FormField>
+
+            <fieldset className="space-y-4 border-t pt-4">
+              <legend className="sr-only">{t("accommodation")}</legend>
+              <p aria-hidden className="text-sm font-semibold">{t("accommodation")}</p>
+              <FormField label={t("accommodationType")} htmlFor="accommodationType" error={err("accommodationType")} invalid={invalid("accommodationType")}>
+                {optionalSelect("accommodationType", ACCOMMODATION_TYPES, "accommodationType")}
+              </FormField>
+              {accommodationType !== "own" && (
+                <>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <FormField label={t("stars")} htmlFor="accommodationStars" error={err("accommodationStars")} invalid={invalid("accommodationStars")}>
+                      {optionalSelect("accommodationStars", STAR_VALUES, null)}
+                    </FormField>
+                    <FormField label={t("roomType")} htmlFor="accommodationRoomType" error={err("accommodationRoomType")} invalid={invalid("accommodationRoomType")}>
+                      {optionalSelect("accommodationRoomType", ROOM_TYPES, "roomType")}
+                    </FormField>
+                  </div>
+                  <div role="group" aria-labelledby="accommodation-facilities-label" className="space-y-2">
+                    <p id="accommodation-facilities-label" className="text-sm font-medium">{t("facilities")}</p>
+                    <Controller
+                      control={control}
+                      name="accommodationFacilities"
+                      render={({ field }) => {
+                        const chosen = field.value ?? [];
+                        return (
+                          <div className="flex flex-wrap gap-2">
+                            {ACCOMMODATION_FACILITIES.map((facility) => {
+                              const selected = chosen.includes(facility);
+                              return (
+                                <button
+                                  key={facility}
+                                  type="button"
+                                  aria-pressed={selected}
+                                  data-track={`trip-form-facility-${facility}`}
+                                  onClick={() => field.onChange(ACCOMMODATION_FACILITIES.filter((f) => (f === facility ? !selected : chosen.includes(f))))}
+                                  className={cn(
+                                    "rounded-full border px-3.5 py-1.5 text-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                                    selected ? "border-primary bg-primary text-primary-foreground" : "bg-transparent hover:bg-muted",
+                                  )}
+                                >
+                                  {enumLabel(tEnums, "facility", facility)}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        );
+                      }}
+                    />
+                  </div>
+                  <FormField label={t("location")} htmlFor="accommodationLocation" error={err("accommodationLocation")} invalid={invalid("accommodationLocation")}>
+                    <Input id="accommodationLocation" maxLength={ACCOMMODATION_LOCATION_MAX} data-track="trip-form-accommodationLocation" aria-invalid={invalid("accommodationLocation")} {...register("accommodationLocation")} />
+                  </FormField>
+                  <FormField label={t("link")} htmlFor="accommodationLink" error={err("accommodationLink")} invalid={invalid("accommodationLink")} hint={t("linkHint")}>
+                    <Input id="accommodationLink" type="url" inputMode="url" maxLength={ACCOMMODATION_LINK_MAX} placeholder="https://" data-track="trip-form-accommodationLink" aria-invalid={invalid("accommodationLink")} {...register("accommodationLink")} />
+                  </FormField>
+                </>
+              )}
+            </fieldset>
 
             </div>
           </div>

@@ -152,6 +152,58 @@ describe("PATCH /api/trips/[id]", () => {
   });
 });
 
+describe("PATCH /api/trips/[id] accommodation", () => {
+  const full = {
+    accommodationType: "hotel",
+    accommodationStars: 4,
+    accommodationRoomType: "double",
+    accommodationFacilities: ["pool", "wifi"],
+    accommodationLocation: "Rua Augusta 1",
+    accommodationLink: "https://example.com/h",
+  };
+
+  it("sets the accommodation columns, facilities in canonical order", async () => {
+    expect((await call(body(full))).status).toBe(200);
+    expect(state.sets[0]).toMatchObject({ ...full, accommodationFacilities: ["wifi", "pool"] });
+  });
+
+  it("clears the accommodation (nulls and []) when no key is sent", async () => {
+    await call(body());
+    expect(state.sets[0]).toMatchObject({
+      accommodationType: null,
+      accommodationStars: null,
+      accommodationRoomType: null,
+      accommodationFacilities: [],
+      accommodationLocation: null,
+      accommodationLink: null,
+    });
+  });
+
+  it("stores only the type for 'own'", async () => {
+    await call(body({ ...full, accommodationType: "own" }));
+    expect(state.sets[0]).toMatchObject({
+      accommodationType: "own",
+      accommodationStars: null,
+      accommodationRoomType: null,
+      accommodationFacilities: [],
+      accommodationLocation: null,
+      accommodationLink: null,
+    });
+  });
+
+  it("returns 400 for a javascript: link without writing", async () => {
+    const res = await call(body({ accommodationLink: "javascript:alert(1)" }));
+    expect(res.status).toBe(400);
+    expect(state.updates).toHaveLength(0);
+  });
+
+  it("returns 400 for stars 0 and an unknown room type without writing", async () => {
+    expect((await call(body({ accommodationStars: 0 }))).status).toBe(400);
+    expect((await call(body({ accommodationRoomType: "suite" }))).status).toBe(400);
+    expect(state.updates).toHaveLength(0);
+  });
+});
+
 describe("PATCH /api/trips/[id] photo", () => {
   const OLD = `${BASE}/trips/old.jpg`;
 

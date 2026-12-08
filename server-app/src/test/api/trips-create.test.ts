@@ -141,6 +141,87 @@ describe("POST /api/trips with a photo", () => {
   });
 });
 
+describe("POST /api/trips accommodation", () => {
+  const NONE = {
+    accommodationType: null,
+    accommodationStars: null,
+    accommodationRoomType: null,
+    accommodationFacilities: [],
+    accommodationLocation: null,
+    accommodationLink: null,
+  };
+
+  it("inserts the accommodation columns, facilities in canonical order", async () => {
+    const res = await create(
+      fields({
+        accommodationType: "hotel",
+        accommodationStars: 4,
+        accommodationRoomType: "double",
+        accommodationFacilities: ["pool", "wifi"],
+        accommodationLocation: "Rua Augusta 1",
+        accommodationLink: "https://example.com/h",
+      }),
+      jpgFile(),
+    );
+    expect(res.status).toBe(200);
+    expect(tripInserts()[0].values).toMatchObject({
+      accommodationType: "hotel",
+      accommodationStars: 4,
+      accommodationRoomType: "double",
+      accommodationFacilities: ["wifi", "pool"],
+      accommodationLocation: "Rua Augusta 1",
+      accommodationLink: "https://example.com/h",
+    });
+  });
+
+  it("inserts nulls and [] when no accommodation key is sent", async () => {
+    expect((await create(fields(), jpgFile())).status).toBe(200);
+    expect(tripInserts()[0].values).toMatchObject(NONE);
+  });
+
+  it("inserts nulls and [] for empty strings", async () => {
+    await create(
+      fields({ accommodationType: "", accommodationStars: "", accommodationRoomType: "", accommodationLocation: "", accommodationLink: "" }),
+      jpgFile(),
+    );
+    expect(tripInserts()[0].values).toMatchObject(NONE);
+  });
+
+  it("stores only the type for 'own', whatever else was sent", async () => {
+    await create(
+      fields({
+        accommodationType: "own",
+        accommodationStars: 5,
+        accommodationRoomType: "single",
+        accommodationFacilities: ["wifi"],
+        accommodationLocation: "x",
+        accommodationLink: "https://example.com",
+      }),
+      jpgFile(),
+    );
+    expect(tripInserts()[0].values).toMatchObject({ ...NONE, accommodationType: "own" });
+  });
+
+  it.each([
+    ["a javascript: link", { accommodationLink: "javascript:alert(1)" }],
+    ["an unknown type", { accommodationType: "castle" }],
+    ["stars 6", { accommodationStars: 6 }],
+    ["an unknown facility", { accommodationFacilities: ["jacuzzi"] }],
+  ])("returns 400 for %s, with no upload and no insert", async (_n, extra) => {
+    const res = await create(fields(extra), jpgFile());
+    expect(res.status).toBe(400);
+    expect(sb.upload).not.toHaveBeenCalled();
+    expect(tripInserts()).toHaveLength(0);
+  });
+
+  it("keeps a single trip.created event without accommodation field names", async () => {
+    await create(fields({ accommodationType: "hotel", accommodationFacilities: ["wifi"] }), jpgFile());
+    const evs = events();
+    expect(evs).toHaveLength(1);
+    expect(evs[0]).toMatchObject({ action: "trip.created" });
+  });
+});
+
 describe("POST /api/trips guards", () => {
   it("returns 401 without a session and uploads nothing", async () => {
     state.session = null;
