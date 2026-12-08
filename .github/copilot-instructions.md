@@ -1,6 +1,6 @@
 # Copilot instructions
 
-TripTogether (package `tripshare`): Next.js 16 / React 19 course project, demoed live. The team prefers answers in Romanian.
+ShareTrip (package `tripshare`): Next.js 16 / React 19 course project, demoed live. The team prefers answers in Romanian.
 
 ## FIRST STEP of every task (before creating or editing ANY file)
 
