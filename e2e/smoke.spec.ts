@@ -64,7 +64,9 @@ test("the eye button on the login form shows and hides the password", async ({ p
 
 test("signup has a Confirm password field", async ({ page }) => {
   await page.goto("/signup");
-  await expect(page.getByLabel("Confirm password", { exact: true })).toBeVisible();
+  const field = page.getByLabel(/^Confirm password\s*\*$/);
+  await expect(field).toBeVisible();
+  await expect(field).toHaveAccessibleName("Confirm password");
 });
 
 test("POST /api/profile/password with a foreign Origin is refused with 403", async ({ request }) => {
