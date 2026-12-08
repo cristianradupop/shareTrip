@@ -107,7 +107,7 @@
     "faq": {
       "join": { "q": "Cum mă alătur unei excursii?", "a": "Deschide o excursie și trimite o cerere de alăturare. Când organizatorul o aprobă, devii membru și te poți coordona cu grupul în Mesaje." },
       "booking": { "q": "ShareTrip rezervă zboruri sau hoteluri?", "a": "Nu. Aplicația te pune în legătură cu parteneri de drum și te ajută să planifici. Călătorii își rezervă împreună zborurile și cazarea." },
-      "verify": { "q": "Cum primesc insigna de verificare?", "a": "Încarcă o fotografie a cărții de identitate sau a pașaportului în Profil. După verificare primești insigna Utilizator verificat." },
+      "verify": { "q": "Cum primesc insigna de verificare?", "a": "Încarcă o fotografie a cărții de identitate sau a pașaportului în Profil; este opțional și o poți șterge oricând. După ce trece verificările automate (zona care poate fi citită automat este validă, documentul nu este expirat, iar numele corespunde contului), primești insigna Utilizator verificat. Insigna nu constituie o garanție privind identitatea sau comportamentul persoanei, așa că folosește-ți întotdeauna propria judecată înainte de a călători cu alți utilizatori." },
       "ratings": { "q": "Cum funcționează notele organizatorilor?", "a": "Participanții pot nota un organizator după ce excursia a început. Media notelor apare lângă organizator." }
     },
     "copyEmail": "Copiază e-mailul",
@@ -158,6 +158,7 @@
     "viewTrip": "Vezi excursia către {city}, {country}",
     "estimatedBudget": "buget estimat",
     "verifiedUser": "Utilizator verificat",
+    "verifiedUserHint": "Documentul a trecut verificările automate (zona care poate fi citită automat este validă, documentul nu este expirat, iar numele corespunde contului). Nu constituie o garanție privind identitatea sau comportamentul persoanei: folosește-ți propria judecată înainte de a călători cu alți utilizatori.",
     "coverAlt": "Fotografie din excursia la {city}",
     "coverAltAuto": "Fotografie de călătorie pentru {city}"
   },
@@ -219,7 +220,7 @@
       "idChoose": "Alege documentul",
       "idChange": "Schimbă documentul",
       "idRemove": "Elimină",
-      "idHint": "JPG sau PNG. Folosit doar pentru a-ți verifica identitatea. Doar tu îl poți vedea. Adaugă-l pentru a primi insigna de utilizator verificat.",
+      "idHint": "Opțional, dar recomandat. Verificarea identității contribuie la încrederea și siguranța în cadrul călătoriilor de grup: organizatorii și ceilalți participanți pot vedea că profilul tău a fost verificat. Încărcarea documentului este voluntară și se face pe baza consimțământului tău, pe care îl poți retrage oricând, ștergând documentul din Editare profil. Fără document, contul funcționează integral, dar fără insigna „Utilizator verificat”. Imaginea este folosită exclusiv pentru verificare și nu este vizibilă altor utilizatori. Formate acceptate: JPG sau PNG. Detalii în <privacy>Politica de confidențialitate</privacy>.",
       "idType": "Documentul trebuie să fie o imagine JPG sau PNG",
       "idRead": "Nu am putut citi această imagine. Încearcă alt fișier sau continuă fără el",
       "submit": "Creează contul",
@@ -389,7 +390,7 @@
       "statusValid": "{doc} ({country}), valabil până la {date}.",
       "statusExpired": "{doc} ({country}), expirat la {date}.",
       "expiredHint": "Încarcă un document nou pentru a fi verificat din nou.",
-      "intro": "Adaugă o carte de identitate sau un pașaport pentru a primi insigna Utilizator verificat. Este opțional. Se folosește doar pentru a-ți verifica identitatea. Doar tu îl poți vedea.",
+      "intro": "Verificarea identității este opțională, dar contribuie semnificativ la credibilitatea profilului tău și la siguranța participării la călătorii. Organizatorii pot ține cont de ea atunci când analizează cererile de alăturare. Documentul este prelucrat pe baza consimțământului tău, exclusiv pentru verificare, iar imaginea nu este vizibilă altor utilizatori. Poți șterge documentul oricând; în acest caz, insigna „Utilizator verificat” este eliminată.",
       "upload": "Încarcă documentul",
       "replace": "Înlocuiește documentul",
       "view": "Vezi documentul",
@@ -839,7 +840,7 @@
     "chatHeading": "Mesajele din chatul excursiei",
     "chatBody": "Mesajele pe care le trimiți în chaturile de grup ale excursiilor și în chaturile directe (text, expeditor, ora trimiterii) și momentul ultimei citiri a fiecărei conversații. Sunt vizibile pentru ceilalți participanți la conversație, nu pot fi editate sau șterse și se păstrează până la ștergerea contului tău, când sunt șterse și ele. Jurnalul de audit înregistrează că a fost început un chat direct, niciodată ce s-a spus.",
     "idHeading": "Documente de identitate (opțional)",
-    "idBody": "Poți adăuga o fotografie a cărții de identitate sau a pașaportului, la înregistrare sau mai târziu în Editare profil, pentru a primi insigna de utilizator verificat. Imaginea este citită doar pe serverul nostru (OCR) pentru a verifica dacă liniile care pot fi citite automat sunt valide, documentul nu a expirat și numele corespunde contului tău. Este stocată într-un spațiu privat și doar tu o poți vedea, prin linkuri cu valabilitate scurtă. Adminii văd doar starea, tipul documentului și data expirării, niciodată imaginea. Stocăm aceste câmpuri: tipul documentului, țara emitentă, data expirării, numele tău așa cum este citit din document și data verificării. Numărul documentului nu este stocat ca un câmp, ci doar ca hash cu cheie, pentru a împiedica folosirea aceluiași document de mai multe conturi; nici codul numeric personal (CNP) nu este stocat ca un câmp. Imaginea încărcată le conține însă și este păstrată privat până când ștergi documentul din Editare profil sau până la ștergerea contului tău.",
+    "idBody": "Poți adăuga o fotografie a cărții de identitate sau a pașaportului, la înregistrare sau mai târziu în Editare profil, pentru a primi insigna de utilizator verificat. Imaginea este citită doar pe serverul nostru (OCR) pentru a verifica dacă liniile care pot fi citite automat sunt valide, documentul nu a expirat și numele corespunde contului tău. Este stocată într-un spațiu privat și doar tu o poți vedea, prin linkuri cu valabilitate scurtă. Adminii văd doar starea, tipul documentului și data expirării, niciodată imaginea. Stocăm aceste câmpuri: tipul documentului, țara emitentă, data expirării, numele tău așa cum este citit din document și data verificării. Numărul documentului nu este stocat ca un câmp, ci doar ca hash cu cheie, pentru a împiedica folosirea aceluiași document de mai multe conturi; nici codul numeric personal (CNP) nu este stocat ca un câmp. Imaginea încărcată le conține însă și este păstrată privat până când ștergi documentul din Editare profil sau până la ștergerea contului tău. Temeiul prelucrării este consimțământul tău (art. 6 alin. (1) lit. (a) GDPR), pe care îl poți retrage oricând, ștergând documentul, fără a afecta legalitatea prelucrării efectuate înainte de retragere.",
     "securityHeading": "Date de securitate",
     "securityBody": "Fiecare sesiune de autentificare stochează adresa ta IP și user agent-ul. Contoarele de limitare a cererilor asociate adresei tale IP (autentificare, înregistrare) sunt șterse la următoarea curățare, după 24 de ore de inactivitate (curățarea rulează când sosesc date de analiză, așa că într-o zi liniștită poate dura mai mult); cheile de limitare ale analizei sunt hash-uite. Un jurnal de audit înregistrează modificările conturilor și ale excursiilor.",
     "resetHeading": "Resetarea parolei",

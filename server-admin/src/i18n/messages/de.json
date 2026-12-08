@@ -107,7 +107,7 @@
     "faq": {
       "join": { "q": "Wie nehme ich an einer Reise teil?", "a": "Öffne eine Reise und sende eine Beitrittsanfrage. Sobald der Organisator zustimmt, bist du Mitglied und kannst dich mit der Gruppe unter Nachrichten abstimmen." },
       "booking": { "q": "Bucht ShareTrip Flüge oder Hotels?", "a": "Nein. Die Plattform bringt Reisebegleiter zusammen und hilft bei der Planung. Flüge und Unterkünfte buchen die Reisenden gemeinsam selbst." },
-      "verify": { "q": "Wie werde ich verifiziert?", "a": "Lade im Profil ein Foto deines Ausweises oder Reisepasses hoch. Nach der Prüfung erhältst du das Abzeichen Verifizierter Nutzer." },
+      "verify": { "q": "Wie werde ich verifiziert?", "a": "Lade im Profil ein Foto deines Ausweises oder Reisepasses hoch; das ist optional und du kannst es jederzeit löschen. Sobald es die automatischen Prüfungen besteht (gültige maschinenlesbare Zone, nicht abgelaufen, Name stimmt mit deinem Konto überein), erhältst du das Abzeichen Verifizierter Nutzer. Das Abzeichen ist keine Garantie für die Identität oder das Verhalten einer Person, verlass dich also immer auf dein eigenes Urteil, bevor du mit anderen Nutzern reist." },
       "ratings": { "q": "Wie funktionieren die Bewertungen der Organisatoren?", "a": "Teilnehmende können einen Organisator bewerten, sobald die Reise begonnen hat. Die Durchschnittsnote steht neben dem Organisator." }
     },
     "copyEmail": "E-Mail kopieren",
@@ -158,6 +158,7 @@
     "viewTrip": "Reise nach {city}, {country} ansehen",
     "estimatedBudget": "geschätztes Budget",
     "verifiedUser": "Verifizierter Nutzer",
+    "verifiedUserHint": "Das Dokument hat die automatischen Prüfungen bestanden (gültige maschinenlesbare Zone, nicht abgelaufen, Name stimmt mit dem Konto überein). Dies ist keine Garantie für die Identität oder das Verhalten der Person: Verlass dich auf dein eigenes Urteil, bevor du mit anderen Nutzern reist.",
     "coverAlt": "Foto der Reise nach {city}",
     "coverAltAuto": "Reisefoto für {city}"
   },
@@ -219,7 +220,7 @@
       "idChoose": "Dokument auswählen",
       "idChange": "Dokument ändern",
       "idRemove": "Entfernen",
-      "idHint": "JPG oder PNG. Wird nur zur Überprüfung deiner Identität verwendet. Nur du kannst es sehen. Füge es hinzu, um das Abzeichen Verifizierter Nutzer zu erhalten.",
+      "idHint": "Optional, aber empfohlen. Die Identitätsprüfung stärkt Vertrauen und Sicherheit bei Gruppenreisen: Organisatoren und andere Reisende sehen, dass dein Profil verifiziert wurde. Das Hochladen eines Dokuments ist freiwillig und beruht auf deiner Einwilligung, die du jederzeit widerrufen kannst, indem du das Dokument unter Profil bearbeiten löschst. Ohne Dokument funktioniert dein Konto vollständig, nur ohne das Abzeichen Verifizierter Nutzer. Das Bild wird ausschließlich zur Prüfung verwendet und ist für andere Nutzer nicht sichtbar. Erlaubte Formate: JPG oder PNG. Details in der <privacy>Datenschutzerklärung</privacy>.",
       "idType": "Das Dokument muss ein JPG- oder PNG-Bild sein",
       "idRead": "Wir konnten dieses Bild nicht lesen. Probiere eine andere Datei aus oder fahre ohne sie fort",
       "submit": "Konto erstellen",
@@ -389,7 +390,7 @@
       "statusValid": "{doc} ({country}), gültig bis {date}.",
       "statusExpired": "{doc} ({country}), abgelaufen am {date}.",
       "expiredHint": "Lade ein neues Dokument hoch, um erneut verifiziert zu werden.",
-      "intro": "Füge einen Personalausweis oder Reisepass hinzu, um das Abzeichen Verifizierter Nutzer zu erhalten. Das ist optional. Wird nur zur Prüfung deiner Identität verwendet. Nur du kannst es sehen.",
+      "intro": "Die Identitätsprüfung ist optional, trägt aber erheblich zur Glaubwürdigkeit deines Profils und zur Sicherheit bei der Teilnahme an Reisen bei. Organisatoren können sie bei der Prüfung von Beitrittsanfragen berücksichtigen. Das Dokument wird auf Grundlage deiner Einwilligung und ausschließlich zur Prüfung verarbeitet; das Bild ist für andere Nutzer nicht sichtbar. Du kannst das Dokument jederzeit löschen; das Abzeichen Verifizierter Nutzer wird dann entfernt.",
       "upload": "Dokument hochladen",
       "replace": "Dokument ersetzen",
       "view": "Dokument ansehen",
@@ -839,7 +840,7 @@
     "chatHeading": "Nachrichten im Reise-Chat",
     "chatBody": "Die Nachrichten, die du in Reise-Gruppenchats und Direktchats sendest (Text, Absender, Sendezeit), und der Zeitpunkt, zu dem du jede Unterhaltung zuletzt gelesen hast. Sie sind für die anderen Teilnehmer dieser Unterhaltung sichtbar, können nicht bearbeitet oder gelöscht werden und werden bis zur Löschung deines Kontos gespeichert; dann werden sie ebenfalls gelöscht. Das Audit-Protokoll hält fest, dass ein Direktchat gestartet wurde, nie jedoch, was gesagt wurde.",
     "idHeading": "Ausweisdokumente (optional)",
-    "idBody": "Du kannst ein Foto deines Personalausweises oder Reisepasses hinzufügen, bei der Registrierung oder später unter Profil bearbeiten, um das Abzeichen Verifizierter Nutzer zu erhalten. Das Bild wird nur auf unserem Server gelesen (OCR), um zu prüfen, ob die maschinenlesbaren Zeilen gültig sind, das Dokument nicht abgelaufen ist und der Name zu deinem Konto passt. Es wird in einem privaten Speicher abgelegt und nur du kannst es über kurzlebige Links sehen. Admins sehen nur den Status, die Dokumentart und das Ablaufdatum, nie das Bild. Wir speichern diese Felder: die Dokumentart, das Ausstellungsland, das Ablaufdatum, deinen Namen, wie er im Dokument steht, und das Datum der Verifizierung. Die Dokumentnummer wird nicht als Feld gespeichert, sondern nur als Hash mit Schlüssel, damit dasselbe Dokument nicht für mehrere Konten verwendet werden kann; auch die Personenkennzahl (CNP) wird nicht als Feld gespeichert. Das hochgeladene Bild selbst zeigt sie jedoch und wird privat aufbewahrt, bis du das Dokument unter Profil bearbeiten entfernst oder dein Konto gelöscht wird.",
+    "idBody": "Du kannst ein Foto deines Personalausweises oder Reisepasses hinzufügen, bei der Registrierung oder später unter Profil bearbeiten, um das Abzeichen Verifizierter Nutzer zu erhalten. Das Bild wird nur auf unserem Server gelesen (OCR), um zu prüfen, ob die maschinenlesbaren Zeilen gültig sind, das Dokument nicht abgelaufen ist und der Name zu deinem Konto passt. Es wird in einem privaten Speicher abgelegt und nur du kannst es über kurzlebige Links sehen. Admins sehen nur den Status, die Dokumentart und das Ablaufdatum, nie das Bild. Wir speichern diese Felder: die Dokumentart, das Ausstellungsland, das Ablaufdatum, deinen Namen, wie er im Dokument steht, und das Datum der Verifizierung. Die Dokumentnummer wird nicht als Feld gespeichert, sondern nur als Hash mit Schlüssel, damit dasselbe Dokument nicht für mehrere Konten verwendet werden kann; auch die Personenkennzahl (CNP) wird nicht als Feld gespeichert. Das hochgeladene Bild selbst zeigt sie jedoch und wird privat aufbewahrt, bis du das Dokument unter Profil bearbeiten entfernst oder dein Konto gelöscht wird. Rechtsgrundlage dieser Verarbeitung ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die du jederzeit durch Löschen des Dokuments widerrufen kannst, ohne dass die Rechtmäßigkeit der bis zum Widerruf erfolgten Verarbeitung berührt wird.",
     "securityHeading": "Sicherheitsdaten",
     "securityBody": "Jede Anmeldesitzung speichert deine IP-Adresse und deinen User Agent. Ratenbegrenzungs-Zähler, die an deine IP-Adresse gebunden sind (Anmeldung, Registrierung), werden bei der nächsten Bereinigung gelöscht, sobald sie 24 Stunden inaktiv waren (die Bereinigung läuft, wenn Analysedaten eintreffen, an einem ruhigen Tag kann es also länger dauern); die Ratenbegrenzungs-Schlüssel der Analyse sind gehasht. Ein Audit-Protokoll hält Änderungen an Konten und Reisen fest.",
     "resetHeading": "Passwort zurücksetzen",

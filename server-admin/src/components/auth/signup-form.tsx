@@ -274,7 +274,16 @@ export function SignUpForm({ next }: { next?: string }) {
             </>
           )}
         </div>
-        <p className="text-xs text-muted-foreground">{t("idHint")}</p>
+        <p className="text-xs text-muted-foreground">
+          {t.rich("idHint", {
+            // New tab, so the half-filled form is not lost.
+            privacy: (chunks) => (
+              <a href="/privacy" target="_blank" rel="noopener noreferrer" data-track="signup-id-privacy" className="font-medium text-primary underline-offset-4 hover:underline">
+                {chunks}
+              </a>
+            ),
+          })}
+        </p>
         {idError && <p className="text-xs text-destructive" role="alert">{t(idError)}</p>}
       </div>
 

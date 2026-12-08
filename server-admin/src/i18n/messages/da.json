@@ -107,7 +107,7 @@
     "faq": {
       "join": { "q": "Hvordan deltager jeg i en rejse?", "a": "Åbn en rejse og send en anmodning om at deltage. Når arrangøren godkender den, bliver du medlem og kan koordinere med gruppen under Beskeder." },
       "booking": { "q": "Booker ShareTrip fly eller hoteller?", "a": "Nej. Siden finder rejsefæller og hjælper med planlægningen. De rejsende booker selv fly og overnatning sammen." },
-      "verify": { "q": "Hvordan bliver jeg verificeret?", "a": "Upload et billede af dit ID-kort eller pas under Profil. Når det er tjekket, får du badget Verificeret bruger." },
+      "verify": { "q": "Hvordan bliver jeg verificeret?", "a": "Upload et billede af dit ID-kort eller pas under Profil; det er valgfrit, og du kan til enhver tid slette det. Når det har bestået de automatiske kontroller (gyldig maskinlæsbar zone, ikke udløbet, navnet svarer til din konto), får du badget Verificeret bruger. Badget er ikke en garanti for en persons identitet eller adfærd, så brug altid din egen dømmekraft, før du rejser med andre brugere." },
       "ratings": { "q": "Hvordan virker bedømmelser af arrangører?", "a": "Deltagere kan bedømme en arrangør, når rejsen er begyndt. Gennemsnittet vises ved siden af arrangøren." }
     },
     "copyEmail": "Kopiér e-mail",
@@ -158,6 +158,7 @@
     "viewTrip": "Se rejsen til {city}, {country}",
     "estimatedBudget": "anslået budget",
     "verifiedUser": "Verificeret bruger",
+    "verifiedUserHint": "Dokumentet har bestået de automatiske kontroller (gyldig maskinlæsbar zone, ikke udløbet, navnet svarer til kontoen). Det er ikke en garanti for personens identitet eller adfærd: brug din egen dømmekraft, før du rejser med andre brugere.",
     "coverAlt": "Foto fra turen til {city}",
     "coverAltAuto": "Rejsefoto til {city}"
   },
@@ -219,7 +220,7 @@
       "idChoose": "Vælg dokument",
       "idChange": "Skift dokument",
       "idRemove": "Fjern",
-      "idHint": "JPG eller PNG. Bruges kun til at bekræfte din identitet. Kun du kan se det. Tilføj det for at få badget Verificeret bruger.",
+      "idHint": "Valgfrit, men anbefalet. Identitetsbekræftelse styrker tilliden og sikkerheden på grupperejser: arrangører og andre rejsende kan se, at din profil er verificeret. Upload af et dokument er frivilligt og sker på grundlag af dit samtykke, som du til enhver tid kan trække tilbage ved at slette dokumentet under Rediger profil. Uden dokument fungerer din konto fuldt ud, blot uden badget Verificeret bruger. Billedet bruges kun til bekræftelsen og er ikke synligt for andre brugere. Tilladte formater: JPG eller PNG. Detaljer i <privacy>Privatlivspolitikken</privacy>.",
       "idType": "Dokumentet skal være et JPG- eller PNG-billede",
       "idRead": "Vi kunne ikke læse billedet. Prøv en anden fil, eller fortsæt uden",
       "submit": "Opret konto",
@@ -389,7 +390,7 @@
       "statusValid": "{doc} ({country}), gyldigt til {date}.",
       "statusExpired": "{doc} ({country}), udløb den {date}.",
       "expiredHint": "Upload et nyt dokument for at blive verificeret igen.",
-      "intro": "Tilføj et ID-kort eller pas for at få badgen Verificeret bruger. Det er valgfrit. Bruges kun til at bekræfte din identitet. Kun du kan se det.",
+      "intro": "Identitetsbekræftelse er valgfri, men den bidrager væsentligt til din profils troværdighed og til sikkerheden, når du deltager i rejser. Arrangører kan tage hensyn til den, når de gennemgår anmodninger om at deltage. Dokumentet behandles på grundlag af dit samtykke og kun til bekræftelsen, og billedet er ikke synligt for andre brugere. Du kan til enhver tid slette dokumentet; badget Verificeret bruger fjernes så.",
       "upload": "Upload dokument",
       "replace": "Udskift dokument",
       "view": "Se dokument",
@@ -839,7 +840,7 @@
     "chatHeading": "Chatbeskeder på rejser",
     "chatBody": "De beskeder, du sender i rejsernes gruppechats og i direkte chats (tekst, afsender, tidspunkt for afsendelse), og det tidspunkt, hvor du sidst læste hver samtale. De er synlige for de andre deltagere i samtalen, kan ikke redigeres eller slettes og gemmes, indtil din konto slettes, hvorefter de også slettes. Revisionsloggen registrerer, at en direkte chat er startet, aldrig hvad der blev sagt.",
     "idHeading": "Identitetsdokumenter (valgfrit)",
-    "idBody": "Du kan tilføje et billede af dit id-kort eller pas, ved oprettelsen eller senere under Rediger profil, for at få badget Verificeret bruger. Billedet læses kun på vores server (OCR) for at kontrollere, at de maskinlæsbare linjer er gyldige, at dokumentet ikke er udløbet, og at navnet passer til din konto. Det gemmes i en privat bucket, og kun du kan se det via kortvarige links. Administratorer ser kun status, dokumenttype og udløbsdato, aldrig billedet. Vi gemmer disse felter: dokumenttype, udstedende land, udløbsdato, dit navn som aflæst fra dokumentet og verificeringsdatoen. Dokumentnummeret gemmes ikke som et felt, kun som en nøglet hashværdi, så det samme dokument ikke kan bruges af flere konti; personnummeret (CNP) gemmes heller ikke som et felt. Selve det uploadede billede viser dem dog, og det opbevares privat, indtil du fjerner dokumentet under Rediger profil, eller din konto slettes.",
+    "idBody": "Du kan tilføje et billede af dit id-kort eller pas, ved oprettelsen eller senere under Rediger profil, for at få badget Verificeret bruger. Billedet læses kun på vores server (OCR) for at kontrollere, at de maskinlæsbare linjer er gyldige, at dokumentet ikke er udløbet, og at navnet passer til din konto. Det gemmes i en privat bucket, og kun du kan se det via kortvarige links. Administratorer ser kun status, dokumenttype og udløbsdato, aldrig billedet. Vi gemmer disse felter: dokumenttype, udstedende land, udløbsdato, dit navn som aflæst fra dokumentet og verificeringsdatoen. Dokumentnummeret gemmes ikke som et felt, kun som en nøglet hashværdi, så det samme dokument ikke kan bruges af flere konti; personnummeret (CNP) gemmes heller ikke som et felt. Selve det uploadede billede viser dem dog, og det opbevares privat, indtil du fjerner dokumentet under Rediger profil, eller din konto slettes. Retsgrundlaget for denne behandling er dit samtykke (art. 6, stk. 1, litra a, i GDPR), som du til enhver tid kan trække tilbage ved at slette dokumentet, uden at det berører lovligheden af den behandling, der er sket før tilbagetrækningen.",
     "securityHeading": "Sikkerhedsdata",
     "securityBody": "Hver login-session gemmer din IP-adresse og user agent. Tællere til hastighedsbegrænsning, der er knyttet til din IP-adresse (login, oprettelse), slettes ved den næste oprydning, når de har været inaktive i 24 timer (oprydningen kører, mens analysedata modtages, så på en stille dag kan det tage længere tid); nøglerne til hastighedsbegrænsning for analyse er hashede. En revisionslog registrerer ændringer af konti og rejser.",
     "resetHeading": "Nulstilling af adgangskode",
