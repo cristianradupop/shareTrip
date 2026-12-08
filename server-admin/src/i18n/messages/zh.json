@@ -292,6 +292,7 @@
     "addressTooLong": "地址过长",
     "phoneFormat": "请输入有效的电话号码，例如 0712 345 678 或 +40712345678",
     "passwordsDiffer": "两次输入的密码不一致",
+    "confirmPasswordRequired": "请确认密码",
     "resetLinkInvalid": "此链接无效或已过期",
     "resetRequestSent": "如果该邮箱对应的账号存在，我们已发送重置链接",
     "passwordResetDone": "密码已修改，请重新登录"

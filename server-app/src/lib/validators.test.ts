@@ -28,6 +28,7 @@ import {
   resetPasswordSchema,
   resetTokenSchema,
   profileSchema,
+  CONFIRM_PASSWORD_REQUIRED,
   signUpFormSchema,
   signUpSchema,
   tripSchema,
@@ -307,6 +308,11 @@ describe("signUpFormSchema", () => {
   it("rejects a mismatched confirmation on confirmPassword", () => {
     const r = signUpFormSchema.safeParse({ ...validSignUp, confirmPassword: "Different-Pass-1" });
     expect(issues(r)).toContain("confirmPassword: Passwords do not match");
+  });
+
+  it("flags an empty confirmation on its own, while other fields are still invalid", () => {
+    const r = signUpFormSchema.safeParse({ ...validSignUp, email: "nope", confirmPassword: "" });
+    expect(issues(r)).toContain(`confirmPassword: ${CONFIRM_PASSWORD_REQUIRED}`);
   });
 
   it("leaves signUpSchema accepting a body without confirmPassword", () => {

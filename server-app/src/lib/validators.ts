@@ -105,9 +105,13 @@ export type SignUpInput = z.infer<typeof signUpSchema>;
 
 export const PASSWORDS_DIFFER = "Passwords do not match";
 
+export const CONFIRM_PASSWORD_REQUIRED = "Confirm your password";
+
 // Browser-only: the confirmation never reaches /api/signup, which keeps signUpSchema.
+// min(1) runs with the other fields, so an empty confirmation turns red together with them; the refine
+// below only runs once every field parses.
 export const signUpFormSchema = signUpSchema
-  .extend({ confirmPassword: z.string() })
+  .extend({ confirmPassword: z.string().min(1, CONFIRM_PASSWORD_REQUIRED) })
   .refine((v) => v.confirmPassword === v.password, {
     message: PASSWORDS_DIFFER,
     path: ["confirmPassword"],

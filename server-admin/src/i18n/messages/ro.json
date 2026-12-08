@@ -292,6 +292,7 @@
     "addressTooLong": "Adresa este prea lungă",
     "phoneFormat": "Introdu un număr de telefon valid, de exemplu 0712 345 678 sau +40712345678",
     "passwordsDiffer": "Parolele nu coincid",
+    "confirmPasswordRequired": "Confirmă parola",
     "resetLinkInvalid": "Acest link este invalid sau a expirat",
     "resetRequestSent": "Dacă există un cont pentru acest email, am trimis un link de resetare",
     "passwordResetDone": "Parola a fost schimbată, te rugăm să te autentifici"

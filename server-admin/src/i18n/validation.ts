@@ -1,6 +1,7 @@
 import { useTranslations } from "next-intl";
 import {
   BIRTH_DATE_TOO_OLD,
+  CONFIRM_PASSWORD_REQUIRED,
   PASSWORDS_DIFFER,
   PASSWORD_RESET_DONE,
   PHONE_FORMAT_MESSAGE,
@@ -47,6 +48,7 @@ export const VALIDATION_KEYS: Record<string, string> = {
   [UNDER_AGE]: "validation.underAge",
   [BIRTH_DATE_TOO_OLD]: "validation.birthDateTooOld",
   [PASSWORDS_DIFFER]: "validation.passwordsDiffer",
+  [CONFIRM_PASSWORD_REQUIRED]: "validation.confirmPasswordRequired",
   [RESET_LINK_INVALID]: "validation.resetLinkInvalid",
   [RESET_REQUEST_SENT]: "validation.resetRequestSent",
   [PASSWORD_RESET_DONE]: "validation.passwordResetDone",
