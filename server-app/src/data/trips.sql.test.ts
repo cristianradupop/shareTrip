@@ -108,15 +108,15 @@ describe("joiner preview and detail SQL", () => {
     expect(q).toContain(`"trip_requests"."trip_id" = "trips"."id"`);
   });
 
-  it("getJoinerOverview counts upcoming trips with a filtered count over the join with trips", async () => {
+  it("getJoinerOverview counts upcoming trips with a filtered count over the user's trips", async () => {
     const qs = await sqlsOf(() => getJoinerOverview("u1"));
     expect(qs).toHaveLength(2);
-    const memberQuery = qs.find((q) => q.includes(`from "trip_members"`));
-    expect(memberQuery).toBeDefined();
-    expect(memberQuery).toContain(`count(*) filter (where`);
-    expect(memberQuery).toContain(`join "trips"`);
-    expect(memberQuery).toContain(`"trips"."departure_date" >= $`);
-    expect(memberQuery).toMatch(/"trips"\."status" (<>|!=) /);
+    // Organized or joined trips, read from "trips" alone (specs/my-trips-organized): the filter's columns are unqualified there.
+    const tripQuery = qs.find((q) => q.includes(`from "trips"`));
+    expect(tripQuery).toBeDefined();
+    expect(tripQuery).toContain(`count(*) filter (where`);
+    expect(tripQuery).toMatch(/"(trips"\.")?departure_date" >= \$/);
+    expect(tripQuery).toMatch(/"(trips"\.")?status" (<>|!=) /);
   });
 });
 
@@ -173,7 +173,7 @@ describe("joiner past trips and own rating SQL", () => {
       expect(q).toContain(`"trips"."departure_date" < $`);
       expect(q).toMatch(/"trips"\."status" (<>|!=) /);
     }
-    expect(qs.some((q) => q.includes(`join "trips"`) && q.includes("count(*)"))).toBe(true);
+    expect(qs.some((q) => q.includes(`from "trips"`) && q.includes("count(*)"))).toBe(true);
   });
 
   it("orders past trips newest first with the trip id as tie-break", async () => {

@@ -7,8 +7,8 @@ import { INTL_LOCALE, type Locale } from "@/i18n/config";
 import { countryName } from "@/lib/country-name";
 import { inboxHref } from "@/lib/chat";
 import { formatDateRange } from "@/lib/format";
-import { joinerTripStatus } from "@/lib/joiner";
-import { formatAverage, isTripFinished } from "@/lib/rating";
+import { joinerCardView, joinerTripStatus } from "@/lib/joiner";
+import { formatAverage } from "@/lib/rating";
 import { ReviewTripDialog } from "@/components/joiner/review-trip-dialog";
 import { TripCover } from "@/components/trips/trip-cover";
 
@@ -16,7 +16,7 @@ export function JoinerTripCard({ trip }: { trip: JoinerTrip }) {
   const t = useTranslations("joiner");
   const intlLocale = INTL_LOCALE[useLocale() as Locale];
   const today = new Date().toISOString().slice(0, 10);
-  const finished = isTripFinished(trip, today);
+  const { organizedByMe, showView } = joinerCardView(trip, today);
   const label = t(`status.trip.${joinerTripStatus(trip, today)}`);
   return (
     <article className="group overflow-hidden rounded-[1.5rem] bg-card ring-1 ring-border shadow-sm transition-shadow duration-300 hover:shadow-md">
@@ -34,7 +34,12 @@ export function JoinerTripCard({ trip }: { trip: JoinerTrip }) {
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/75 via-black/30 to-black/10" />
         <div className="flex items-start justify-between gap-3">
           <span className="flex size-10 items-center justify-center rounded-full bg-black/30 backdrop-blur-sm"><MapPin className="size-5 text-white" /></span>
-          <span className="rounded-full bg-black/40 px-3 py-1 text-xs font-semibold text-white backdrop-blur-sm">{label}</span>
+          <div className="flex flex-wrap justify-end gap-2">
+            {organizedByMe && (
+              <span className="rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">{t("card.organizerBadge")}</span>
+            )}
+            <span className="rounded-full bg-black/40 px-3 py-1 text-xs font-semibold text-white backdrop-blur-sm">{label}</span>
+          </div>
         </div>
         <div className="[text-shadow:0_1px_8px_rgb(0_0_0/0.45)]">
           <h3 className="text-2xl font-semibold leading-tight">{trip.destinationCity}</h3>
@@ -66,7 +71,7 @@ export function JoinerTripCard({ trip }: { trip: JoinerTrip }) {
               {t("card.reviewed", { stars: formatAverage(trip.myRatingStars, intlLocale) })}
             </span>
           )}
-          {finished && trip.organizerId && (
+          {showView && (
             <Link
               href={`/joiner/trips/${trip.id}`}
               data-track="joiner-trip-view"

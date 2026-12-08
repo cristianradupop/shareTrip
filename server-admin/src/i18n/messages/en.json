@@ -476,7 +476,7 @@
       "explore": "Explore trips",
       "summaryLabel": "Joiner activity summary",
       "summary": {
-        "trips": "Trips you're joining",
+        "trips": "Your trips",
         "upcoming": "Upcoming adventures",
         "pending": "Requests awaiting a reply"
       },
@@ -496,7 +496,7 @@
     "trips": {
       "eyebrow": "Your travel plans",
       "title": "My Trips",
-      "lead": "Trips where the organizer has approved your request.",
+      "lead": "Trips you organize and trips where the organizer approved your request.",
       "find": "Find a trip",
       "filterLabel": "Trip filter",
       "all": "All",
@@ -543,6 +543,7 @@
     "card": {
       "travelDates": "Travel dates",
       "organizer": "Trip organizer",
+      "organizerBadge": "Organizer",
       "view": "View trip",
       "chat": "Open trip chat",
       "ask": "Ask organizer",

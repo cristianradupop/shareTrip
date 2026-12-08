@@ -476,7 +476,7 @@
       "explore": "探索旅行",
       "summaryLabel": "加入者活动概览",
       "summary": {
-        "trips": "你参加的旅行",
+        "trips": "你的旅行",
         "upcoming": "即将开始的冒险",
         "pending": "等待回复的申请"
       },
@@ -496,7 +496,7 @@
     "trips": {
       "eyebrow": "你的旅行计划",
       "title": "我的旅行",
-      "lead": "组织者已通过你申请的旅行。",
+      "lead": "你组织的旅行，以及组织者已通过你申请的旅行。",
       "find": "找旅行",
       "filterLabel": "旅行筛选",
       "all": "全部",
@@ -543,6 +543,7 @@
     "card": {
       "travelDates": "旅行日期",
       "organizer": "旅行组织者",
+      "organizerBadge": "组织者",
       "view": "查看旅行",
       "chat": "打开旅行聊天",
       "ask": "联系组织者",

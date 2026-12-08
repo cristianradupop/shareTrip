@@ -476,7 +476,7 @@
       "explore": "Reisen erkunden",
       "summaryLabel": "Zusammenfassung deiner Aktivitäten",
       "summary": {
-        "trips": "Reisen, bei denen du dabei bist",
+        "trips": "Deine Reisen",
         "upcoming": "Bevorstehende Abenteuer",
         "pending": "Anfragen, die auf Antwort warten"
       },
@@ -496,7 +496,7 @@
     "trips": {
       "eyebrow": "Deine Reisepläne",
       "title": "Meine Reisen",
-      "lead": "Reisen, bei denen der Organisator deine Anfrage angenommen hat.",
+      "lead": "Reisen, die du organisierst, und Reisen, bei denen der Organisator deine Anfrage angenommen hat.",
       "find": "Reise finden",
       "filterLabel": "Reisefilter",
       "all": "Alle",
@@ -543,6 +543,7 @@
     "card": {
       "travelDates": "Reisedaten",
       "organizer": "Organisator der Reise",
+      "organizerBadge": "Organisator",
       "view": "Reise ansehen",
       "chat": "Reisechat öffnen",
       "ask": "Organisator fragen",

@@ -43,3 +43,12 @@ describe("toJoinerTrip review entry", () => {
     expect(toJoinerTrip({ ...row, organizerRatingAvg: "4.75", organizerRatingCount: 4 }, TODAY).organizerRating).toEqual({ averageRating: 4.8, count: 4 });
   });
 });
+
+describe("toJoinerTrip for a trip the user organizes", () => {
+  it("never offers a review of your own trip, even when finished", () => {
+    expect(toJoinerTrip({ ...row, role: "organizer" }, TODAY)).toMatchObject({ role: "organizer", canRate: false });
+  });
+  it("keeps the review entry for a trip the user joined", () => {
+    expect(toJoinerTrip({ ...row, role: "member" }, TODAY)).toMatchObject({ role: "member", canRate: true });
+  });
+});

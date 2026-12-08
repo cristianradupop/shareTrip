@@ -476,7 +476,7 @@
       "explore": "Udforsk rejser",
       "summaryLabel": "Oversigt over din aktivitet",
       "summary": {
-        "trips": "Rejser, du deltager i",
+        "trips": "Dine rejser",
         "upcoming": "Kommende eventyr",
         "pending": "Anmodninger, der venter på svar"
       },
@@ -496,7 +496,7 @@
     "trips": {
       "eyebrow": "Dine rejseplaner",
       "title": "Mine rejser",
-      "lead": "Rejser, hvor arrangøren har godkendt din anmodning.",
+      "lead": "Rejser, du arrangerer, og rejser, hvor arrangøren har godkendt din anmodning.",
       "find": "Find en rejse",
       "filterLabel": "Rejsefilter",
       "all": "Alle",
@@ -543,6 +543,7 @@
     "card": {
       "travelDates": "Rejsedatoer",
       "organizer": "Rejsens arrangør",
+      "organizerBadge": "Arrangør",
       "view": "Se rejsen",
       "chat": "Åbn rejsechat",
       "ask": "Spørg arrangøren",

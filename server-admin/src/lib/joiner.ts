@@ -1,4 +1,5 @@
 import type { JoinerRequest, JoinerTrip, SessionUser } from "server-app/shared";
+import { isTripFinished } from "./rating";
 
 export const REQUEST_STATUSES = ["pending", "approved", "declined"] as const;
 export const JOINER_TRIP_STATUSES = ["upcoming", "full", "completed", "cancelled"] as const;
@@ -54,4 +55,13 @@ export function joinerTripStatus(trip: Pick<JoinerTrip, "status" | "departureDat
 
 export function canCancelRequest(status: JoinerRequest["status"]): boolean {
   return status === "pending";
+}
+
+/**
+ * What a My Trips card shows besides the basics. A trip the user organizes gets the organizer label, and no
+ * View link: that page (/joiner/trips/[id]) only has data for members and requesters.
+ */
+export function joinerCardView(trip: JoinerTrip, today: string): { organizedByMe: boolean; showView: boolean } {
+  const organizedByMe = trip.role === "organizer";
+  return { organizedByMe, showView: !organizedByMe && Boolean(trip.organizerId) && isTripFinished(trip, today) };
 }
