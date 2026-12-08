@@ -292,6 +292,7 @@
     "addressTooLong": "Adressen er for lang",
     "phoneFormat": "Indtast et gyldigt telefonnummer, f.eks. 0712 345 678 eller +40712345678",
     "passwordsDiffer": "Adgangskoderne er ikke ens",
+    "confirmPasswordRequired": "Bekræft din adgangskode",
     "resetLinkInvalid": "Linket er ugyldigt eller udløbet",
     "resetRequestSent": "Hvis der findes en konto med denne e-mail, har vi sendt et nulstillingslink",
     "passwordResetDone": "Adgangskoden er ændret, log ind"

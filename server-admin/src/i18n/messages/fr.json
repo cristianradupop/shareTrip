@@ -292,6 +292,7 @@
     "addressTooLong": "L’adresse est trop longue",
     "phoneFormat": "Saisissez un numéro de téléphone valide, par exemple 0712 345 678 ou +40712345678",
     "passwordsDiffer": "Les mots de passe ne correspondent pas",
+    "confirmPasswordRequired": "Confirmez votre mot de passe",
     "resetLinkInvalid": "Ce lien est invalide ou a expiré",
     "resetRequestSent": "Si un compte existe pour cette adresse e-mail, nous avons envoyé un lien de réinitialisation",
     "passwordResetDone": "Mot de passe modifié, veuillez vous connecter"
