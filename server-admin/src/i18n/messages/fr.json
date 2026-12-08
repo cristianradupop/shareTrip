@@ -107,7 +107,7 @@
     "faq": {
       "join": { "q": "Comment rejoindre un voyage ?", "a": "Ouvrez un voyage et envoyez une demande. Quand l'organisateur l'approuve, vous devenez membre et pouvez vous coordonner avec le groupe dans Messages." },
       "booking": { "q": "ShareTrip réserve-t-il des vols ou des hôtels ?", "a": "Non. Le site met en relation des compagnons de voyage et aide à planifier. Les voyageurs réservent ensemble leurs vols et leurs hébergements." },
-      "verify": { "q": "Comment être vérifié ?", "a": "Téléversez une photo de votre carte d'identité ou de votre passeport dans Profil. Une fois contrôlée, vous recevez le badge Utilisateur vérifié." },
+      "verify": { "q": "Comment être vérifié ?", "a": "Téléversez une photo de votre carte d'identité ou de votre passeport dans Profil ; c’est facultatif et vous pouvez la supprimer à tout moment. Une fois les contrôles automatiques passés (zone lisible par machine valide, document non expiré, nom correspondant à votre compte), vous recevez le badge Utilisateur vérifié. Le badge ne constitue pas une garantie de l’identité ou du comportement d’une personne : faites toujours preuve de discernement avant de voyager avec d’autres utilisateurs." },
       "ratings": { "q": "Comment fonctionnent les notes des organisateurs ?", "a": "Les participants peuvent noter un organisateur une fois le voyage commencé. La note moyenne s'affiche à côté de l'organisateur." }
     },
     "copyEmail": "Copier l'e-mail",
@@ -158,6 +158,7 @@
     "viewTrip": "Voir le voyage à {city}, {country}",
     "estimatedBudget": "budget estimé",
     "verifiedUser": "Utilisateur vérifié",
+    "verifiedUserHint": "Le document a passé les contrôles automatiques (zone lisible par machine valide, document non expiré, nom correspondant au compte). Cela ne constitue pas une garantie de l’identité ou du comportement de la personne : faites preuve de discernement avant de voyager avec d’autres utilisateurs.",
     "coverAlt": "Photo du voyage à {city}",
     "coverAltAuto": "Photo de voyage pour {city}"
   },
@@ -219,7 +220,7 @@
       "idChoose": "Choisir un document",
       "idChange": "Changer de document",
       "idRemove": "Retirer",
-      "idHint": "JPG ou PNG. Utilisé uniquement pour vérifier votre identité. Vous seul pouvez le voir. Ajoutez-le pour obtenir le badge Utilisateur vérifié.",
+      "idHint": "Facultatif, mais recommandé. La vérification d’identité renforce la confiance et la sécurité lors des voyages en groupe : les organisateurs et les autres voyageurs peuvent voir que votre profil a été vérifié. Le téléversement du document est volontaire et repose sur votre consentement, que vous pouvez retirer à tout moment en supprimant le document dans Modifier le profil. Sans document, votre compte fonctionne pleinement, simplement sans le badge Utilisateur vérifié. L’image sert uniquement à la vérification et n’est pas visible par les autres utilisateurs. Formats acceptés : JPG ou PNG. Détails dans la <privacy>Politique de confidentialité</privacy>.",
       "idType": "Le document doit être une image JPG ou PNG",
       "idRead": "Nous n’avons pas pu lire cette image. Essayez un autre fichier ou continuez sans lui",
       "submit": "Créer le compte",
@@ -389,7 +390,7 @@
       "statusValid": "{doc} ({country}), valide jusqu’au {date}.",
       "statusExpired": "{doc} ({country}), expiré le {date}.",
       "expiredHint": "Téléversez un nouveau document pour être à nouveau vérifié.",
-      "intro": "Ajoutez une carte d’identité ou un passeport pour obtenir le badge Utilisateur vérifié. C’est facultatif. Utilisé uniquement pour vérifier votre identité. Vous seul pouvez le voir.",
+      "intro": "La vérification d’identité est facultative, mais elle renforce considérablement la crédibilité de votre profil et la sécurité de votre participation aux voyages. Les organisateurs peuvent en tenir compte lorsqu’ils examinent les demandes de participation. Le document est traité sur la base de votre consentement, uniquement pour la vérification, et l’image n’est pas visible par les autres utilisateurs. Vous pouvez supprimer le document à tout moment ; le badge Utilisateur vérifié est alors retiré.",
       "upload": "Téléverser le document",
       "replace": "Remplacer le document",
       "view": "Voir le document",
@@ -839,7 +840,7 @@
     "chatHeading": "Messages du chat des voyages",
     "chatBody": "Les messages que vous envoyez dans les chats de groupe des voyages et dans les chats privés (texte, expéditeur, heure d’envoi) et l’heure de votre dernière lecture de chaque conversation. Ils sont visibles par les autres participants de cette conversation, ne peuvent être ni modifiés ni supprimés, et sont conservés jusqu’à la suppression de votre compte, date à laquelle ils sont également supprimés. Le journal d’audit enregistre qu’un chat privé a été lancé, jamais ce qui s’y est dit.",
     "idHeading": "Pièces d’identité (facultatif)",
-    "idBody": "Vous pouvez ajouter une photo de carte d’identité ou de passeport, à l’inscription ou plus tard dans Modifier le profil, pour obtenir le badge Utilisateur vérifié. L’image est lue uniquement sur notre serveur (OCR) pour vérifier que les lignes lisibles par machine sont valides, que le document n’a pas expiré et que le nom correspond à votre compte. Elle est stockée dans un espace privé et vous seul pouvez la voir, via des liens de courte durée. Les admins voient uniquement le statut, le type de document et la date d’expiration, jamais l’image. Nous stockons ces champs : le type de document, le pays émetteur, la date d’expiration, votre nom tel que lu sur le document et la date de vérification. Le numéro du document n’est pas stocké comme champ, seulement sous forme de hash à clé, pour empêcher qu’un même document serve à plusieurs comptes ; le numéro personnel (CNP) n’est pas non plus stocké comme champ. L’image téléversée, elle, les montre, et elle est conservée en privé jusqu’à ce que vous supprimiez le document dans Modifier le profil ou que votre compte soit supprimé.",
+    "idBody": "Vous pouvez ajouter une photo de carte d’identité ou de passeport, à l’inscription ou plus tard dans Modifier le profil, pour obtenir le badge Utilisateur vérifié. L’image est lue uniquement sur notre serveur (OCR) pour vérifier que les lignes lisibles par machine sont valides, que le document n’a pas expiré et que le nom correspond à votre compte. Elle est stockée dans un espace privé et vous seul pouvez la voir, via des liens de courte durée. Les admins voient uniquement le statut, le type de document et la date d’expiration, jamais l’image. Nous stockons ces champs : le type de document, le pays émetteur, la date d’expiration, votre nom tel que lu sur le document et la date de vérification. Le numéro du document n’est pas stocké comme champ, seulement sous forme de hash à clé, pour empêcher qu’un même document serve à plusieurs comptes ; le numéro personnel (CNP) n’est pas non plus stocké comme champ. L’image téléversée, elle, les montre, et elle est conservée en privé jusqu’à ce que vous supprimiez le document dans Modifier le profil ou que votre compte soit supprimé. La base juridique de ce traitement est votre consentement (art. 6, paragraphe 1, point a) du RGPD), que vous pouvez retirer à tout moment en supprimant le document, sans que cela compromette la licéité du traitement effectué avant ce retrait.",
     "securityHeading": "Données de sécurité",
     "securityBody": "Chaque session de connexion enregistre votre adresse IP et votre user agent. Les compteurs de limitation de débit associés à votre adresse IP (connexion, inscription) sont supprimés lors du prochain nettoyage, après 24 heures d’inactivité (le nettoyage s’exécute à l’arrivée de données d’analyse, il peut donc être plus long un jour calme) ; les clés de limitation de l’analyse sont hachées. Un journal d’audit enregistre les modifications des comptes et des voyages.",
     "resetHeading": "Réinitialisation du mot de passe",

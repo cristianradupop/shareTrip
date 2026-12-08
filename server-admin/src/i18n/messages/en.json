@@ -107,7 +107,7 @@
     "faq": {
       "join": { "q": "How do I join a trip?", "a": "Open a trip and send a join request. When the organizer approves it, you become a member and can coordinate with the group in Messages." },
       "booking": { "q": "Does ShareTrip book flights or hotels?", "a": "No. It matches travel companions and helps you plan. Travelers book their flights and stays together." },
-      "verify": { "q": "How do I get verified?", "a": "Upload a photo of your ID card or passport in Profile. Once it is checked, you get the Verified user badge." },
+      "verify": { "q": "How do I get verified?", "a": "Upload a photo of your ID card or passport in Profile; it is optional and you can delete it at any time. Once it passes the automated checks (valid machine-readable zone, not expired, name matches your account), you get the Verified user badge. The badge is not a guarantee of a person's identity or conduct, so always use your own judgement before travelling with other users." },
       "ratings": { "q": "How do organizer ratings work?", "a": "Joiners can rate an organizer once the trip has started. The average rating is shown next to the organizer." }
     },
     "copyEmail": "Copy email",
@@ -158,6 +158,7 @@
     "viewTrip": "View trip to {city}, {country}",
     "estimatedBudget": "estimated budget",
     "verifiedUser": "Verified user",
+    "verifiedUserHint": "The document passed automated checks (valid machine-readable zone, not expired, name matches the account). This is not a guarantee of the person's identity or conduct: use your own judgement before travelling with other users.",
     "coverAlt": "Photo of the trip to {city}",
     "coverAltAuto": "Travel photo for {city}"
   },
@@ -219,7 +220,7 @@
       "idChoose": "Choose document",
       "idChange": "Change document",
       "idRemove": "Remove",
-      "idHint": "JPG or PNG. Used only to verify your identity. Only you can see it. Add it to get the Verified user badge.",
+      "idHint": "Optional, but recommended. Identity verification builds trust and safety on group trips: organizers and other travelers can see that your profile has been verified. Uploading a document is voluntary and based on your consent, which you can withdraw at any time by deleting the document in Edit profile. Without a document your account works in full, just without the Verified user badge. The image is used only for verification and is not visible to other users. Accepted formats: JPG or PNG. Details in the <privacy>Privacy policy</privacy>.",
       "idType": "The document must be a JPG or PNG image",
       "idRead": "We could not read this image. Try another file or continue without it",
       "submit": "Create account",
@@ -389,7 +390,7 @@
       "statusValid": "{doc} ({country}), valid until {date}.",
       "statusExpired": "{doc} ({country}), expired on {date}.",
       "expiredHint": "Upload a new document to be verified again.",
-      "intro": "Add an ID card or passport to get the Verified user badge. It is optional. Used only to verify your identity. Only you can see it.",
+      "intro": "Identity verification is optional, but it adds a great deal to your profile's credibility and to safety on trips. Organizers may take it into account when they review join requests. The document is processed on the basis of your consent and only for verification, and the image is not visible to other users. You can delete the document at any time; the Verified user badge is then removed.",
       "upload": "Upload document",
       "replace": "Replace document",
       "view": "View document",
@@ -839,7 +840,7 @@
     "chatHeading": "Trip chat messages",
     "chatBody": "The messages you send in trip group chats and direct chats (text, sender, time sent) and the time you last read each conversation. They are visible to the other participants of that conversation, cannot be edited or deleted, and are kept until your account is deleted, when they are deleted too. The audit log records that a direct chat was started, never what was said.",
     "idHeading": "Identity documents (optional)",
-    "idBody": "You can add an ID card or passport photo, at sign-up or later in Edit profile, to get the Verified user badge. The image is read on our server only (OCR) to check that the machine-readable lines are valid, the document has not expired and the name matches your account. It is stored in a private bucket and only you can see it, through short-lived links. Admins see only the status, the document type and the expiry date, never the image. We store these fields: the document type, the issuing country, the expiry date, your name as read from the document and the verification date. The document number is not stored as a field, only as a keyed hash, to stop the same document being used by several accounts; the personal number (CNP) is not stored as a field either. The uploaded image itself does show them, and it is kept privately until you remove the document from Edit profile or your account is deleted.",
+    "idBody": "You can add an ID card or passport photo, at sign-up or later in Edit profile, to get the Verified user badge. The image is read on our server only (OCR) to check that the machine-readable lines are valid, the document has not expired and the name matches your account. It is stored in a private bucket and only you can see it, through short-lived links. Admins see only the status, the document type and the expiry date, never the image. We store these fields: the document type, the issuing country, the expiry date, your name as read from the document and the verification date. The document number is not stored as a field, only as a keyed hash, to stop the same document being used by several accounts; the personal number (CNP) is not stored as a field either. The uploaded image itself does show them, and it is kept privately until you remove the document from Edit profile or your account is deleted. The legal basis for this processing is your consent (Art. 6(1)(a) GDPR), which you can withdraw at any time by deleting the document, without affecting the lawfulness of the processing carried out before the withdrawal.",
     "securityHeading": "Security data",
     "securityBody": "Each sign-in session stores your IP address and user agent. Rate-limit counters keyed by your IP address (sign-in, sign-up) are deleted at the next cleanup once they have been idle for 24 hours (the cleanup runs while analytics data arrives, so on a quiet day it can take longer); the rate-limit keys of analytics are hashed. An audit log records account and trip changes.",
     "resetHeading": "Password reset",
