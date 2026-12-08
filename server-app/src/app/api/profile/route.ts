@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
-import { identityVerifications, user } from "@/db/schema";
+import { identityVerifications, travelerProfiles, user } from "@/db/schema";
 import { deleteVerification } from "@/data/identity";
 import { accountSubject, buildEvent, changedFields, recordEvent } from "@/lib/audit";
 import {
@@ -14,7 +14,7 @@ import {
 import { nameMatches } from "@/lib/name-match";
 import { errorSummary } from "@/lib/safe-error";
 import { deleteIdDocument, deleteProfilePhoto, uploadProfilePhoto } from "@/lib/storage";
-import { birthDateAgeError, profileSchema } from "@/lib/validators";
+import { TRAVEL_STYLES, birthDateAgeError, profileSchema } from "@/lib/validators";
 
 async function removeProfilePhotoBestEffort(url: string | null | undefined) {
   try {
@@ -46,14 +46,18 @@ export async function PATCH(req: Request) {
   if (badContentType) return badContentType;
 
   let photo: File | undefined;
-  const formFields: Record<string, string> = {};
+  const formFields: Record<string, string | string[]> = {};
   let body: unknown;
   if (multipart) {
     try {
       const form = await req.formData();
-      for (const key of ["firstName", "lastName", "phone", "address", "birthDate", "gender"] as const) {
+      for (const key of ["firstName", "lastName", "phone", "address", "birthDate", "gender", "bio"] as const) {
         const value = form.get(key);
         if (typeof value === "string") formFields[key] = value;
+      }
+      // An empty value is the client's way to clear the list.
+      if (form.has("travelStyles")) {
+        formFields.travelStyles = form.getAll("travelStyles").filter((v): v is string => typeof v === "string" && v !== "");
       }
       const photoField = form.get("photo");
       if (typeof photoField === "string") return jsonError("Photo must be an image file", 400);
@@ -71,7 +75,9 @@ export async function PATCH(req: Request) {
   if (!parsed.success && !photoOnly) {
     return jsonError(parsed.error.issues[0]?.message ?? "Invalid data", 400);
   }
-  const values = parsed.success ? parsed.data : {};
+  const { bio, travelStyles, ...values } = parsed.success ? parsed.data : {};
+  const styles = travelStyles && TRAVEL_STYLES.filter((style) => travelStyles.includes(style));
+  const newBio = bio === undefined ? undefined : bio === "" ? null : bio;
 
   let uploadedUrl: string | undefined;
   if (photo) {
@@ -104,7 +110,27 @@ export async function PATCH(req: Request) {
 
       const fields = changedFields(before, updates, ["name", "image"]);
       if (updates.image !== undefined && before.image !== updates.image) fields.push("photo");
-      await tx.update(user).set(updates).where(eq(user.id, guard.user.id));
+      if (Object.keys(updates).length > 0) {
+        await tx.update(user).set(updates).where(eq(user.id, guard.user.id));
+      }
+
+      if (newBio !== undefined || styles !== undefined) {
+        const [stored] = await tx
+          .select()
+          .from(travelerProfiles)
+          .where(eq(travelerProfiles.userId, guard.user.id))
+          .limit(1);
+        if (newBio !== undefined && newBio !== (stored?.bio ?? null)) fields.push("bio");
+        if (styles !== undefined && styles.join(",") !== (stored?.travelStyles ?? []).join(",")) fields.push("travelStyles");
+        const provided = {
+          ...(newBio !== undefined && { bio: newBio }),
+          ...(styles !== undefined && { travelStyles: styles }),
+        };
+        await tx
+          .insert(travelerProfiles)
+          .values({ userId: guard.user.id, ...provided })
+          .onConflictDoUpdate({ target: travelerProfiles.userId, set: { ...provided, updatedAt: new Date() } });
+      }
       const actor = { id: guard.user.id, name: guard.user.name, role: "holder" as const };
       if (fields.length > 0) {
         await recordEvent(tx, buildEvent("account.edited", actor, accountSubject(before), { changedFields: fields }));

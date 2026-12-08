@@ -5,16 +5,29 @@ import { ImagePlus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { FormField } from "@/components/form-field";
 import { UserAvatar } from "@/components/user-menu";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 import { useValidationMessage } from "@/i18n/validation";
 import { clientFetch } from "@/lib/client-api";
-import { ACCOUNT_GENDER_OPTIONS, type AccountGender, birthDateBounds, PHOTO_MAX_BYTES, PHOTO_TYPES, profileFormSchema, type ProfileInput } from "server-app/shared";
+import { cn } from "cn";
+import {
+  ACCOUNT_GENDER_OPTIONS,
+  type AccountGender,
+  BIO_MAX,
+  birthDateBounds,
+  PHOTO_MAX_BYTES,
+  PHOTO_TYPES,
+  profileFormSchema,
+  type ProfileInput,
+  TRAVEL_STYLES,
+  type TravelStyle,
+} from "server-app/shared";
 
 type ProfileFormProps = {
   firstName: string;
@@ -24,13 +37,16 @@ type ProfileFormProps = {
   birthDate: string;
   gender: AccountGender | null;
   image: string | null;
+  bio: string;
+  travelStyles: TravelStyle[];
   onCancel: () => void;
   onSaved: () => void;
 };
 
-export function ProfileForm({ firstName, lastName, phone, address, birthDate, gender, image, onCancel, onSaved }: ProfileFormProps) {
+export function ProfileForm({ firstName, lastName, phone, address, birthDate, gender, image, bio, travelStyles, onCancel, onSaved }: ProfileFormProps) {
   const t = useTranslations("profile.form");
   const tGender = useTranslations("enums.accountGender");
+  const tStyle = useTranslations("enums.travelStyle");
   const vm = useValidationMessage();
   const genderItems = ACCOUNT_GENDER_OPTIONS.map((item) => ({ value: item.value, label: tGender(item.value) }));
   const fileRef = useRef<HTMLInputElement>(null);
@@ -41,21 +57,29 @@ export function ProfileForm({ firstName, lastName, phone, address, birthDate, ge
   const [preview, setPreview] = useState<string | null>(null);
   const [photoError, setPhotoError] = useState<"photoType" | "photoSize" | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
+  // Styles live outside react-hook-form so "changed" is a plain comparison with the saved list.
+  const [styles, setStyles] = useState<TravelStyle[]>(travelStyles);
+  const stylesDirty = styles.join() !== travelStyles.join();
   const {
     register,
     control,
     handleSubmit,
     reset,
-    formState: { errors, isDirty, isSubmitting, isValid },
+    formState: { errors, dirtyFields, isDirty, isSubmitting, isValid },
   } = useForm<ProfileInput>({
     resolver: zodResolver(resolverSchema),
     mode: "onChange",
-    defaultValues: { firstName, lastName, phone, address, birthDate, gender: gender ?? undefined },
+    defaultValues: { firstName, lastName, phone, address, birthDate, gender: gender ?? undefined, bio },
   });
+  const bioLength = (useWatch({ control, name: "bio" }) ?? "").length;
 
   useEffect(() => {
-    reset({ firstName, lastName, phone, address, birthDate, gender: gender ?? undefined });
-  }, [address, birthDate, firstName, gender, lastName, phone, reset]);
+    reset({ firstName, lastName, phone, address, birthDate, gender: gender ?? undefined, bio });
+  }, [address, bio, birthDate, firstName, gender, lastName, phone, reset]);
+
+  function toggleStyle(style: TravelStyle) {
+    setStyles((current) => TRAVEL_STYLES.filter((s) => (s === style ? !current.includes(s) : current.includes(s))));
+  }
 
   useEffect(() => () => {
     if (preview) URL.revokeObjectURL(preview);
@@ -84,7 +108,14 @@ export function ProfileForm({ firstName, lastName, phone, address, birthDate, ge
     setServerError(null);
     const form = new FormData();
     for (const [key, value] of Object.entries(values)) {
+      if (key === "bio" || key === "travelStyles") continue;
       if (value !== undefined) form.set(key, String(value));
+    }
+    // Only changed values are sent, so a failed read of the saved profile can never wipe them.
+    if (dirtyFields.bio) form.set("bio", values.bio ?? "");
+    if (stylesDirty) {
+      if (styles.length === 0) form.append("travelStyles", "");
+      for (const style of styles) form.append("travelStyles", style);
     }
     if (photo) form.set("photo", photo);
 
@@ -105,7 +136,7 @@ export function ProfileForm({ firstName, lastName, phone, address, birthDate, ge
     onSaved();
   }
 
-  const canSave = isValid && (isDirty || photo !== null) && !photoError && !isSubmitting;
+  const canSave = isValid && (isDirty || stylesDirty || photo !== null) && !photoError && !isSubmitting;
   const displayName = `${firstName} ${lastName}`.trim();
 
   return (
@@ -162,6 +193,40 @@ export function ProfileForm({ firstName, lastName, phone, address, birthDate, ge
               )}
             />
           </FormField>
+        </div>
+      </section>
+
+      <section className="space-y-4 border-t pt-6">
+        <div>
+          <h2 className="text-lg font-semibold">{t("aboutTitle")}</h2>
+          <p className="text-sm text-muted-foreground">{t("aboutHint")}</p>
+        </div>
+        <FormField label={t("bio")} htmlFor="bio" error={vm(errors.bio?.message)} invalid={Boolean(errors.bio)}>
+          <Textarea id="bio" rows={4} maxLength={BIO_MAX} data-track="profile-bio" aria-invalid={Boolean(errors.bio)} {...register("bio")} />
+          <p className="text-right text-xs text-muted-foreground">{t("bioCount", { count: bioLength, max: BIO_MAX })}</p>
+        </FormField>
+        <div role="group" aria-labelledby="travel-styles-label" className="space-y-2">
+          <p id="travel-styles-label" className="text-sm font-medium">{t("styles")}</p>
+          <div className="flex flex-wrap gap-2">
+            {TRAVEL_STYLES.map((style) => {
+              const selected = styles.includes(style);
+              return (
+                <button
+                  key={style}
+                  type="button"
+                  aria-pressed={selected}
+                  data-track={`profile-style-${style}`}
+                  onClick={() => toggleStyle(style)}
+                  className={cn(
+                    "rounded-full border px-3.5 py-1.5 text-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                    selected ? "border-primary bg-primary text-primary-foreground" : "bg-transparent hover:bg-muted",
+                  )}
+                >
+                  {tStyle(style)}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </section>
 

@@ -257,6 +257,8 @@
     }
   },
   "validation": {
+    "bioTooLong": "„Om mig“ må højst være på 500 tegn",
+    "travelStyleInvalid": "Vælg rejsestile fra listen",
     "currentPasswordRequired": "Indtast din nuværende adgangskode",
     "nameRequired": "Navn er påkrævet",
     "nameTooLong": "Navnet er for langt",
@@ -344,11 +346,19 @@
       "gender": "Køn",
       "notSet": "Ikke angivet",
       "notAdded": "Ikke tilføjet",
+      "bio": "Om mig",
+      "styles": "Rejsestile",
+      "nothingYet": "Intet her endnu",
       "traveler": "ShareTrip-rejsende",
       "edit": "Rediger",
       "readOnly": "Brugernavn og e-mail kan ikke ændres, for at beskytte dine loginoplysninger."
     },
     "form": {
+      "aboutTitle": "Om dig",
+      "aboutHint": "Vises på din offentlige profil, så andre rejsende kan se, hvilken slags rejsende du er.",
+      "bio": "Om mig",
+      "bioCount": "{count} / {max}",
+      "styles": "Rejsestile",
       "personalTitle": "Personlige oplysninger",
       "personalHint": "Opdater de oplysninger, som andre rejsende bruger til at kontakte dig.",
       "firstName": "Fornavn",
@@ -407,6 +417,18 @@
     }
   },
   "enums": {
+    "travelStyle": {
+      "adventurer": "Eventyrer",
+      "explorer": "Opdagelsesrejsende",
+      "relaxation": "Afslapning",
+      "spontaneous": "Spontan",
+      "planner": "Planlægger",
+      "cultural": "Kulturel",
+      "foodie": "Madelsker",
+      "nature": "Naturelsker",
+      "nightlife": "Natteliv",
+      "budget": "Budgetvenlig"
+    },
     "accountGender": {
       "female": "Kvinde",
       "male": "Mand",
@@ -746,6 +768,13 @@
     "ctaSelf": "Arranger din første rejse",
     "ctaVisitor": "Udforsk åbne rejser",
     "reviews": "Anmeldelser",
+    "aboutMe": "Om mig",
+    "travelStyles": "Rejsestile",
+    "noBio": "Intet her endnu",
+    "noStyles": "Intet her endnu",
+    "statsOrganized": "Arrangerede rejser",
+    "statsJoined": "Deltagne rejser",
+    "memberSince": "Medlem siden",
     "noReviews": "Ingen anmeldelser endnu. Rejsende kan skrive en anmeldelse, når rejsen er begyndt."
   },
   "privacy": {
@@ -757,7 +786,7 @@
     "controllerBody": "Dataansvarlig er ShareTrip-teamet, et kursusprojekt. Kontakt: <mail>contact@sharetrip.win</mail>.",
     "processHeading": "Hvad vi behandler",
     "accountHeading": "Din konto",
-    "accountBody": "Navn, fornavn og efternavn, e-mail, brugernavn, telefonnummer, adresse, fødselsdato, køn (valgfrit), profilbillede, en hashværdi af adgangskoden samt kontoens rolle og spærringsstatus. Billedet gemmes i Supabase Storage.",
+    "accountBody": "Navn, fornavn og efternavn, e-mail, brugernavn, telefonnummer, adresse, fødselsdato, køn (valgfrit), profilbillede, en hashværdi af adgangskoden samt kontoens rolle og spærringsstatus. Billedet gemmes i Supabase Storage. Valgfrit en “Om mig”-tekst og rejsestile. Disse, antallet af ture du har arrangeret og deltaget i, og den måned du tilmeldte dig, vises på din offentlige rejseprofil.",
     "tripsHeading": "Dine rejser",
     "tripsBody": "Rejser, du arrangerer (destination, datoer, gruppestørrelse, kønspræference, budget, transport, tema), de anmodninger, du sender om at deltage i en rejse, og afgørelsen på dem, samt de rejser, du er medlem af.",
     "chatHeading": "Chatbeskeder på rejser",

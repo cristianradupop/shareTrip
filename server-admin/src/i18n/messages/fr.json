@@ -257,6 +257,8 @@
     }
   },
   "validation": {
+    "bioTooLong": "« À propos de moi » ne peut pas dépasser 500 caractères",
+    "travelStyleInvalid": "Choisissez des styles de voyage dans la liste",
     "currentPasswordRequired": "Saisissez votre mot de passe actuel",
     "nameRequired": "Le nom est obligatoire",
     "nameTooLong": "Le nom est trop long",
@@ -344,11 +346,19 @@
       "gender": "Genre",
       "notSet": "Non renseigné",
       "notAdded": "Non ajouté",
+      "bio": "À propos de moi",
+      "styles": "Styles de voyage",
+      "nothingYet": "Rien ici pour l'instant",
       "traveler": "Voyageur ShareTrip",
       "edit": "Modifier",
       "readOnly": "Le nom d’utilisateur et l’e-mail sont en lecture seule pour protéger vos informations de connexion."
     },
     "form": {
+      "aboutTitle": "À propos de vous",
+      "aboutHint": "Visible sur votre profil public, pour que les autres voyageurs sachent quel voyageur vous êtes.",
+      "bio": "À propos de moi",
+      "bioCount": "{count} / {max}",
+      "styles": "Styles de voyage",
       "personalTitle": "Informations personnelles",
       "personalHint": "Mettez à jour les informations que les autres voyageurs utilisent pour vous contacter.",
       "firstName": "Prénom",
@@ -407,6 +417,18 @@
     }
   },
   "enums": {
+    "travelStyle": {
+      "adventurer": "Aventurier",
+      "explorer": "Explorateur",
+      "relaxation": "Détente",
+      "spontaneous": "Spontané",
+      "planner": "Organisé",
+      "cultural": "Culturel",
+      "foodie": "Gourmand",
+      "nature": "Amoureux de la nature",
+      "nightlife": "Vie nocturne",
+      "budget": "Petit budget"
+    },
     "accountGender": {
       "female": "Femme",
       "male": "Homme",
@@ -746,6 +768,13 @@
     "ctaSelf": "Organisez votre premier voyage",
     "ctaVisitor": "Découvrir les voyages ouverts",
     "reviews": "Avis",
+    "aboutMe": "À propos de moi",
+    "travelStyles": "Styles de voyage",
+    "noBio": "Rien ici pour l'instant",
+    "noStyles": "Rien ici pour l'instant",
+    "statsOrganized": "Voyages organisés",
+    "statsJoined": "Voyages rejoints",
+    "memberSince": "Membre depuis",
     "noReviews": "Pas encore d’avis. Les voyageurs peuvent laisser un avis une fois leur voyage commencé."
   },
   "privacy": {
@@ -757,7 +786,7 @@
     "controllerBody": "Le responsable du traitement est l’équipe ShareTrip, un projet de cours. Contact : <mail>contact@sharetrip.win</mail>.",
     "processHeading": "Ce que nous traitons",
     "accountHeading": "Votre compte",
-    "accountBody": "Nom, prénom, e-mail, nom d’utilisateur, numéro de téléphone, adresse, date de naissance, genre (facultatif), photo de profil, un hash du mot de passe, ainsi que le rôle du compte et son statut de bannissement. La photo est stockée dans Supabase Storage.",
+    "accountBody": "Nom, prénom, e-mail, nom d’utilisateur, numéro de téléphone, adresse, date de naissance, genre (facultatif), photo de profil, un hash du mot de passe, ainsi que le rôle du compte et son statut de bannissement. La photo est stockée dans Supabase Storage. En option, un texte « À propos de moi » et des styles de voyage. Ceux-ci, le nombre de voyages organisés et rejoints et le mois d’inscription apparaissent sur votre profil public de voyageur.",
     "tripsHeading": "Vos voyages",
     "tripsBody": "Les voyages que vous organisez (destination, dates, taille du groupe, préférence de genre, budget, transport, thème), les demandes que vous envoyez pour rejoindre un voyage et la décision correspondante, ainsi que les voyages dont vous êtes membre.",
     "chatHeading": "Messages du chat des voyages",

@@ -257,6 +257,8 @@
     }
   },
   "validation": {
+    "bioTooLong": "“关于我”最多 500 个字符",
+    "travelStyleInvalid": "请从列表中选择旅行风格",
     "currentPasswordRequired": "请输入当前密码",
     "nameRequired": "请输入姓名",
     "nameTooLong": "姓名太长",
@@ -344,11 +346,19 @@
       "gender": "性别",
       "notSet": "未设置",
       "notAdded": "未添加",
+      "bio": "关于我",
+      "styles": "旅行风格",
+      "nothingYet": "暂时还没有内容",
       "traveler": "ShareTrip 旅行者",
       "edit": "编辑",
       "readOnly": "为保护你的登录信息，用户名和邮箱为只读。"
     },
     "form": {
+      "aboutTitle": "关于你",
+      "aboutHint": "会显示在你的公开资料中，其他旅行者可以了解你是怎样的旅伴。",
+      "bio": "关于我",
+      "bioCount": "{count} / {max}",
+      "styles": "旅行风格",
       "personalTitle": "个人信息",
       "personalHint": "更新其他旅行者用来联系你的信息。",
       "firstName": "名",
@@ -407,6 +417,18 @@
     }
   },
   "enums": {
+    "travelStyle": {
+      "adventurer": "冒险家",
+      "explorer": "探索者",
+      "relaxation": "休闲放松",
+      "spontaneous": "说走就走",
+      "planner": "计划周详",
+      "cultural": "人文体验",
+      "foodie": "美食爱好者",
+      "nature": "亲近自然",
+      "nightlife": "夜生活",
+      "budget": "经济实惠"
+    },
     "accountGender": {
       "female": "女",
       "male": "男",
@@ -746,6 +768,13 @@
     "ctaSelf": "发起你的第一次旅行",
     "ctaVisitor": "浏览开放的旅行",
     "reviews": "评价",
+    "aboutMe": "关于我",
+    "travelStyles": "旅行风格",
+    "noBio": "暂时还没有内容",
+    "noStyles": "暂时还没有内容",
+    "statsOrganized": "组织的旅行",
+    "statsJoined": "参加的旅行",
+    "memberSince": "加入时间",
     "noReviews": "暂无评价。旅行开始后，旅伴即可留下评价。"
   },
   "privacy": {
@@ -757,7 +786,7 @@
     "controllerBody": "数据控制者是 ShareTrip 团队（一个课程项目）。联系方式：<mail>contact@sharetrip.win</mail>。",
     "processHeading": "我们处理哪些数据",
     "accountHeading": "你的账号",
-    "accountBody": "姓名（名和姓）、电子邮箱、用户名、电话号码、地址、出生日期、性别（可选）、头像、密码哈希值，以及账号角色和封禁状态。头像存储在 Supabase Storage 中。",
+    "accountBody": "姓名（名和姓）、电子邮箱、用户名、电话号码、地址、出生日期、性别（可选）、头像、密码哈希值，以及账号角色和封禁状态。头像存储在 Supabase Storage 中。可选的“关于我”文字和旅行风格。这些内容、你组织和参加过的行程数量以及注册月份会显示在你的公开旅行者资料中。",
     "tripsHeading": "你的旅行",
     "tripsBody": "你发起的旅行（目的地、日期、团队人数、性别偏好、预算、交通方式、主题），你发送的加入申请及其处理结果，以及你所参加的旅行。",
     "chatHeading": "旅行聊天消息",

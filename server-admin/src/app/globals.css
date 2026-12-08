@@ -173,20 +173,3 @@
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee { animation: none; }
 }
-
-/* Photo slideshow of the empty organizer page: each slide fades in, holds, fades out, with a slow zoom. */
-@keyframes hero-slide {
-  0% { opacity: 0; transform: scale(1); }
-  6% { opacity: 1; }
-  25% { opacity: 1; }
-  31% { opacity: 0; }
-  100% { opacity: 0; transform: scale(1.12); }
-}
-.hero-slide {
-  opacity: 0;
-  animation: hero-slide 24s linear infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .hero-slide { animation: none; }
-  .hero-slide:first-of-type { opacity: 1; }
-}

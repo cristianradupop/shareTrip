@@ -8,3 +8,4 @@ export * from "./chat";
 export * from "./identity";
 export * from "./ratings";
 export * from "./contact";
+export * from "./traveler-profiles";

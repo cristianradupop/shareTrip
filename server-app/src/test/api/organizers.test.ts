@@ -35,6 +35,9 @@ const PAGE = (hasOrganized = true) => ({
     verified: false,
     hasOrganized,
     rating: { averageRating: 5, count: 1 },
+    bio: "Weekend hiker",
+    travelStyles: ["nature", "foodie"],
+    stats: { tripsOrganized: 2, tripsJoined: 3, memberSince: "2026-03-01T10:00:00.000Z" },
   },
   reviews: [REVIEW],
   ...META,
@@ -89,6 +92,15 @@ describe("GET /api/organizers/[id]", () => {
   it.each(["bad!id", "a b", "x".repeat(65), "a%2Fb", "ünï"])("404 for the malformed id %j before any DB access", async (id) => {
     expect((await call(id)).status).toBe(404);
     expect(data.getOrganizerPage).not.toHaveBeenCalled();
+  });
+
+  it("returns bio, travel styles and stats, and no email", async () => {
+    const text = await (await call("org-1")).text();
+    const body = JSON.parse(text);
+    expect(body.organizer.bio).toBe("Weekend hiker");
+    expect(body.organizer.travelStyles).toEqual(["nature", "foodie"]);
+    expect(body.organizer.stats).toEqual({ tripsOrganized: 2, tripsJoined: 3, memberSince: "2026-03-01T10:00:00.000Z" });
+    expect(text).not.toMatch(/email/i);
   });
 
   it("never exposes an email", async () => {

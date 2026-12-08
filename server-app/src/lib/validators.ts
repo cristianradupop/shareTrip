@@ -167,12 +167,32 @@ export const resetPasswordSchema = z
   });
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
 
+export const TRAVEL_STYLES = [
+  "adventurer",
+  "explorer",
+  "relaxation",
+  "spontaneous",
+  "planner",
+  "cultural",
+  "foodie",
+  "nature",
+  "nightlife",
+  "budget",
+] as const;
+export type TravelStyle = (typeof TRAVEL_STYLES)[number];
+
+export const BIO_MAX = 500;
+export const BIO_TOO_LONG = "About me must be at most 500 characters";
+export const TRAVEL_STYLE_INVALID = "Pick travel styles from the list";
+
 const profileShape = {
   firstName: signUpSchema.shape.firstName.optional(),
   lastName: signUpSchema.shape.lastName.optional(),
   phone: signUpSchema.shape.phone.optional(),
   address: signUpSchema.shape.address.optional(),
   gender: accountGender.optional(),
+  bio: z.string().trim().max(BIO_MAX, BIO_TOO_LONG).optional(),
+  travelStyles: z.array(z.enum(TRAVEL_STYLES, TRAVEL_STYLE_INVALID)).max(10).optional(),
 };
 const AT_LEAST_ONE_FIELD = "Provide at least one profile field";
 

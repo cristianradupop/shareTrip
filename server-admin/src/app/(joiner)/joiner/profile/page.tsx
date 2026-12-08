@@ -4,7 +4,7 @@ import { IdVerificationCard } from "@/components/profile/id-verification-card";
 import { ProfileCard } from "@/components/profile/profile-card";
 import { apiGet } from "@/lib/api";
 import { requireUser } from "@/lib/session";
-import type { IdVerificationView } from "server-app/shared";
+import type { IdVerificationView, OrganizerPageResponse } from "server-app/shared";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("joiner.meta"))("profile") };
@@ -13,7 +13,13 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function JoinerProfilePage() {
   const user = await requireUser();
   const t = await getTranslations("joiner.profile");
-  const { verification } = await apiGet<{ verification: IdVerificationView | null }>("/api/profile/verification");
+  const [{ verification }, traveler] = await Promise.all([
+    apiGet<{ verification: IdVerificationView | null }>("/api/profile/verification"),
+    apiGet<OrganizerPageResponse>(`/api/organizers/${user.id}?size=1`).then(
+      ({ organizer }) => ({ bio: organizer.bio, travelStyles: organizer.travelStyles }),
+      () => ({ bio: null, travelStyles: [] }),
+    ),
+  ]);
 
   return (
     <div className="space-y-6">
@@ -24,6 +30,7 @@ export default async function JoinerProfilePage() {
       </header>
       <ProfileCard
         verified={Boolean(verification?.verified)}
+        traveler={traveler}
         user={{
           name: user.name,
           username: user.username,

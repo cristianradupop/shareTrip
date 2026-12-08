@@ -257,6 +257,8 @@
     }
   },
   "validation": {
+    "bioTooLong": "About me must be at most 500 characters",
+    "travelStyleInvalid": "Pick travel styles from the list",
     "currentPasswordRequired": "Enter your current password",
     "nameRequired": "Name is required",
     "nameTooLong": "Name is too long",
@@ -344,11 +346,19 @@
       "gender": "Gender",
       "notSet": "Not set",
       "notAdded": "Not added",
+      "bio": "About me",
+      "styles": "Travel styles",
+      "nothingYet": "Nothing here yet",
       "traveler": "ShareTrip traveler",
       "edit": "Edit",
       "readOnly": "Username and email are read-only to protect your sign-in details."
     },
     "form": {
+      "aboutTitle": "About you",
+      "aboutHint": "Visible on your public profile, so other travelers can see what kind of traveler you are.",
+      "bio": "About me",
+      "bioCount": "{count} / {max}",
+      "styles": "Travel styles",
       "personalTitle": "Personal details",
       "personalHint": "Update the information other travelers use to get in touch.",
       "firstName": "First name",
@@ -407,6 +417,18 @@
     }
   },
   "enums": {
+    "travelStyle": {
+      "adventurer": "Adventurer",
+      "explorer": "Explorer",
+      "relaxation": "Relaxation",
+      "spontaneous": "Spontaneous",
+      "planner": "Planner",
+      "cultural": "Cultural",
+      "foodie": "Foodie",
+      "nature": "Nature lover",
+      "nightlife": "Nightlife",
+      "budget": "Budget-friendly"
+    },
     "accountGender": {
       "female": "Female",
       "male": "Male",
@@ -746,6 +768,13 @@
     "ctaSelf": "Organize your first trip",
     "ctaVisitor": "Explore open trips",
     "reviews": "Reviews",
+    "aboutMe": "About me",
+    "travelStyles": "Travel styles",
+    "noBio": "Nothing here yet",
+    "noStyles": "Nothing here yet",
+    "statsOrganized": "Trips organized",
+    "statsJoined": "Trips joined",
+    "memberSince": "Member since",
     "noReviews": "No reviews yet. Travelers can leave a review once their trip has started."
   },
   "privacy": {
@@ -757,7 +786,7 @@
     "controllerBody": "The controller is the ShareTrip team, a course project. Contact: <mail>contact@sharetrip.win</mail>.",
     "processHeading": "What we process",
     "accountHeading": "Your account",
-    "accountBody": "Name, first and last name, email, username, phone number, address, birth date, gender (optional), profile photo, a password hash, and the account role and ban status. The photo is stored in Supabase Storage.",
+    "accountBody": "Name, first and last name, email, username, phone number, address, birth date, gender (optional), profile photo, a password hash, and the account role and ban status. The photo is stored in Supabase Storage. Optionally, an “About me” text and travel styles. These, the number of trips you organized and joined, and the month you signed up are shown on your public traveler profile.",
     "tripsHeading": "Your trips",
     "tripsBody": "Trips you organize (destination, dates, group size, gender preference, budget, transport, theme), the requests you send to join a trip and its decision, and the trips you are a member of.",
     "chatHeading": "Trip chat messages",

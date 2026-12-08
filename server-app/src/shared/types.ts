@@ -3,7 +3,7 @@
 
 import type { AuditEventRow } from "./audit";
 import type { PageMeta } from "./pagination";
-import type { AccountGender } from "../lib/validators";
+import type { AccountGender, TravelStyle } from "../lib/validators";
 
 /** What the signed-in viewer can do with a feed trip. */
 export type JoinState = "join" | "requested" | "declined" | "joined" | "full" | "wrong_gender";
@@ -221,8 +221,20 @@ export type OrganizerReview = {
   comment: string | null;
 };
 
+export type TravelerStats = { tripsOrganized: number; tripsJoined: number; memberSince: string };
+
 export type OrganizerPageResponse = {
-  organizer: { id: string; name: string; image: string | null; verified: boolean; hasOrganized: boolean; rating: OrganizerRatingSummary };
+  organizer: {
+    id: string;
+    name: string;
+    image: string | null;
+    verified: boolean;
+    hasOrganized: boolean;
+    rating: OrganizerRatingSummary;
+    bio: string | null;
+    travelStyles: TravelStyle[];
+    stats: TravelerStats;
+  };
   reviews: OrganizerReview[];
 } & PageMeta;
 

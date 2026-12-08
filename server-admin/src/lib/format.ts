@@ -20,6 +20,11 @@ export function formatDay(iso: string, locale = "en-US") {
   return parse(iso.slice(0, 10)).toLocaleDateString(locale, FULL_DATE);
 }
 
+/** Month and year of an ISO timestamp, in UTC so it never shifts a month. */
+export function formatMonthYear(iso: string, locale = "en-US") {
+  return new Date(iso).toLocaleDateString(locale, { timeZone: "UTC", month: "long", year: "numeric" });
+}
+
 export function formatMoney(amount: string | number, currency: string, locale = "en-US") {
   return new Intl.NumberFormat(locale, {
     style: "currency",

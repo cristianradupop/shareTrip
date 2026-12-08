@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/db/client";
 import { birthDateBounds } from "@/lib/validators";
-import { auditEvents, tripMembers, tripRequests } from "@/db/schema";
+import { auditEvents, travelerProfiles, tripMembers, tripRequests } from "@/db/schema";
 import { jpgFile, reset, send, sendForm, state } from "../helpers";
 
 const storage = vi.hoisted(() => ({
@@ -245,6 +245,105 @@ describe("PATCH /api/profile", () => {
     expect((await patch(foreign)).status).toBe(403);
     expect(storage.upload).not.toHaveBeenCalled();
     expect(state.updates).toHaveLength(0);
+  });
+});
+
+describe("PATCH /api/profile bio and travel styles", () => {
+  const profileInserts = () =>
+    state.inserts.filter((i) => i.table === travelerProfiles).map((i) => i.values as Record<string, unknown>);
+  const multipart = (entries: [string, string][]) => {
+    const form = new FormData();
+    for (const [k, v] of entries) form.append(k, v);
+    return new Request("http://app.test/api/profile", {
+      method: "PATCH",
+      headers: { cookie: "better-auth.session_token=x" },
+      body: form,
+    });
+  };
+
+  it("stores a bio-only JSON patch in traveler_profiles, never in user, with one event naming the field", async () => {
+    const res = await patch(send("PATCH", "/api/profile", { bio: "Love hiking" }));
+    expect(res.status).toBe(200);
+    expect(profileInserts()).toHaveLength(1);
+    expect(profileInserts()[0]).toMatchObject({ userId: "profile-owner", bio: "Love hiking" });
+    expect(state.sets.some((s) => "bio" in (s as object) || "travelStyles" in (s as object))).toBe(false);
+    expect(events()).toHaveLength(1);
+    expect(events()[0]).toMatchObject({ action: "account.edited", changedFields: ["bio"] });
+    expect(JSON.stringify(events())).not.toContain("Love hiking");
+  });
+
+  it("a bio-only save updates only the bio on conflict, leaving the stored styles alone", async () => {
+    const res = await patch(send("PATCH", "/api/profile", { bio: "Love hiking" }));
+    expect(res.status).toBe(200);
+    expect(state.conflictSets).toHaveLength(1);
+    const set = state.conflictSets[0] as Record<string, unknown>;
+    expect(set).toMatchObject({ bio: "Love hiking" });
+    expect(set).not.toHaveProperty("travelStyles");
+  });
+
+  it("a styles-only save updates only the styles on conflict, leaving the stored bio alone", async () => {
+    const res = await patch(send("PATCH", "/api/profile", { travelStyles: ["foodie"] }));
+    expect(res.status).toBe(200);
+    expect(state.conflictSets).toHaveLength(1);
+    const set = state.conflictSets[0] as Record<string, unknown>;
+    expect(set).toMatchObject({ travelStyles: ["foodie"] });
+    expect(set).not.toHaveProperty("bio");
+  });
+
+  it("stores repeated multipart travelStyles values", async () => {
+    const res = await patch(multipart([["travelStyles", "foodie"], ["travelStyles", "nature"]]));
+    expect(res.status).toBe(200);
+    expect(profileInserts()[0]).toMatchObject({ travelStyles: expect.arrayContaining(["foodie", "nature"]) });
+    expect(profileInserts()[0].travelStyles).toHaveLength(2);
+    expect(events()[0]).toMatchObject({ changedFields: ["travelStyles"] });
+  });
+
+  it("de-duplicates styles", async () => {
+    await patch(send("PATCH", "/api/profile", { travelStyles: ["nature", "nature", "foodie"] }));
+    expect(profileInserts()[0].travelStyles).toEqual(["foodie", "nature"]);
+  });
+
+  it("clears the list with a single empty travelStyles field", async () => {
+    const res = await patch(multipart([["travelStyles", ""]]));
+    expect(res.status).toBe(200);
+    expect(profileInserts()[0]).toMatchObject({ travelStyles: [] });
+  });
+
+  it("stores an empty bio as null", async () => {
+    const res = await patch(multipart([["bio", ""]]));
+    expect(res.status).toBe(200);
+    expect(profileInserts()[0]).toMatchObject({ bio: null });
+  });
+
+  it("refuses a 501-character bio with 400 and writes nothing", async () => {
+    const res = await patch(send("PATCH", "/api/profile", { bio: "a".repeat(501) }));
+    expect(res.status).toBe(400);
+    expect(profileInserts()).toHaveLength(0);
+    expect(state.updates).toHaveLength(0);
+    expect(events()).toHaveLength(0);
+  });
+
+  it("refuses an unknown style with 400 and writes nothing", async () => {
+    const res = await patch(multipart([["travelStyles", "pirate"]]));
+    expect(res.status).toBe(400);
+    expect(profileInserts()).toHaveLength(0);
+    expect(events()).toHaveLength(0);
+  });
+
+  it("records one account.edited event for bio plus a user field, without the bio text", async () => {
+    const res = await patch(sendForm("PATCH", "/api/profile", { bio: "Secret bio text", firstName: "Alex" }));
+    expect(res.status).toBe(200);
+    expect(events()).toHaveLength(1);
+    expect([...(events()[0].changedFields as string[])].sort()).toEqual(["bio", "firstName"]);
+    expect(JSON.stringify(events())).not.toContain("Secret bio text");
+    expect(state.sets).toContainEqual(expect.objectContaining({ firstName: "Alex" }));
+    expect(state.sets.some((s) => "bio" in (s as object))).toBe(false);
+  });
+
+  it("still refuses a cross-origin bio update", async () => {
+    const res = await patch(withOrigin(send("PATCH", "/api/profile", { bio: "hi" }), "https://evil.example"));
+    expect(res.status).toBe(403);
+    expect(profileInserts()).toHaveLength(0);
   });
 });
 

@@ -12,6 +12,7 @@ import {
   contactSchema,
   forgotPasswordSchema,
   loginSchema,
+  profileSchema,
   resetPasswordFormSchema,
   signUpFormSchema,
 } from "server-app/shared";
@@ -73,6 +74,8 @@ const badInputs: [string, string[]][] = [
   ["contact blanks", messagesOf(contactSchema.safeParse({ name: "", email: "", topic: "", message: "" }))],
   ["contact too long", messagesOf(contactSchema.safeParse({ name: "n".repeat(81), email: longEmail, topic: "general", message: "m".repeat(2001) }))],
   ["contact short message", messagesOf(contactSchema.safeParse({ name: "Alex", email: "a@b.ro", topic: "general", message: "short" }))],
+  ["profile bio too long", messagesOf(profileSchema.safeParse({ bio: "a".repeat(501) }))],
+  ["profile unknown travel style", messagesOf(profileSchema.safeParse({ travelStyles: ["pirate"] }))],
   ["change password empty", messagesOf(changePasswordSchema.safeParse({ currentPassword: "", newPassword: "", confirmPassword: "" }))],
   [
     "change password same",

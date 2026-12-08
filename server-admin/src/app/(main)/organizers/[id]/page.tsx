@@ -1,17 +1,18 @@
 import { Star } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { cache } from "react";
 import { UrlPagination } from "@/components/list-pagination";
 import { MainNav } from "@/components/main-nav";
-import { NewOrganizerHero } from "@/components/ratings/new-organizer-hero";
 import { OrganizerRatingBadge } from "@/components/ratings/organizer-rating-badge";
 import { UserAvatar } from "@/components/user-menu";
 import { VerifiedBadge } from "@/components/verified-badge";
 import { apiFetch } from "@/lib/api";
 import { INTL_LOCALE, type Locale } from "@/i18n/config";
-import { formatDay } from "@/lib/format";
+import { formatDay, formatMonthYear } from "@/lib/format";
+import { newOrganizerCopy } from "@/lib/rating";
 import { getSession } from "@/lib/session";
 import type { OrganizerPageResponse } from "server-app/shared";
 
@@ -43,19 +44,21 @@ export default async function OrganizerPage({ params, searchParams }: PageProps<
     typeof sp.size === "string" ? sp.size : "",
   );
   const session = await getSession();
-  const [t, tRating, locale] = await Promise.all([getTranslations("organizer"), getTranslations("rating"), getLocale()]);
+  const [t, tRating, tStyle, locale] = await Promise.all([
+    getTranslations("organizer"),
+    getTranslations("rating"),
+    getTranslations("enums.travelStyle"),
+    getLocale(),
+  ]);
   const intl = INTL_LOCALE[locale as Locale];
   const isSelf = session?.user.id === organizer.id;
-
-  if (!organizer.hasOrganized) {
-    return (
-      <main className="mx-auto w-full max-w-[1920px] space-y-3 px-3 py-3 sm:space-y-4 sm:px-4 sm:py-4">
-        <NewOrganizerHero name={organizer.name} image={organizer.image} isSelf={isSelf}>
-          <MainNav />
-        </NewOrganizerHero>
-      </main>
-    );
-  }
+  const firstName = organizer.name.split(" ")[0];
+  const { variant, ctaHref } = newOrganizerCopy(firstName, isSelf);
+  const stats = [
+    { label: t("statsOrganized"), value: String(organizer.stats.tripsOrganized) },
+    { label: t("statsJoined"), value: String(organizer.stats.tripsJoined) },
+    { label: t("memberSince"), value: formatMonthYear(organizer.stats.memberSince, intl) },
+  ];
 
   return (
     <main className="mx-auto w-full max-w-[1920px] space-y-3 px-3 py-3 sm:space-y-4 sm:px-4 sm:py-4">
@@ -78,7 +81,56 @@ export default async function OrganizerPage({ params, searchParams }: PageProps<
         </div>
       </section>
 
+      <section className="space-y-6 rounded-[2rem] bg-card p-5 text-card-foreground sm:p-8 lg:p-10">
+        <dl className="grid gap-3 sm:grid-cols-3">
+          {stats.map((stat) => (
+            <div key={stat.label} className="rounded-[1.5rem] bg-muted p-5">
+              <dt className="text-sm text-muted-foreground">{stat.label}</dt>
+              <dd className="mt-1 text-2xl font-semibold tracking-tight">{stat.value}</dd>
+            </div>
+          ))}
+        </dl>
+        <div>
+          <h2 className="text-sm font-medium text-primary">{t("aboutMe")}</h2>
+          {organizer.bio ? (
+            <p className="mt-2 whitespace-pre-line break-words">{organizer.bio}</p>
+          ) : (
+            <p className="mt-2 text-muted-foreground">{t("noBio")}</p>
+          )}
+        </div>
+        <div>
+          <h2 className="text-sm font-medium text-primary">{t("travelStyles")}</h2>
+          {organizer.travelStyles.length ? (
+            <ul className="mt-2 flex flex-wrap gap-2">
+              {organizer.travelStyles.map((style) => (
+                <li key={style} className="rounded-full border px-3.5 py-1.5 text-sm">
+                  {tStyle(style)}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-2 text-muted-foreground">{t("noStyles")}</p>
+          )}
+        </div>
+      </section>
+
       <section className="rounded-[2rem] bg-card p-5 text-card-foreground sm:p-8 lg:p-10">
+        {!organizer.hasOrganized ? (
+          <>
+            <h2 className="text-sm font-medium text-primary">{t("newOrganizer")}</h2>
+            <p className="mt-2 max-w-2xl text-balance text-xl font-semibold tracking-tight sm:text-2xl">
+              {variant === "self" ? t("heroSelf") : t("heroVisitor", { name: firstName })}
+            </p>
+            <Link
+              href={ctaHref}
+              data-track="organizer-new-cta"
+              className="mt-4 inline-block text-sm font-medium text-primary hover:underline"
+            >
+              {variant === "self" ? t("ctaSelf") : t("ctaVisitor")}
+            </Link>
+          </>
+        ) : (
+          <>
         <h2 className="text-sm font-medium text-primary">{t("reviews")}</h2>
         {reviews.length ? (
           <>
@@ -111,6 +163,8 @@ export default async function OrganizerPage({ params, searchParams }: PageProps<
           </>
         ) : (
           <p className="mt-4 text-muted-foreground">{t("noReviews")}</p>
+        )}
+          </>
         )}
       </section>
     </main>

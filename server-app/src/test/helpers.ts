@@ -14,6 +14,8 @@ export const state = {
   deleteWheres: [] as { table: unknown; cond: unknown }[],
   updates: [] as unknown[],
   sets: [] as unknown[],
+  /** The `set` argument of every `insert(...).onConflictDoUpdate({ set })`. */
+  conflictSets: [] as unknown[],
   result: [{ id: "trip-1" }] as unknown[],
 };
 
@@ -28,6 +30,7 @@ export function reset() {
   state.deleteWheres.length = 0;
   state.updates.length = 0;
   state.sets.length = 0;
+  state.conflictSets.length = 0;
   state.result = [{ id: "trip-1" }];
   signUpEmail.mockClear();
   passwordVerify.mockClear();
@@ -58,6 +61,12 @@ function chain(
       if (prop === "values") {
         return (v: unknown) => {
           onValues?.(v);
+          return p;
+        };
+      }
+      if (prop === "onConflictDoUpdate") {
+        return (arg: { set?: unknown }) => {
+          state.conflictSets.push(arg?.set);
           return p;
         };
       }
