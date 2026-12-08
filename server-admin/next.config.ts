@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { SECURITY_HEADERS } from "./src/lib/security-headers";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
@@ -17,9 +18,12 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [{ source: "/api/:path*", destination: `${serverAppUrl}/api/:path*` }];
   },
-  // The reset token is in the URL: never leak it through the Referer header.
   async headers() {
-    return [{ source: "/reset-password", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] }];
+    return [
+      { source: "/:path*", headers: SECURITY_HEADERS },
+      // Must stay after the rule above (the last match wins): the reset token is in the URL, never leak it via Referer.
+      { source: "/reset-password", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] },
+    ];
   },
   images: {
     remotePatterns: [

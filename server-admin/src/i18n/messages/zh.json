@@ -923,5 +923,14 @@
     "unavailable": "无法翻译",
     "google": "用 Google 翻译",
     "googleTitle": "在新标签页中打开 Google 翻译，并将此描述发送给 Google"
+  },
+  "errors": {
+    "notFoundTitle": "页面未找到",
+    "notFoundBody": "您要找的页面不存在或已被移动。",
+    "errorTitle": "出了点问题",
+    "errorBody": "无法加载此页面，请重试。",
+    "retry": "重试",
+    "home": "返回首页",
+    "code": "错误代码：{digest}"
   }
 }

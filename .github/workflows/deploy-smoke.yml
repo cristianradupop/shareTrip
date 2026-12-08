@@ -36,4 +36,6 @@ jobs:
           [ "$(printf '%s' "$health" | tail -n1)" = "200" ] || { echo "/api/health is not 200"; exit 1; }
           printf '%s' "$health" | sed '$d' | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{process.exit(JSON.parse(s).status==="ok"?0:1)}catch{process.exit(1)}})' || { echo "/api/health status is not ok"; exit 1; }
           [ "$(code "$URL/api/admin/users")" = "401" ] || { echo "/api/admin/users is not 401 through the rewrite"; exit 1; }
+          [ "$(code "$URL/api/health/db")" = "200" ] || { echo "/api/health/db is not 200: the database does not answer"; exit 1; }
+          curl -sI --retry 3 --retry-delay 5 "$URL/" | grep -qi "^x-frame-options: DENY" || { echo "security headers missing"; exit 1; }
           echo "OK: $URL"

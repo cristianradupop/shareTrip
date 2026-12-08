@@ -195,9 +195,25 @@ test("/api/health is proxied to server-app and returns ok JSON", async ({ reques
   expect(await res.json()).toMatchObject({ status: "ok" });
 });
 
+test("pages and API responses carry the security headers", async ({ request }) => {
+  // /api/* is proxied from server-app, which sets its own (smaller) set.
+  for (const path of ["/", "/reset-password", "/api/health"]) {
+    const h = (await request.get(path)).headers();
+    expect(h["x-frame-options"], path).toBe("DENY");
+    expect(h["content-security-policy"], path).toContain("frame-ancestors 'none'");
+    expect(h["x-content-type-options"], path).toBe("nosniff");
+  }
+  expect((await request.get("/")).headers()["permissions-policy"]).toContain("camera=()");
+  expect((await request.get("/")).headers()["referrer-policy"]).toBe("strict-origin-when-cross-origin");
+  expect((await request.get("/reset-password")).headers()["referrer-policy"]).toBe("no-referrer");
+});
+
 test("unknown route returns 404", async ({ page }) => {
   const res = await page.goto("/this-page-does-not-exist");
   expect(res?.status()).toBe(404);
+  await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+  await page.getByRole("link", { name: "Back to home" }).click();
+  await expect(page).toHaveURL(/\/$/);
 });
 
 test("/privacy renders and shows the cookie banner with Accept and Reject", async ({ page }) => {

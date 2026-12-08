@@ -923,5 +923,14 @@
     "unavailable": "Oversættelse ikke tilgængelig",
     "google": "Oversæt med Google",
     "googleTitle": "Åbner Google Translate i en ny fane og sender denne beskrivelse til Google"
+  },
+  "errors": {
+    "notFoundTitle": "Siden blev ikke fundet",
+    "notFoundBody": "Siden, du leder efter, findes ikke eller er flyttet.",
+    "errorTitle": "Noget gik galt",
+    "errorBody": "Vi kunne ikke indlæse siden. Prøv igen.",
+    "retry": "Prøv igen",
+    "home": "Tilbage til forsiden",
+    "code": "Fejlkode: {digest}"
   }
 }

@@ -923,5 +923,14 @@
     "unavailable": "Traducere indisponibilă",
     "google": "Traduce cu Google",
     "googleTitle": "Deschide Google Translate într-o filă nouă și trimite această descriere către Google"
+  },
+  "errors": {
+    "notFoundTitle": "Pagina nu există",
+    "notFoundBody": "Pagina pe care o cauți nu există sau a fost mutată.",
+    "errorTitle": "Ceva n-a mers bine",
+    "errorBody": "Nu am putut încărca pagina. Te rugăm să încerci din nou.",
+    "retry": "Încearcă din nou",
+    "home": "Înapoi la prima pagină",
+    "code": "Cod eroare: {digest}"
   }
 }

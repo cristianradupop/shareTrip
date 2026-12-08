@@ -45,6 +45,7 @@ Auth: public = no session needed, user = any signed-in account, admin = role `ad
 |---|---|---|---|---|
 | GET | `/` | public | none | `{ name: "server-app", status: "ok" }` |
 | GET | `/api/health` | public | none | `{ status: "ok" }` |
+| GET | `/api/health/db` | public | none | `{ status: "ok", db: "up" }`, or 503 `{ status: "degraded", db: "down" }` when `select 1` fails or takes over 3 s |
 | GET, POST | `/api/auth/[...all]` | public (Better Auth decides) | Better Auth routes (sign-in, sign-out, get-session; its own sign-up path is disabled, use `/api/signup`); DB rate limited | Better Auth responses |
 | GET | `/api/session` | public | none (reads the cookie) | `{ user: SessionUser \| null }`, `Cache-Control: private, no-store` |
 | POST | `/api/signup` | public | multipart: `username`, `password`, `firstName`, `lastName`, `email`, `phone`, `address`, `birthDate`, `photo` (JPG/PNG, max 2 MB), optional `document` (JPG/PNG photo of an ID card or passport) | `{ ok: true }` and the session cookie, plus `verified: true` or `idError` (a code such as `unreadable`, `expired`, `name_mismatch`, `already_used`) when the document was not accepted: the account is created unverified; 400 invalid data or photo, or a birth date under 18 or over 120 years ago, 409 username or email taken, 429 with `Retry-After` after 10 attempts per IP per hour (every attempt counts) |
