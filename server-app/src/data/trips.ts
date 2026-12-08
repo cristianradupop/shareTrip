@@ -1,16 +1,16 @@
 ﻿import "server-only";
 import { and, asc, count, desc, eq, getTableColumns, gt, gte, inArray, lt, lte, ne, sql, type SQL } from "drizzle-orm";
 import { db } from "@/db/client";
-import { organizerRatings, tripMembers, tripRequests, trips, user } from "@/db/schema";
+import { organizerRatings, travelerProfiles, tripMembers, tripRequests, trips, user } from "@/db/schema";
 import { verifiedExpr } from "@/data/identity";
 import { ratingSummaryColumns, toRatingSummary } from "@/data/ratings";
 import { buildEvent, changedFields, recordEvent, tripSubject, type Actor } from "@/lib/audit";
 import { encodeFeedCursor, type FeedMonth } from "@/lib/feed-params";
 import { isTripFull, viewerJoinState, type AccountGender, type RequestStatus } from "@/lib/join-rules";
 import { checkCanRate, isTripFinished } from "@/lib/rating-rules";
-import type { TripInput } from "@/lib/validators";
+import type { TravelStyle, TripInput } from "@/lib/validators";
 import { DEFAULT_PAGE_SIZE, pageMeta, type Paging } from "@/shared/pagination";
-import type { FeedPlace, FeedTrip, JoinerOverview, JoinerTrip, JoinerTripDetail, OrganizerPendingRequest, OrganizerStats, OrganizerTrip } from "@/shared/types";
+import type { FeedPlace, FeedTrip, JoinerOverview, JoinerTrip, JoinerTripDetail, OrganizerPendingRequest, OrganizerStats, OrganizerTrip, TripParticipant } from "@/shared/types";
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
 
@@ -552,6 +552,31 @@ export async function getPublicTrip(id: string, viewer?: FeedViewer): Promise<{ 
     .where(and(eq(trips.id, id), ...visibleConditions({})))
     .limit(1);
   return row ? { trip: toFeedTrip(row, viewer), organizerId: row.organizerId } : null;
+}
+
+/** Members who joined a trip (the organizer excluded), oldest first, with public profile fields only. At most 50 fit (max travelers). */
+export async function getTripParticipants(tripId: string, organizerId: string): Promise<TripParticipant[]> {
+  const rows = await db
+    .select({
+      id: user.id,
+      name: sql<string>`${user.firstName} || ' ' || left(${user.lastName}, 1) || '.'`,
+      image: user.image,
+      verified: verifiedExpr(user.id),
+      travelStyles: travelerProfiles.travelStyles,
+    })
+    .from(tripMembers)
+    .innerJoin(user, eq(user.id, tripMembers.userId))
+    .leftJoin(travelerProfiles, eq(travelerProfiles.userId, user.id))
+    .where(and(eq(tripMembers.tripId, tripId), ne(tripMembers.userId, organizerId)))
+    .orderBy(asc(tripMembers.joinedAt), asc(tripMembers.userId))
+    .limit(50);
+  return rows.map((r) => ({
+    id: r.id,
+    name: r.name,
+    image: r.image,
+    verified: r.verified,
+    travelStyles: (r.travelStyles ?? []) as TravelStyle[],
+  }));
 }
 
 /**

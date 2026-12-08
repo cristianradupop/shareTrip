@@ -4,7 +4,7 @@ import { feedViewer } from "@/lib/feed-params";
 import { deleteTripPhoto, uploadTripPhoto } from "@/lib/storage";
 import { readTripForm } from "@/lib/trip-upload";
 import { canEditTrip } from "@/lib/validators";
-import { getOrganizerTripForEdit, getPublicTrip, updateOrganizerTrip } from "@/data/trips";
+import { getOrganizerTripForEdit, getPublicTrip, getTripParticipants, updateOrganizerTrip } from "@/data/trips";
 import type { PublicTripResponse } from "@/shared/types";
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -19,7 +19,13 @@ export async function GET(req: Request, ctx: Ctx) {
   const found = await getPublicTrip(id, session ? feedViewer(session.user) : undefined);
   if (!found) return jsonError("Trip not found", 404);
 
-  const body: PublicTripResponse = { trip: found.trip, isOwner: session?.user.id === found.organizerId };
+  // Participants are for signed-in viewers only.
+  const participants = session ? await getTripParticipants(id, found.organizerId) : undefined;
+  const body: PublicTripResponse = {
+    trip: found.trip,
+    isOwner: session?.user.id === found.organizerId,
+    ...(participants && { participants }),
+  };
   return Response.json(body, { headers: { "Cache-Control": "private, no-store" } });
 }
 

@@ -6,6 +6,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { cache } from "react";
 import { MainNav } from "@/components/main-nav";
 import { TripCover } from "@/components/trips/trip-cover";
+import { TripParticipants } from "@/components/trips/trip-participants";
 import { TripDetailJoin } from "@/components/trips/trip-detail-join";
 import { TranslatableText } from "@/components/trips/translatable-text";
 import { buttonVariants } from "@/components/ui/button";
@@ -41,7 +42,7 @@ export async function generateMetadata({ params }: PageProps<"/trips/[id]">): Pr
 
 export default async function TripDetailPage({ params }: PageProps<"/trips/[id]">) {
   const { id } = await params;
-  const { trip, isOwner } = await loadTrip(id);
+  const { trip, isOwner, participants } = await loadTrip(id);
   const view = feedCardView(trip);
   const days = tripLengthDays(trip.departureDate, trip.returnDate);
   const [t, tCard, tEnums, locale] = await Promise.all([
@@ -103,6 +104,8 @@ export default async function TripDetailPage({ params }: PageProps<"/trips/[id]"
                 </p>
               </div>
             </div>
+
+            {participants && <TripParticipants participants={participants} />}
           </div>
 
           <div className="min-w-0 space-y-6">
