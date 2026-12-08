@@ -27,10 +27,13 @@ export function FormField({
 }) {
   return (
     <div className={cn("space-y-1.5", className)}>
-      <Label htmlFor={htmlFor} className={cn(invalid && "text-destructive")}>
-        {label}
-        {required && <span aria-hidden className="text-destructive">*</span>}
-      </Label>
+      {/* The asterisk sits beside the label, not in it, so the field's accessible name stays the label text. */}
+      <div className="flex items-center gap-1">
+        <Label htmlFor={htmlFor} className={cn(invalid && "text-destructive")}>
+          {label}
+        </Label>
+        {required && <span aria-hidden className="text-sm leading-none text-destructive">*</span>}
+      </div>
       {children}
       {invalid && error ? (
         <p className="text-xs text-destructive" role="alert">
