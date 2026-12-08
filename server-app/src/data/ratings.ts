@@ -3,13 +3,16 @@ import { count, desc, eq, sql } from "drizzle-orm";
 import { alias, type AnyPgColumn } from "drizzle-orm/pg-core";
 import { db } from "@/db/client";
 import { verifiedExpr } from "@/data/identity";
-import { organizerRatings, tripMembers, trips, user } from "@/db/schema";
+import { organizerRatings, travelerProfiles, tripMembers, trips, user } from "@/db/schema";
 import { pageMeta, type Paging } from "@/shared/pagination";
 import { isUniqueViolation } from "@/lib/api-auth";
 import { buildEvent, recordEvent, tripSubject, type Actor } from "@/lib/audit";
 import type { RuleResult } from "@/lib/join-rules";
 import type { RatingContext } from "@/lib/rating-rules";
+import type { TravelStyle } from "@/lib/validators";
 import type { AdminRatingRow, AdminRatingsResponse, MyRating, OrganizerPageResponse, OrganizerRatingSummary } from "@/shared/types";
+
+const todayIso = () => new Date().toISOString().slice(0, 10);
 
 const personName = (u: typeof user) => sql<string>`${u.firstName} || ' ' || left(${u.lastName}, 1) || '.'`;
 
@@ -95,16 +98,24 @@ export async function createRating(
 
 /** The public organizer page: header plus one page of reviews. Null when there is no such user. */
 export async function getOrganizerPage(organizerId: string, paging: Paging): Promise<OrganizerPageResponse | null> {
+  const today = todayIso();
+  const finished = sql`coalesce(${trips.returnDate}, ${trips.departureDate}) < ${today}`;
   const [head] = await db
     .select({
       id: user.id,
       name: personName(user),
       image: user.image,
+      createdAt: user.createdAt,
+      bio: travelerProfiles.bio,
+      travelStyles: travelerProfiles.travelStyles,
       verified: sql<boolean>`${verifiedExpr(user.id)}`,
       hasOrganized: sql<boolean>`${sql`exists (select 1 from ${trips} where ${trips.organizerId} = ${user.id})`}`,
+      tripsOrganized: sql<number>`${sql`(select count(*) from ${trips} where ${trips.organizerId} = ${user.id} and ${trips.status} <> 'cancelled' and ${finished})`}`.mapWith(Number),
+      tripsJoined: sql<number>`${sql`(select count(*) from ${tripMembers} inner join ${trips} on ${trips.id} = ${tripMembers.tripId} where ${tripMembers.userId} = ${user.id} and ${trips.organizerId} <> ${user.id} and ${trips.status} <> 'cancelled' and ${finished})`}`.mapWith(Number),
       ...ratingSummaryColumns(user.id),
     })
     .from(user)
+    .leftJoin(travelerProfiles, eq(travelerProfiles.userId, user.id))
     .where(eq(user.id, organizerId))
     .limit(1);
   if (!head) return null;
@@ -130,7 +141,21 @@ export async function getOrganizerPage(organizerId: string, paging: Paging): Pro
     .offset((meta.page - 1) * meta.size);
 
   return {
-    organizer: { id: head.id, name: head.name, image: head.image, verified: head.verified, hasOrganized: head.hasOrganized, rating },
+    organizer: {
+      id: head.id,
+      name: head.name,
+      image: head.image,
+      verified: head.verified,
+      hasOrganized: head.hasOrganized,
+      rating,
+      bio: head.bio ?? null,
+      travelStyles: (head.travelStyles ?? []) as TravelStyle[],
+      stats: {
+        tripsOrganized: head.tripsOrganized,
+        tripsJoined: head.tripsJoined,
+        memberSince: head.createdAt.toISOString(),
+      },
+    },
     reviews: rows.map((r) => ({ ...r, createdAt: r.createdAt.toISOString() })),
     ...meta,
   };

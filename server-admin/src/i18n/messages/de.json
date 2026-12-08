@@ -257,6 +257,8 @@
     }
   },
   "validation": {
+    "bioTooLong": "„Über mich“ darf höchstens 500 Zeichen lang sein",
+    "travelStyleInvalid": "Wähle Reisestile aus der Liste",
     "currentPasswordRequired": "Gib dein aktuelles Passwort ein",
     "nameRequired": "Name ist erforderlich",
     "nameTooLong": "Der Name ist zu lang",
@@ -344,11 +346,19 @@
       "gender": "Geschlecht",
       "notSet": "Nicht angegeben",
       "notAdded": "Nicht hinzugefügt",
+      "bio": "Über mich",
+      "styles": "Reisestile",
+      "nothingYet": "Noch nichts vorhanden",
       "traveler": "ShareTrip-Reisender",
       "edit": "Bearbeiten",
       "readOnly": "Benutzername und E-Mail sind schreibgeschützt, um deine Anmeldedaten zu schützen."
     },
     "form": {
+      "aboutTitle": "Über dich",
+      "aboutHint": "Auf deinem öffentlichen Profil sichtbar, damit andere Reisende sehen, was für ein Reisender du bist.",
+      "bio": "Über mich",
+      "bioCount": "{count} / {max}",
+      "styles": "Reisestile",
       "personalTitle": "Persönliche Angaben",
       "personalHint": "Aktualisiere die Angaben, mit denen andere Reisende dich kontaktieren.",
       "firstName": "Vorname",
@@ -407,6 +417,18 @@
     }
   },
   "enums": {
+    "travelStyle": {
+      "adventurer": "Abenteurer",
+      "explorer": "Entdecker",
+      "relaxation": "Entspannung",
+      "spontaneous": "Spontan",
+      "planner": "Planer",
+      "cultural": "Kulturell",
+      "foodie": "Genießer",
+      "nature": "Naturliebhaber",
+      "nightlife": "Nachtleben",
+      "budget": "Budgetbewusst"
+    },
     "accountGender": {
       "female": "Weiblich",
       "male": "Männlich",
@@ -746,6 +768,13 @@
     "ctaSelf": "Organisiere deine erste Reise",
     "ctaVisitor": "Offene Reisen entdecken",
     "reviews": "Bewertungen",
+    "aboutMe": "Über mich",
+    "travelStyles": "Reisestile",
+    "noBio": "Noch nichts vorhanden",
+    "noStyles": "Noch nichts vorhanden",
+    "statsOrganized": "Organisierte Reisen",
+    "statsJoined": "Teilgenommene Reisen",
+    "memberSince": "Mitglied seit",
     "noReviews": "Noch keine Bewertungen. Reisende können eine Bewertung abgeben, sobald ihre Reise begonnen hat."
   },
   "privacy": {
@@ -757,7 +786,7 @@
     "controllerBody": "Verantwortlich ist das ShareTrip-Team, ein Kursprojekt. Kontakt: <mail>contact@sharetrip.win</mail>.",
     "processHeading": "Was wir verarbeiten",
     "accountHeading": "Dein Konto",
-    "accountBody": "Name, Vor- und Nachname, E-Mail, Benutzername, Telefonnummer, Adresse, Geburtsdatum, Geschlecht (optional), Profilfoto, ein Passwort-Hash sowie Kontorolle und Sperrstatus. Das Foto wird in Supabase Storage gespeichert.",
+    "accountBody": "Name, Vor- und Nachname, E-Mail, Benutzername, Telefonnummer, Adresse, Geburtsdatum, Geschlecht (optional), Profilfoto, ein Passwort-Hash sowie Kontorolle und Sperrstatus. Das Foto wird in Supabase Storage gespeichert. Optional ein „Über mich“-Text und Reisestile. Diese, die Zahl der organisierten und mitgemachten Reisen und der Monat der Registrierung erscheinen auf deinem öffentlichen Reiseprofil.",
     "tripsHeading": "Deine Reisen",
     "tripsBody": "Reisen, die du organisierst (Ziel, Termine, Gruppengröße, Geschlechterpräferenz, Budget, Transport, Thema), die Anfragen, die du zum Beitritt zu einer Reise sendest, und deren Entscheidung sowie die Reisen, bei denen du Mitglied bist.",
     "chatHeading": "Nachrichten im Reise-Chat",

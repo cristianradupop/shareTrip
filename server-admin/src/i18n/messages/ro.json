@@ -257,6 +257,8 @@
     }
   },
   "validation": {
+    "bioTooLong": "Secțiunea „Despre mine” poate avea cel mult 500 de caractere",
+    "travelStyleInvalid": "Alege stiluri de călătorie din listă",
     "currentPasswordRequired": "Introdu parola actuală",
     "nameRequired": "Numele este obligatoriu",
     "nameTooLong": "Numele este prea lung",
@@ -344,11 +346,19 @@
       "gender": "Gen",
       "notSet": "Nesetat",
       "notAdded": "Neadăugat",
+      "bio": "Despre mine",
+      "styles": "Stiluri de călătorie",
+      "nothingYet": "Nimic aici încă",
       "traveler": "Călător ShareTrip",
       "edit": "Editează",
       "readOnly": "Numele de utilizator și emailul sunt doar pentru citire, pentru a-ți proteja datele de autentificare."
     },
     "form": {
+      "aboutTitle": "Despre tine",
+      "aboutHint": "Vizibil pe profilul tău public, ca ceilalți călători să vadă ce fel de călător ești.",
+      "bio": "Despre mine",
+      "bioCount": "{count} / {max}",
+      "styles": "Stiluri de călătorie",
       "personalTitle": "Date personale",
       "personalHint": "Actualizează informațiile pe care ceilalți călători le folosesc pentru a te contacta.",
       "firstName": "Prenume",
@@ -407,6 +417,18 @@
     }
   },
   "enums": {
+    "travelStyle": {
+      "adventurer": "Aventurier",
+      "explorer": "Explorator",
+      "relaxation": "Relaxare",
+      "spontaneous": "Spontan",
+      "planner": "Planificator",
+      "cultural": "Cultural",
+      "foodie": "Gurmand",
+      "nature": "Iubitor de natură",
+      "nightlife": "Viață de noapte",
+      "budget": "Economic"
+    },
     "accountGender": {
       "female": "Feminin",
       "male": "Masculin",
@@ -746,6 +768,13 @@
     "ctaSelf": "Organizează prima ta excursie",
     "ctaVisitor": "Explorează excursiile deschise",
     "reviews": "Recenzii",
+    "aboutMe": "Despre mine",
+    "travelStyles": "Stiluri de călătorie",
+    "noBio": "Nimic aici încă",
+    "noStyles": "Nimic aici încă",
+    "statsOrganized": "Excursii organizate",
+    "statsJoined": "Excursii la care a participat",
+    "memberSince": "Membru din",
     "noReviews": "Încă nu există recenzii. Participanții pot lăsa o recenzie după ce a început excursia."
   },
   "privacy": {
@@ -757,7 +786,7 @@
     "controllerBody": "Operatorul este echipa ShareTrip, un proiect de curs. Contact: <mail>contact@sharetrip.win</mail>.",
     "processHeading": "Ce prelucrăm",
     "accountHeading": "Contul tău",
-    "accountBody": "Numele, prenumele, e-mailul, numele de utilizator, numărul de telefon, adresa, data nașterii, genul (opțional), fotografia de profil, un hash al parolei, rolul contului și starea de blocare. Fotografia este stocată în Supabase Storage.",
+    "accountBody": "Numele, prenumele, e-mailul, numele de utilizator, numărul de telefon, adresa, data nașterii, genul (opțional), fotografia de profil, un hash al parolei, rolul contului și starea de blocare. Fotografia este stocată în Supabase Storage. Opțional, un text „Despre mine” și stiluri de călătorie. Acestea, numărul de excursii organizate și la care ai participat și luna înregistrării apar pe profilul tău public de călător.",
     "tripsHeading": "Excursiile tale",
     "tripsBody": "Excursiile pe care le organizezi (destinație, date, mărimea grupului, preferința de gen, buget, transport, temă), cererile pe care le trimiți pentru a te alătura unei excursii și decizia asupra lor, precum și excursiile din care faci parte.",
     "chatHeading": "Mesajele din chatul excursiei",

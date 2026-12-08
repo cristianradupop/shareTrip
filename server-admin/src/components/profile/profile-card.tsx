@@ -10,9 +10,10 @@ import { Button } from "@/components/ui/button";
 import { UserAvatar } from "@/components/user-menu";
 import { VerifiedBadge } from "@/components/verified-badge";
 import { enumLabel } from "@/i18n/enum-label";
-import type { AccountGender } from "server-app/shared";
+import type { AccountGender, TravelStyle } from "server-app/shared";
 
 type ProfileCardProps = {
+  traveler: { bio: string | null; travelStyles: TravelStyle[] };
   user: {
     name: string;
     username: string | null;
@@ -27,9 +28,10 @@ type ProfileCardProps = {
   };
 };
 
-export function ProfileCard({ user, verified = false }: ProfileCardProps & { verified?: boolean }) {
+export function ProfileCard({ user, traveler, verified = false }: ProfileCardProps & { verified?: boolean }) {
   const t = useTranslations("profile.card");
   const tGender = useTranslations("enums");
+  const tStyle = useTranslations("enums.travelStyle");
   const locale = useLocale() as Locale;
   const [editing, setEditing] = useState(false);
 
@@ -67,6 +69,8 @@ export function ProfileCard({ user, verified = false }: ProfileCardProps & { ver
           birthDate={user.birthDate}
           gender={user.gender}
           image={user.image}
+          bio={traveler.bio ?? ""}
+          travelStyles={traveler.travelStyles}
           onCancel={() => setEditing(false)}
           onSaved={() => setEditing(false)}
         />
@@ -79,6 +83,16 @@ export function ProfileCard({ user, verified = false }: ProfileCardProps & { ver
                 <dd className="break-words font-medium">{value}</dd>
               </div>
             ))}
+            <div className="grid gap-1 py-3 sm:grid-cols-[12rem_1fr] sm:gap-4">
+              <dt className="text-muted-foreground">{t("bio")}</dt>
+              <dd className="whitespace-pre-line break-words font-medium">{traveler.bio || t("nothingYet")}</dd>
+            </div>
+            <div className="grid gap-1 py-3 sm:grid-cols-[12rem_1fr] sm:gap-4">
+              <dt className="text-muted-foreground">{t("styles")}</dt>
+              <dd className="font-medium">
+                {traveler.travelStyles.length ? traveler.travelStyles.map((style) => tStyle(style)).join(", ") : t("nothingYet")}
+              </dd>
+            </div>
           </dl>
           <p className="text-sm text-muted-foreground">{t("readOnly")}</p>
         </>

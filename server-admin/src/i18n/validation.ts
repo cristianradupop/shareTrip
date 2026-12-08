@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
 import {
+  BIO_TOO_LONG,
   BIRTH_DATE_TOO_OLD,
   CONFIRM_PASSWORD_REQUIRED,
   PASSWORDS_DIFFER,
@@ -7,6 +8,7 @@ import {
   PHONE_FORMAT_MESSAGE,
   RESET_LINK_INVALID,
   RESET_REQUEST_SENT,
+  TRAVEL_STYLE_INVALID,
   UNDER_AGE,
 } from "server-app/shared";
 
@@ -52,6 +54,8 @@ export const VALIDATION_KEYS: Record<string, string> = {
   [RESET_LINK_INVALID]: "validation.resetLinkInvalid",
   [RESET_REQUEST_SENT]: "validation.resetRequestSent",
   [PASSWORD_RESET_DONE]: "validation.passwordResetDone",
+  [BIO_TOO_LONG]: "validation.bioTooLong",
+  [TRAVEL_STYLE_INVALID]: "validation.travelStyleInvalid",
 };
 
 /** The `validation.*` key of a known English message, or undefined for an empty or unknown one. */

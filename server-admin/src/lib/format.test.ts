@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { accountGenderLabel, formatDateRange, formatDay, formatMoney, initials } from "./format";
+import { accountGenderLabel, formatDateRange, formatDay, formatMonthYear, formatMoney, initials } from "./format";
+
+describe("formatMonthYear", () => {
+  it("formats month and year in UTC, so a late-evening UTC instant stays in its month", () => {
+    expect(formatMonthYear("2026-03-31T23:30:00.000Z", "ro-RO")).toBe("martie 2026");
+  });
+
+  it("follows the locale", () => {
+    expect(formatMonthYear("2026-03-15T12:00:00.000Z", "en-US")).toBe("March 2026");
+  });
+});
 
 describe("accountGenderLabel", () => {
   it("labels the three genders and null", () => {

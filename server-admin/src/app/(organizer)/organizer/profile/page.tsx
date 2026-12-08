@@ -11,11 +11,11 @@ export const metadata: Metadata = { title: "My Profile" };
 
 export default async function ProfilePage() {
   const user = await requireUser();
-  const [{ verification }, rating] = await Promise.all([
+  const [{ verification }, { rating, traveler }] = await Promise.all([
     apiGet<{ verification: IdVerificationView | null }>("/api/profile/verification"),
     apiGet<OrganizerPageResponse>(`/api/organizers/${user.id}?size=1`).then(
-      (r) => r.organizer.rating,
-      () => ({ averageRating: null, count: 0 }),
+      ({ organizer }) => ({ rating: organizer.rating, traveler: { bio: organizer.bio, travelStyles: organizer.travelStyles } }),
+      () => ({ rating: { averageRating: null, count: 0 }, traveler: { bio: null, travelStyles: [] } }),
     ),
   ]);
 
@@ -30,6 +30,7 @@ export default async function ProfilePage() {
       </div>
       <ProfileCard
         verified={Boolean(verification?.verified)}
+        traveler={traveler}
         user={{
           name: user.name,
           username: user.username,

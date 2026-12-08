@@ -27,6 +27,23 @@ describe("getOrganizerPage SQL", () => {
   });
 });
 
+describe("getOrganizerPage traveler profile SQL", () => {
+  it("counts organized and joined finished trips and joins traveler_profiles with qualified columns", async () => {
+    captured.queries.length = 0;
+    await getOrganizerPage("u1", { page: 1, size: 10 }).catch(() => undefined);
+    const head = normalized().find((q) => q.includes("exists"));
+    expect(head).toBeDefined();
+    expect(head).toContain(`"trips"."organizer_id" = "user"."id"`);
+    expect(head).toContain(`"trip_members"."user_id" = "user"."id"`);
+    expect(head).toContain(`coalesce("trips"."return_date", "trips"."departure_date") <`);
+    expect(head).toContain(`"traveler_profiles"."user_id" = "user"."id"`);
+    // The organizer's own seat never counts as a joined trip, and cancelled trips count nowhere.
+    expect(head).toContain(`"trips"."organizer_id" <> "user"."id"`);
+    expect(head).toContain(`"trips"."status" <> 'cancelled'`);
+    expect(head).not.toContain(`= "id"`);
+  });
+});
+
 describe("loadRatingContext SQL", () => {
   it("qualifies the membership and already-rated subqueries with their table names", async () => {
     captured.queries.length = 0;

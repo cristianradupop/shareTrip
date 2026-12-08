@@ -2,6 +2,10 @@ import { describe, expect, it } from "vitest";
 import { ageOn } from "./join-rules";
 import {
   BIRTH_DATE_TOO_OLD,
+  BIO_MAX,
+  BIO_TOO_LONG,
+  TRAVEL_STYLES,
+  TRAVEL_STYLE_INVALID,
   MAX_AGE,
   MIN_AGE,
   UNDER_AGE,
@@ -157,6 +161,40 @@ describe("profileSchema", () => {
 
   it.each([{}, { gender: "mixed" }, { gender: "" }, { gender: 1 }])("rejects %j", (body) => {
     expect(profileSchema.safeParse(body).success).toBe(false);
+  });
+});
+
+describe("profileSchema bio and travel styles", () => {
+  it("accepts a bio alone", () => {
+    expect(profileSchema.safeParse({ bio: "x" }).success).toBe(true);
+  });
+
+  it("accepts an empty travelStyles list alone (clearing)", () => {
+    expect(profileSchema.safeParse({ travelStyles: [] }).success).toBe(true);
+  });
+
+  it("exposes the fixed list of ten style keys", () => {
+    expect([...TRAVEL_STYLES]).toEqual([
+      "adventurer", "explorer", "relaxation", "spontaneous", "planner", "cultural", "foodie", "nature", "nightlife", "budget",
+    ]);
+    expect(BIO_MAX).toBe(500);
+  });
+
+  it("accepts exactly 500 characters and refuses 501 with BIO_TOO_LONG", () => {
+    expect(profileSchema.safeParse({ bio: "a".repeat(500) }).success).toBe(true);
+    const r = profileSchema.safeParse({ bio: "a".repeat(501) });
+    expect(r.success).toBe(false);
+    expect(r.error?.issues[0]?.message).toBe(BIO_TOO_LONG);
+  });
+
+  it("refuses an unknown style with TRAVEL_STYLE_INVALID", () => {
+    const r = profileSchema.safeParse({ travelStyles: ["pirate"] });
+    expect(r.success).toBe(false);
+    expect(r.error?.issues[0]?.message).toBe(TRAVEL_STYLE_INVALID);
+  });
+
+  it("accepts every known style", () => {
+    expect(profileSchema.safeParse({ travelStyles: [...TRAVEL_STYLES] }).success).toBe(true);
   });
 });
 
