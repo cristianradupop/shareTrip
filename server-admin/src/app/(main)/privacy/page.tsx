@@ -75,6 +75,7 @@ export default async function PrivacyPage() {
         <li>{t("processorGoogle")}</li>
       </ul>
       <p className="mt-2">{t("translation")}</p>
+      <p className="mt-2">{t("translationGoogle")}</p>
 
       <h2 className="mt-8 text-xl font-semibold">{t("rightsHeading")}</h2>
       <p className="mt-2">{t("rightsBody")}</p>

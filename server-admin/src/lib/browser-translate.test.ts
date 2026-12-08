@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   baseLanguage,
   getBrowserTranslation,
+  googleTranslateUrl,
   offerFor,
   pickSource,
   planFor,
@@ -149,6 +150,38 @@ describe("sharedTranslator", () => {
     await expect(sharedTranslator(failing, "yy", "en")).rejects.toThrow();
     await Promise.resolve();
     await expect(sharedTranslator(failing, "yy", "en")).resolves.toBeDefined();
+  });
+});
+
+describe("googleTranslateUrl", () => {
+  it("builds the exact URL for a simple text", () => {
+    expect(googleTranslateUrl("Hello", "en")).toBe("https://translate.google.com/?sl=auto&tl=en&op=translate&text=Hello");
+  });
+  it("maps zh to zh-CN", () => {
+    expect(new URL(googleTranslateUrl("x", "zh")).searchParams.get("tl")).toBe("zh-CN");
+  });
+  it.each(["ro", "fr", "de", "da", "ru"])("passes %s through as the target", (loc) => {
+    expect(new URL(googleTranslateUrl("x", loc)).searchParams.get("tl")).toBe(loc);
+  });
+  it.each([
+    ["zh-Hans", "zh-CN"],
+    ["en-US", "en"],
+  ])("reduces %s to its base language first (tl=%s)", (loc, tl) => {
+    expect(new URL(googleTranslateUrl("x", loc)).searchParams.get("tl")).toBe(tl);
+  });
+  it("percent-encodes reserved characters, spaces as %20, and non-ASCII letters", () => {
+    const url = googleTranslateUrl('a "b" & c #d\ne ț ă', "en");
+    const query = url.slice(url.indexOf("text=") + 5);
+    expect(query).toBe(encodeURIComponent('a "b" & c #d\ne ț ă'));
+    expect(query).toContain("%20");
+    expect(query).not.toContain("+");
+    for (const raw of ['"', "&", "#", "\n", " ", "ț", "ă"]) expect(query).not.toContain(raw);
+  });
+  it("round-trips the text and has exactly four params", () => {
+    const input = 'Plajă & "surf" #1\nZi 2: ținut';
+    const params = new URL(googleTranslateUrl(input, "ro")).searchParams;
+    expect(params.get("text")).toBe(input);
+    expect([...params.keys()]).toEqual(["sl", "tl", "op", "text"]);
   });
 });
 

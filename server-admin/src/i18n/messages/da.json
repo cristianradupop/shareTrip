@@ -858,6 +858,7 @@
     "processorVercel": "Vercel: hosting (region fra1, Frankfurt).",
     "processorGoogle": "Google (Gmail): sender e-mails om nulstilling af adgangskode og modtager derfor din e-mailadresse og nulstillingslinket. En kopi af hver e-mail bliver i afsenderens mappe Sendt (din adresse og et link, der er gyldigt i op til 1 time).",
     "translation": "Knappen Oversæt ved rejsebeskrivelser (kun Chrome på computer): Oversættelsen sker på din enhed med browserens indbyggede oversætter. ShareTrip sender intet, og Chrome kan første gang hente en sprogmodel fra Google.",
+    "translationGoogle": "Linket „Oversæt med Google“ på en rejseside (vises, når din browser ikke selv kan oversætte teksten): Kun når du klikker på det, sendes rejsebeskrivelsen til Google Translate, som åbner i en ny fane under Googles egne privatlivsvilkår. Der sendes intet før klikket.",
     "rightsHeading": "Dine rettigheder",
     "rightsBody": "Du kan bede om indsigt i, berigtigelse, sletning eller begrænsning af dine data eller om en kopi af dem, og gøre indsigelse mod behandling baseret på legitim interesse, ved at skrive til kontaktadressen ovenfor. Du kan til enhver tid trække dit samtykke tilbage med knappen Cookieindstillinger i bunden af siden. Du kan også klage til den rumænske datatilsynsmyndighed, ANSPDCP (dataprotection.ro).",
     "signals": "Hvis din browser sender et Global Privacy Control- eller Do Not Track-signal, behandler vi det som et afslag på analyse.",
@@ -918,6 +919,8 @@
     "note": "Oversat af din browser",
     "downloading": "Henter sprog… {percent} %",
     "translating": "Oversætter…",
-    "unavailable": "Oversættelse ikke tilgængelig"
+    "unavailable": "Oversættelse ikke tilgængelig",
+    "google": "Oversæt med Google",
+    "googleTitle": "Åbner Google Translate i en ny fane og sender denne beskrivelse til Google"
   }
 }

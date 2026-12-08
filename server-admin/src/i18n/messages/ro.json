@@ -858,6 +858,7 @@
     "processorVercel": "Vercel: găzduire (regiunea fra1, Frankfurt).",
     "processorGoogle": "Google (Gmail): trimite e-mailurile de resetare a parolei, deci primește adresa ta de e-mail și linkul de resetare. O copie a fiecărui e-mail rămâne în folderul Trimise al expeditorului (adresa ta și un link valabil cel mult 1 oră).",
     "translation": "Butonul Traduce de la descrierile excursiilor (doar Chrome pe desktop): traducerea se face pe dispozitivul tău, cu traducătorul încorporat al browserului. ShareTrip nu trimite nimic, iar Chrome poate descărca prima dată un model de limbă de la Google.",
+    "translationGoogle": "Linkul „Traduce cu Google” de pe pagina unei excursii (apare când browserul tău nu poate traduce singur textul): doar dacă dai clic pe el, descrierea excursiei este trimisă către Google Translate, care se deschide într-o filă nouă, conform termenilor de confidențialitate ai Google. Nu se trimite nimic înainte de clic.",
     "rightsHeading": "Drepturile tale",
     "rightsBody": "Poți cere accesul, rectificarea, ștergerea, restricționarea sau o copie a datelor tale și te poți opune prelucrării bazate pe interes legitim, scriind la contactul de mai sus. Îți poți retrage consimțământul oricând, cu butonul Setări cookie din subsol. Poți depune și o plângere la autoritatea română de protecție a datelor, ANSPDCP (dataprotection.ro).",
     "signals": "Dacă browserul tău trimite un semnal Global Privacy Control sau Do Not Track, îl tratăm ca pe un refuz al analizei.",
@@ -918,6 +919,8 @@
     "note": "Tradus de browserul tău",
     "downloading": "Se descarcă limba… {percent}%",
     "translating": "Se traduce…",
-    "unavailable": "Traducere indisponibilă"
+    "unavailable": "Traducere indisponibilă",
+    "google": "Traduce cu Google",
+    "googleTitle": "Deschide Google Translate într-o filă nouă și trimite această descriere către Google"
   }
 }

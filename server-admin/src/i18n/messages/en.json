@@ -858,6 +858,7 @@
     "processorVercel": "Vercel: hosting (region fra1, Frankfurt).",
     "processorGoogle": "Google (Gmail): sends the password reset emails, so it receives your email address and the reset link. A copy of each email stays in the sender's Sent folder (your address and a link valid for up to 1 hour).",
     "translation": "Translate button on trip descriptions (desktop Chrome only): the translation runs on your device with the browser's built-in translator. ShareTrip sends nothing, and Chrome may download a language model from Google the first time.",
+    "translationGoogle": "\"Translate with Google\" link on a trip page (shown when your browser cannot translate it itself): only when you click it, the trip description is sent to Google Translate, which opens in a new tab under Google's own privacy terms. Nothing is sent before the click.",
     "rightsHeading": "Your rights",
     "rightsBody": "You can ask for access, correction, deletion, restriction or a copy of your data, and object to processing based on legitimate interest, by writing to the contact above. You can withdraw your consent at any time with the Cookie settings button in the footer. You can also complain to the Romanian data protection authority, ANSPDCP (dataprotection.ro).",
     "signals": "If your browser sends a Global Privacy Control or Do Not Track signal, we treat it as a refusal of analytics.",
@@ -918,6 +919,8 @@
     "note": "Translated by your browser",
     "downloading": "Downloading language… {percent}%",
     "translating": "Translating…",
-    "unavailable": "Translation unavailable"
+    "unavailable": "Translation unavailable",
+    "google": "Translate with Google",
+    "googleTitle": "Opens Google Translate in a new tab and sends this description to Google"
   }
 }

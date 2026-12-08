@@ -91,7 +91,7 @@ export default async function TripDetailPage({ params }: PageProps<"/trips/[id]"
           <div className="min-w-0">
             <h2 className="text-sm font-medium text-primary">{t("about")}</h2>
             <div className="mt-3">
-              <TranslatableText text={trip.theme} className="whitespace-pre-line break-words text-lg leading-relaxed" />
+              <TranslatableText text={trip.theme} className="whitespace-pre-line break-words text-lg leading-relaxed" googleFallback />
             </div>
 
             <div className="mt-8 flex items-center gap-3">
