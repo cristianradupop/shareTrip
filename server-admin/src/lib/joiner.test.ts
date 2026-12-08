@@ -148,15 +148,27 @@ describe("joinerCardView", () => {
   const TODAY = "2026-12-08";
 
   it("a joined, finished trip shows the View link and no organizer label", () => {
-    expect(joinerCardView({ ...base, role: "member" }, TODAY)).toEqual({ organizedByMe: false, showView: true });
+    expect(joinerCardView({ ...base, role: "member" }, TODAY)).toEqual({ organizedByMe: false, showView: true, showEdit: false });
   });
   it("a trip I organize gets the organizer label and no View link (the joiner detail page has no data for it)", () => {
-    expect(joinerCardView({ ...base, role: "organizer" }, TODAY)).toEqual({ organizedByMe: true, showView: false });
+    expect(joinerCardView({ ...base, role: "organizer" }, TODAY)).toEqual({ organizedByMe: true, showView: false, showEdit: false });
   });
   it("an upcoming trip shows no View link", () => {
     expect(joinerCardView({ ...base, departureDate: "2027-01-10", returnDate: "2027-01-12", role: "member" }, TODAY).showView).toBe(false);
   });
   it("a row without a role (older API) counts as joined", () => {
-    expect(joinerCardView(base, TODAY)).toEqual({ organizedByMe: false, showView: true });
+    expect(joinerCardView(base, TODAY)).toEqual({ organizedByMe: false, showView: true, showEdit: false });
+  });
+  it("an upcoming trip I organize shows Edit", () => {
+    expect(joinerCardView({ ...base, departureDate: "2027-03-15", returnDate: "2027-03-25", role: "organizer" }, TODAY).showEdit).toBe(true);
+  });
+  it("a trip I organize that departs today can still be edited", () => {
+    expect(joinerCardView({ ...base, departureDate: TODAY, returnDate: "2026-12-10", role: "organizer" }, TODAY).showEdit).toBe(true);
+  });
+  it("a cancelled trip I organize shows no Edit", () => {
+    expect(joinerCardView({ ...base, departureDate: "2027-03-15", status: "cancelled", role: "organizer" }, TODAY).showEdit).toBe(false);
+  });
+  it("an upcoming trip I joined shows no Edit", () => {
+    expect(joinerCardView({ ...base, departureDate: "2027-03-15", role: "member" }, TODAY).showEdit).toBe(false);
   });
 });

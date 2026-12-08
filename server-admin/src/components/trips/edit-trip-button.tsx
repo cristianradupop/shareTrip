@@ -23,17 +23,7 @@ export function EditTripButton({
   ariaLabel?: string;
   dataTrack?: string;
 }) {
-  const router = useRouter();
   const [open, setOpen] = useState(false);
-
-  async function onSubmit(values: TripInput, photo: File | null) {
-    const result = await clientFetch(`/api/trips/${trip.id}`, { method: "PATCH", form: toTripFormData(values, photo) });
-    if (!result.ok) return result.error;
-    trackInteraction("trip_edited");
-    toast.success("Trip updated");
-    router.refresh();
-    return null;
-  }
 
   return (
     <>
@@ -47,24 +37,42 @@ export function EditTripButton({
         <Pencil /> {label}
       </Button>
 
-      <TripFormDialog
-        open={open}
-        title="Edit trip"
-        description="Update the trip details below. All fields are required."
-        submitLabel="Save"
-        pendingLabel="Saving…"
-        initialValues={toTripFormValues(trip)}
-        currentPhotoUrl={trip.photoUrl}
-        requireChanges
-        discard={{
-          title: "Discard changes?",
-          description: "Your changes to this trip will be lost.",
-          keepLabel: "Keep editing",
-          discardLabel: "Discard",
-        }}
-        onSubmit={onSubmit}
-        onClose={() => setOpen(false)}
-      />
+      <EditTripDialog trip={trip} open={open} onClose={() => setOpen(false)} />
     </>
+  );
+}
+
+/** The pre-filled "Edit trip" pop-up; saves through `PATCH /api/trips/[id]`, which checks ownership. */
+export function EditTripDialog({ trip, open, onClose }: { trip: OrganizerTrip; open: boolean; onClose: () => void }) {
+  const router = useRouter();
+
+  async function onSubmit(values: TripInput, photo: File | null) {
+    const result = await clientFetch(`/api/trips/${trip.id}`, { method: "PATCH", form: toTripFormData(values, photo) });
+    if (!result.ok) return result.error;
+    trackInteraction("trip_edited");
+    toast.success("Trip updated");
+    router.refresh();
+    return null;
+  }
+
+  return (
+    <TripFormDialog
+      open={open}
+      title="Edit trip"
+      description="Update the trip details below. All fields are required."
+      submitLabel="Save"
+      pendingLabel="Saving…"
+      initialValues={toTripFormValues(trip)}
+      currentPhotoUrl={trip.photoUrl}
+      requireChanges
+      discard={{
+        title: "Discard changes?",
+        description: "Your changes to this trip will be lost.",
+        keepLabel: "Keep editing",
+        discardLabel: "Discard",
+      }}
+      onSubmit={onSubmit}
+      onClose={onClose}
+    />
   );
 }

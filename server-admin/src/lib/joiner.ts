@@ -1,4 +1,4 @@
-import type { JoinerRequest, JoinerTrip, SessionUser } from "server-app/shared";
+import { canEditTrip, type JoinerRequest, type JoinerTrip, type SessionUser } from "server-app/shared";
 import { isTripFinished } from "./rating";
 
 export const REQUEST_STATUSES = ["pending", "approved", "declined"] as const;
@@ -61,7 +61,12 @@ export function canCancelRequest(status: JoinerRequest["status"]): boolean {
  * What a My Trips card shows besides the basics. A trip the user organizes gets the organizer label, and no
  * View link: that page (/joiner/trips/[id]) only has data for members and requesters.
  */
-export function joinerCardView(trip: JoinerTrip, today: string): { organizedByMe: boolean; showView: boolean } {
+export function joinerCardView(trip: JoinerTrip, today: string): { organizedByMe: boolean; showView: boolean; showEdit: boolean } {
   const organizedByMe = trip.role === "organizer";
-  return { organizedByMe, showView: !organizedByMe && Boolean(trip.organizerId) && isTripFinished(trip, today) };
+  return {
+    organizedByMe,
+    showView: !organizedByMe && Boolean(trip.organizerId) && isTripFinished(trip, today),
+    // Same rule as the organizer zone (and the PATCH handler): not cancelled, departure today or later.
+    showEdit: organizedByMe && canEditTrip(trip, today),
+  };
 }
