@@ -4,11 +4,9 @@ import { useTranslations } from "next-intl";
 
 export function ProfileStrengthCard({
   percent,
-  complete,
   onNavigate,
 }: {
   percent: number;
-  complete: boolean;
   onNavigate?: () => void;
 }) {
   const t = useTranslations("joiner.strength");
@@ -29,18 +27,14 @@ export function ProfileStrengthCard({
       >
         <div className="h-full rounded-full bg-primary-foreground" style={{ width: `${percent}%` }} />
       </div>
-      {complete ? (
-        <p className="mt-3 text-sm font-semibold">{t("complete")}</p>
-      ) : (
-        <Link
-          href="/joiner/profile"
-          onClick={onNavigate}
-          data-track="joiner-profile-strength"
-          className="mt-3 inline-flex text-sm font-semibold hover:underline"
-        >
-          {t("cta")}
-        </Link>
-      )}
+      <Link
+        href="/joiner/profile"
+        onClick={onNavigate}
+        data-track="joiner-profile-strength"
+        className="mt-3 inline-flex text-sm font-semibold hover:underline"
+      >
+        {t("cta")}
+      </Link>
     </div>
   );
 }

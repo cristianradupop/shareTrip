@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowBadge } from "@/components/arrow-badge";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { Logo } from "@/components/logo";
+import { MainNavMobile } from "@/components/main-nav-mobile";
 import { NavUserMenu } from "@/components/nav-user-menu";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { getSession } from "@/lib/session";
@@ -37,6 +38,7 @@ export async function MainNav() {
         </nav>
 
         <div className="flex items-center gap-1 sm:gap-2">
+          <MainNavMobile label={t("menu")} links={links.map((l) => ({ ...l, text: t(l.key) }))} />
           <LanguageSwitcher variant="header" />
           <ThemeToggle className="rounded-full text-white hover:bg-white/15 hover:text-white" />
           {user ? (

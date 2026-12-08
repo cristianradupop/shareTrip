@@ -8,6 +8,7 @@
     "home": "首页",
     "about": "关于",
     "contact": "联系我们",
+    "menu": "导航菜单",
     "admin": "管理",
     "myProfile": "我的资料",
     "dashboard": "主页",
@@ -205,6 +206,7 @@
       "gender": "性别",
       "genderPlaceholder": "请选择性别",
       "fillAll": "请填写所有字段",
+      "requiredNote": "必填字段",
       "photoLabel": "在此上传你的照片",
       "photoChoose": "选择照片",
       "photoChange": "更换照片",
@@ -579,7 +581,6 @@
     },
     "strength": {
       "title": "资料完整度",
-      "complete": "你的资料已完善",
       "cta": "完善资料"
     },
     "status": {
@@ -639,7 +640,7 @@
     "posted": "发布于",
     "noReturnDate": "未设置返程日期",
     "days": "{count, plural, other {# 天}}",
-    "seatsLine": "已加入 {joined} 人 · 最多 {max} 位旅行者 · {spots}",
+    "seatsLine": "组织者 + 已加入 {joined} 人 · {spots}",
     "yourTrip": "你的旅行",
     "manage": "管理你的旅行",
     "memberPage": "成员主页"

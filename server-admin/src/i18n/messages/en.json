@@ -8,6 +8,7 @@
     "home": "Home",
     "about": "About",
     "contact": "Contact",
+    "menu": "Navigation menu",
     "admin": "Admin",
     "myProfile": "My Profile",
     "dashboard": "Dashboard",
@@ -205,6 +206,7 @@
       "gender": "Gender",
       "genderPlaceholder": "Choose your gender",
       "fillAll": "Please fill in all the fields",
+      "requiredNote": "Required fields",
       "photoLabel": "Upload your photo here",
       "photoChoose": "Choose photo",
       "photoChange": "Change photo",
@@ -579,7 +581,6 @@
     },
     "strength": {
       "title": "Profile strength",
-      "complete": "Your profile is complete",
       "cta": "Complete profile"
     },
     "status": {
@@ -639,7 +640,7 @@
     "posted": "Posted",
     "noReturnDate": "Return date not set",
     "days": "{count, plural, one {# day} other {# days}}",
-    "seatsLine": "{joined} joined · max {max} travelers · {spots}",
+    "seatsLine": "Organizer + {joined} joined · {spots}",
     "yourTrip": "Your trip",
     "manage": "Manage your trips",
     "memberPage": "Member page"

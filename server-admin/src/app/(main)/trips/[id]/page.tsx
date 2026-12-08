@@ -128,7 +128,6 @@ export default async function TripDetailPage({ params }: PageProps<"/trips/[id]"
                 <span className={cn("font-medium", view.isFull ? "text-destructive" : "text-primary")}>
                   {t("seatsLine", {
                     joined: trip.joined,
-                    max: trip.maxTravelers,
                     spots: view.isFull ? tCard("full") : tCard("spotsLeft", { count: view.spotsLeft }),
                   })}
                 </span>
