@@ -54,6 +54,7 @@ export function SignUpForm({ next }: { next?: string }) {
     register,
     control,
     handleSubmit,
+    trigger,
     formState: { errors, isValid, touchedFields, isSubmitting },
   } = useForm<SignUpFormInput>({
     resolver: zodResolver(signUpFormSchema),
@@ -291,7 +292,14 @@ export function SignUpForm({ next }: { next?: string }) {
       )}
 
       {/* A disabled button swallows clicks, so the wrapper reveals what is still missing. */}
-      <span className="block" onClick={() => !canSubmit && setShowAll(true)}>
+      <span
+        className="block"
+        onClick={() => {
+          if (canSubmit) return;
+          setShowAll(true);
+          void trigger(); // untouched empty fields have no error yet: validate them all so each one turns red
+        }}
+      >
         <Button type="submit" size="lg" className="h-12 w-full text-base" disabled={!canSubmit || isSubmitting} style={canSubmit ? undefined : { pointerEvents: "none" }} data-track="signup-submit">
           {isSubmitting ? t("submitting") : t("submit")}
         </Button>
