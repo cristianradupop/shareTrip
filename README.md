@@ -1,4 +1,4 @@
-# TripTogether
+# ShareTrip
 
 Travel-companion web app (proof of concept). Users create an account, then **organize** a trip or **join** one.
 Stack: Next.js 16 · React 19 · TypeScript · Tailwind 4 · shadcn/ui (Base UI) · Drizzle ORM · Supabase Postgres · Better Auth.

@@ -41,7 +41,7 @@ describe("mailConfigured", () => {
 });
 
 describe("sendMail", () => {
-  it("sends through Gmail SMTP on 465 with the app password stripped of spaces and the TripTogether sender", async () => {
+  it("sends through Gmail SMTP on 465 with the app password stripped of spaces and the ShareTrip sender", async () => {
     vi.stubEnv("SMTP_USER", "me@gmail.test");
     vi.stubEnv("SMTP_PASS", "abcd efgh ijkl mnop");
     await sendMail({ to: "to@x.test", subject: "S", text: "T", html: "<p>H</p>" });
@@ -55,7 +55,7 @@ describe("sendMail", () => {
     );
     expect(mail.sendMail).toHaveBeenCalledWith(
       expect.objectContaining({
-        from: '"TripTogether" <me@gmail.test>',
+        from: '"ShareTrip" <me@gmail.test>',
         to: "to@x.test",
         subject: "S",
         text: "T",

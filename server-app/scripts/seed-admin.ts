@@ -15,7 +15,7 @@ async function main() {
     username: ADMIN_USERNAME || "admin",
     password: ADMIN_PASSWORD,
     firstName: "Admin",
-    lastName: "TripTogether",
+    lastName: "ShareTrip",
     phone: "+40000000000",
     address: "N/A",
     birthDate: "1990-01-01",

@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "TripTogether",
-    "titleTemplate": "%s | TripTogether",
+    "title": "ShareTrip",
+    "titleTemplate": "%s | ShareTrip",
     "description": "Udforsk. Planlæg. Rejs sammen. Find rejsekammerater, eller led dit eget eventyr."
   },
   "nav": {
@@ -41,7 +41,7 @@
     "wordExplore": "Udforsk",
     "wordPlan": "Planlæg",
     "wordTravelTogether": "Rejs sammen",
-    "copyright": "© {year} TripTogether, et kursusprojekt",
+    "copyright": "© {year} ShareTrip, et kursusprojekt",
     "photos": "Fotos: Unsplash"
   },
   "home": {
@@ -76,9 +76,9 @@
     "destinations": "{count, plural, one {destination} other {destinationer}} i feedet i dag",
     "tripsMatch": "{count, plural, one {rejse matcher} other {rejser matcher}}",
     "bridgeAlt": "En rejsende på vej over en hængebro i en skov ved solopgang",
-    "aboutLabel": "Om TripTogether",
+    "aboutLabel": "Om ShareTrip",
     "aboutLead": "Til dig, der gerne vil rejse, men ikke har nogen at rejse med.",
-    "aboutBody": "At rejse alene kan være ensomt, og venner har sjældent fri på samme tid. TripTogether samler rejsende, så I kan dele udgifterne til overnatning og transport i stedet for at betale for alt alene.",
+    "aboutBody": "At rejse alene kan være ensomt, og venner har sjældent fri på samme tid. ShareTrip samler rejsende, så I kan dele udgifterne til overnatning og transport i stedet for at betale for alt alene.",
     "aboutBody2": "Mød rejsefæller med tryghed: profiler kan ID-verificeres, arrangører har bedømmelser fra tidligere rejsende, og hver anmodning om at deltage godkendes af arrangøren.",
     "aboutStatVerify": "Valgfri ID-verificering",
     "aboutStatGroup": "Gruppestørrelsen bestemmes af arrangøren",
@@ -96,7 +96,7 @@
     "emailLabel": "E-mail",
     "phoneLabel": "Telefon",
     "followUs": "Følg vores rejser",
-    "whyHeading": "Hvorfor TripTogether",
+    "whyHeading": "Hvorfor ShareTrip",
     "why": {
       "verified": { "title": "Verificerede rejsende og arrangører", "text": "Rejsende kan få et verificeret ID-badge, og arrangører bedømmes af dem, der har rejst med dem, så du ved, hvem du tager af sted med." },
       "budget": { "title": "Budget på forhånd", "text": "Hver rejse viser forventet pris, datoer og gruppestørrelse, før du beder om at deltage, så der ikke kommer overraskelser senere." },
@@ -106,7 +106,7 @@
     "faqHeading": "Ofte stillede spørgsmål",
     "faq": {
       "join": { "q": "Hvordan deltager jeg i en rejse?", "a": "Åbn en rejse og send en anmodning om at deltage. Når arrangøren godkender den, bliver du medlem og kan koordinere med gruppen under Beskeder." },
-      "booking": { "q": "Booker TripTogether fly eller hoteller?", "a": "Nej. Siden finder rejsefæller og hjælper med planlægningen. De rejsende booker selv fly og overnatning sammen." },
+      "booking": { "q": "Booker ShareTrip fly eller hoteller?", "a": "Nej. Siden finder rejsefæller og hjælper med planlægningen. De rejsende booker selv fly og overnatning sammen." },
       "verify": { "q": "Hvordan bliver jeg verificeret?", "a": "Upload et billede af dit ID-kort eller pas under Profil. Når det er tjekket, får du badget Verificeret bruger." },
       "ratings": { "q": "Hvordan virker bedømmelser af arrangører?", "a": "Deltagere kan bedømme en arrangør, når rejsen er begyndt. Gennemsnittet vises ved siden af arrangøren." }
     },
@@ -343,7 +343,7 @@
       "gender": "Køn",
       "notSet": "Ikke angivet",
       "notAdded": "Ikke tilføjet",
-      "traveler": "TripTogether-rejsende",
+      "traveler": "ShareTrip-rejsende",
       "edit": "Rediger",
       "readOnly": "Brugernavn og e-mail kan ikke ændres, for at beskytte dine loginoplysninger."
     },
@@ -745,11 +745,11 @@
   },
   "privacy": {
     "metaTitle": "Privatliv",
-    "back": "Tilbage til TripTogether",
+    "back": "Tilbage til ShareTrip",
     "title": "Privatliv",
-    "intro": "Sådan behandler TripTogether dine personlige oplysninger.",
+    "intro": "Sådan behandler ShareTrip dine personlige oplysninger.",
     "controllerHeading": "Hvem er ansvarlig",
-    "controllerBody": "Dataansvarlig er TripTogether-teamet, et kursusprojekt. Kontakt: <mail>contact@sharetrip.win</mail>.",
+    "controllerBody": "Dataansvarlig er ShareTrip-teamet, et kursusprojekt. Kontakt: <mail>contact@sharetrip.win</mail>.",
     "processHeading": "Hvad vi behandler",
     "accountHeading": "Din konto",
     "accountBody": "Navn, fornavn og efternavn, e-mail, brugernavn, telefonnummer, adresse, fødselsdato, køn (valgfrit), profilbillede, en hashværdi af adgangskoden samt kontoens rolle og spærringsstatus. Billedet gemmes i Supabase Storage.",
@@ -776,7 +776,7 @@
     "processorSupabase": "Supabase: database og fotolagring (region: Frankfurt, EU).",
     "processorVercel": "Vercel: hosting (region fra1, Frankfurt).",
     "processorGoogle": "Google (Gmail): sender e-mails om nulstilling af adgangskode og modtager derfor din e-mailadresse og nulstillingslinket. En kopi af hver e-mail bliver i afsenderens mappe Sendt (din adresse og et link, der er gyldigt i op til 1 time).",
-    "translation": "Knappen Oversæt ved rejsebeskrivelser (kun Chrome på computer): Oversættelsen sker på din enhed med browserens indbyggede oversætter. TripTogether sender intet, og Chrome kan første gang hente en sprogmodel fra Google.",
+    "translation": "Knappen Oversæt ved rejsebeskrivelser (kun Chrome på computer): Oversættelsen sker på din enhed med browserens indbyggede oversætter. ShareTrip sender intet, og Chrome kan første gang hente en sprogmodel fra Google.",
     "rightsHeading": "Dine rettigheder",
     "rightsBody": "Du kan bede om indsigt i, berigtigelse, sletning eller begrænsning af dine data eller om en kopi af dem, og gøre indsigelse mod behandling baseret på legitim interesse, ved at skrive til kontaktadressen ovenfor. Du kan til enhver tid trække dit samtykke tilbage med knappen Cookieindstillinger i bunden af siden. Du kan også klage til den rumænske datatilsynsmyndighed, ANSPDCP (dataprotection.ro).",
     "signals": "Hvis din browser sender et Global Privacy Control- eller Do Not Track-signal, behandler vi det som et afslag på analyse.",
@@ -823,9 +823,9 @@
   },
   "openSource": {
     "metaTitle": "Open source",
-    "back": "Tilbage til TripTogether",
+    "back": "Tilbage til ShareTrip",
     "title": "Open source",
-    "intro": "TripTogether er bygget på open source-fællesskabernes arbejde. Tak til alle, der vedligeholder disse projekter.",
+    "intro": "ShareTrip er bygget på open source-fællesskabernes arbejde. Tak til alle, der vedligeholder disse projekter.",
     "colLibrary": "Bibliotek",
     "colUse": "Bruges til",
     "colLicense": "Licens",

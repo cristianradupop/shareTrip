@@ -185,7 +185,7 @@ test("the About menu link brings the About heading into view", async ({ page, co
   await context.addCookies([{ name: "tt_consent", value: "1.denied", url: baseURL! }]);
   await page.goto("/");
   await page.getByRole("navigation").getByRole("link", { name: "About", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "About TripTogether" })).toBeInViewport();
+  await expect(page.getByRole("heading", { name: "About ShareTrip" })).toBeInViewport();
 });
 
 test("/api/health is proxied to server-app and returns ok JSON", async ({ request }) => {

@@ -20,7 +20,7 @@ beforeEach(() => {
 describe("buildContactEmail", () => {
   it("puts only the topic label in the subject and escapes user text in the html", () => {
     const e = buildContactEmail(MSG);
-    expect(e.subject).toBe("TripTogether contact: Trips & join requests");
+    expect(e.subject).toBe("ShareTrip contact: Trips & join requests");
     expect(e.text).toContain("Ana <b>Pop</b>");
     expect(e.text).toContain("ana@example.com");
     expect(e.html).toContain("Ana &lt;b&gt;Pop&lt;/b&gt;");

@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "TripTogether",
-    "titleTemplate": "%s | TripTogether",
+    "title": "ShareTrip",
+    "titleTemplate": "%s | ShareTrip",
     "description": "Explorează. Planifică. Călătorește împreună. Găsește parteneri de drum sau condu propria aventură."
   },
   "nav": {
@@ -41,7 +41,7 @@
     "wordExplore": "Explorează",
     "wordPlan": "Planifică",
     "wordTravelTogether": "Călătorește împreună",
-    "copyright": "© {year} TripTogether, un proiect de curs",
+    "copyright": "© {year} ShareTrip, un proiect de curs",
     "photos": "Fotografii: Unsplash"
   },
   "home": {
@@ -76,9 +76,9 @@
     "destinations": "{count, plural, one {destinație} few {destinații} other {de destinații}} în listă astăzi",
     "tripsMatch": "{count, plural, one {excursie se potrivește} few {excursii se potrivesc} other {de excursii se potrivesc}}",
     "bridgeAlt": "Un călător traversând un pod suspendat într-o pădure la răsărit",
-    "aboutLabel": "Despre TripTogether",
+    "aboutLabel": "Despre ShareTrip",
     "aboutLead": "Pentru oamenii care vor să călătorească, dar nu au cu cine.",
-    "aboutBody": "Să călătorești singur poate fi singuratic, iar prietenii rareori au aceleași zile libere. TripTogether adună călători laolaltă, ca să împărțiți costurile de cazare și transport în loc să plătiți totul de unul singur.",
+    "aboutBody": "Să călătorești singur poate fi singuratic, iar prietenii rareori au aceleași zile libere. ShareTrip adună călători laolaltă, ca să împărțiți costurile de cazare și transport în loc să plătiți totul de unul singur.",
     "aboutBody2": "Cunoaște companioni în siguranță: profilurile pot fi verificate prin act de identitate, organizatorii au note de la foști călători, iar fiecare cerere de alăturare este aprobată de organizator.",
     "aboutStatVerify": "Verificare de identitate opțională",
     "aboutStatGroup": "Mărimea grupului o stabilește organizatorul",
@@ -96,7 +96,7 @@
     "emailLabel": "E-mail",
     "phoneLabel": "Telefon",
     "followUs": "Urmărește călătoriile noastre",
-    "whyHeading": "De ce TripTogether",
+    "whyHeading": "De ce ShareTrip",
     "why": {
       "verified": { "title": "Călători și organizatori verificați", "text": "Călătorii pot primi o insignă de verificare a identității, iar organizatorii sunt notați de cei care au călătorit cu ei, ca să știi cu cine pleci la drum." },
       "budget": { "title": "Buget clar din start", "text": "Fiecare excursie arată costul estimat, datele și limita de participanți înainte să ceri să te alături, deci nu apar surprize mai târziu." },
@@ -106,7 +106,7 @@
     "faqHeading": "Întrebări frecvente",
     "faq": {
       "join": { "q": "Cum mă alătur unei excursii?", "a": "Deschide o excursie și trimite o cerere de alăturare. Când organizatorul o aprobă, devii membru și te poți coordona cu grupul în Mesaje." },
-      "booking": { "q": "TripTogether rezervă zboruri sau hoteluri?", "a": "Nu. Aplicația te pune în legătură cu parteneri de drum și te ajută să planifici. Călătorii își rezervă împreună zborurile și cazarea." },
+      "booking": { "q": "ShareTrip rezervă zboruri sau hoteluri?", "a": "Nu. Aplicația te pune în legătură cu parteneri de drum și te ajută să planifici. Călătorii își rezervă împreună zborurile și cazarea." },
       "verify": { "q": "Cum primesc insigna de verificare?", "a": "Încarcă o fotografie a cărții de identitate sau a pașaportului în Profil. După verificare primești insigna Utilizator verificat." },
       "ratings": { "q": "Cum funcționează notele organizatorilor?", "a": "Participanții pot nota un organizator după ce excursia a început. Media notelor apare lângă organizator." }
     },
@@ -343,7 +343,7 @@
       "gender": "Gen",
       "notSet": "Nesetat",
       "notAdded": "Neadăugat",
-      "traveler": "Călător TripTogether",
+      "traveler": "Călător ShareTrip",
       "edit": "Editează",
       "readOnly": "Numele de utilizator și emailul sunt doar pentru citire, pentru a-ți proteja datele de autentificare."
     },
@@ -745,11 +745,11 @@
   },
   "privacy": {
     "metaTitle": "Confidențialitate",
-    "back": "Înapoi la TripTogether",
+    "back": "Înapoi la ShareTrip",
     "title": "Confidențialitate",
-    "intro": "Cum gestionează TripTogether datele tale personale.",
+    "intro": "Cum gestionează ShareTrip datele tale personale.",
     "controllerHeading": "Cine este responsabil",
-    "controllerBody": "Operatorul este echipa TripTogether, un proiect de curs. Contact: <mail>contact@sharetrip.win</mail>.",
+    "controllerBody": "Operatorul este echipa ShareTrip, un proiect de curs. Contact: <mail>contact@sharetrip.win</mail>.",
     "processHeading": "Ce prelucrăm",
     "accountHeading": "Contul tău",
     "accountBody": "Numele, prenumele, e-mailul, numele de utilizator, numărul de telefon, adresa, data nașterii, genul (opțional), fotografia de profil, un hash al parolei, rolul contului și starea de blocare. Fotografia este stocată în Supabase Storage.",
@@ -776,7 +776,7 @@
     "processorSupabase": "Supabase: baza de date și stocarea fotografiilor (regiune: Frankfurt, UE).",
     "processorVercel": "Vercel: găzduire (regiunea fra1, Frankfurt).",
     "processorGoogle": "Google (Gmail): trimite e-mailurile de resetare a parolei, deci primește adresa ta de e-mail și linkul de resetare. O copie a fiecărui e-mail rămâne în folderul Trimise al expeditorului (adresa ta și un link valabil cel mult 1 oră).",
-    "translation": "Butonul Traduce de la descrierile excursiilor (doar Chrome pe desktop): traducerea se face pe dispozitivul tău, cu traducătorul încorporat al browserului. TripTogether nu trimite nimic, iar Chrome poate descărca prima dată un model de limbă de la Google.",
+    "translation": "Butonul Traduce de la descrierile excursiilor (doar Chrome pe desktop): traducerea se face pe dispozitivul tău, cu traducătorul încorporat al browserului. ShareTrip nu trimite nimic, iar Chrome poate descărca prima dată un model de limbă de la Google.",
     "rightsHeading": "Drepturile tale",
     "rightsBody": "Poți cere accesul, rectificarea, ștergerea, restricționarea sau o copie a datelor tale și te poți opune prelucrării bazate pe interes legitim, scriind la contactul de mai sus. Îți poți retrage consimțământul oricând, cu butonul Setări cookie din subsol. Poți depune și o plângere la autoritatea română de protecție a datelor, ANSPDCP (dataprotection.ro).",
     "signals": "Dacă browserul tău trimite un semnal Global Privacy Control sau Do Not Track, îl tratăm ca pe un refuz al analizei.",
@@ -823,9 +823,9 @@
   },
   "openSource": {
     "metaTitle": "Open source",
-    "back": "Înapoi la TripTogether",
+    "back": "Înapoi la ShareTrip",
     "title": "Open source",
-    "intro": "TripTogether este construit pe munca comunităților open source. Mulțumim tuturor celor care întrețin aceste proiecte.",
+    "intro": "ShareTrip este construit pe munca comunităților open source. Mulțumim tuturor celor care întrețin aceste proiecte.",
     "colLibrary": "Bibliotecă",
     "colUse": "Folosită pentru",
     "colLicense": "Licență",

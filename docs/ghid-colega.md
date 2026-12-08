@@ -1,4 +1,4 @@
-# Ghid de pornire: TripTogether pe calculatorul tău
+# Ghid de pornire: ShareTrip pe calculatorul tău
 
 Ghid pentru cineva care nu a lucrat încă cu proiectul. Urmează pașii în ordine. Dacă te blochezi, trimite-i lui Cristian mesajul exact de eroare.
 

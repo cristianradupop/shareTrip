@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "TripTogether",
-    "titleTemplate": "%s | TripTogether",
+    "title": "ShareTrip",
+    "titleTemplate": "%s | ShareTrip",
     "description": "Explorez. Planifiez. Voyagez ensemble. Trouvez des compagnons de voyage ou menez votre propre aventure."
   },
   "nav": {
@@ -41,7 +41,7 @@
     "wordExplore": "Explorez",
     "wordPlan": "Planifiez",
     "wordTravelTogether": "Voyagez ensemble",
-    "copyright": "© {year} TripTogether, un projet de cours",
+    "copyright": "© {year} ShareTrip, un projet de cours",
     "photos": "Photos : Unsplash"
   },
   "home": {
@@ -76,9 +76,9 @@
     "destinations": "{count, plural, one {destination} many {destinations} other {destinations}} au programme aujourd’hui",
     "tripsMatch": "{count, plural, one {voyage correspond} many {de voyages correspondent} other {voyages correspondent}}",
     "bridgeAlt": "Un voyageur traversant un pont suspendu dans une forêt au lever du soleil",
-    "aboutLabel": "À propos de TripTogether",
+    "aboutLabel": "À propos de ShareTrip",
     "aboutLead": "Pour celles et ceux qui veulent voyager mais n’ont personne avec qui partir.",
-    "aboutBody": "Voyager seul peut être solitaire, et les amis n’ont presque jamais les mêmes jours de congé. TripTogether réunit des voyageurs pour que vous partagiez les frais d’hébergement et de transport au lieu de tout payer seul.",
+    "aboutBody": "Voyager seul peut être solitaire, et les amis n’ont presque jamais les mêmes jours de congé. ShareTrip réunit des voyageurs pour que vous partagiez les frais d’hébergement et de transport au lieu de tout payer seul.",
     "aboutBody2": "Rencontrez des compagnons en confiance : les profils peuvent être vérifiés par pièce d’identité, les organisateurs sont notés par d’anciens voyageurs et chaque demande est approuvée par l’organisateur.",
     "aboutStatVerify": "Vérification d’identité facultative",
     "aboutStatGroup": "Taille du groupe fixée par l’organisateur",
@@ -96,7 +96,7 @@
     "emailLabel": "E-mail",
     "phoneLabel": "Téléphone",
     "followUs": "Suivez nos voyages",
-    "whyHeading": "Pourquoi TripTogether",
+    "whyHeading": "Pourquoi ShareTrip",
     "why": {
       "verified": { "title": "Voyageurs et organisateurs vérifiés", "text": "Les voyageurs peuvent obtenir un badge de vérification d'identité et les organisateurs sont notés par ceux qui ont voyagé avec eux : vous savez avec qui vous partez." },
       "budget": { "title": "Budget clair dès le départ", "text": "Chaque voyage indique son coût estimé, ses dates et la taille maximale du groupe avant que vous demandiez à le rejoindre, sans mauvaise surprise ensuite." },
@@ -106,7 +106,7 @@
     "faqHeading": "Questions fréquentes",
     "faq": {
       "join": { "q": "Comment rejoindre un voyage ?", "a": "Ouvrez un voyage et envoyez une demande. Quand l'organisateur l'approuve, vous devenez membre et pouvez vous coordonner avec le groupe dans Messages." },
-      "booking": { "q": "TripTogether réserve-t-il des vols ou des hôtels ?", "a": "Non. Le site met en relation des compagnons de voyage et aide à planifier. Les voyageurs réservent ensemble leurs vols et leurs hébergements." },
+      "booking": { "q": "ShareTrip réserve-t-il des vols ou des hôtels ?", "a": "Non. Le site met en relation des compagnons de voyage et aide à planifier. Les voyageurs réservent ensemble leurs vols et leurs hébergements." },
       "verify": { "q": "Comment être vérifié ?", "a": "Téléversez une photo de votre carte d'identité ou de votre passeport dans Profil. Une fois contrôlée, vous recevez le badge Utilisateur vérifié." },
       "ratings": { "q": "Comment fonctionnent les notes des organisateurs ?", "a": "Les participants peuvent noter un organisateur une fois le voyage commencé. La note moyenne s'affiche à côté de l'organisateur." }
     },
@@ -343,7 +343,7 @@
       "gender": "Genre",
       "notSet": "Non renseigné",
       "notAdded": "Non ajouté",
-      "traveler": "Voyageur TripTogether",
+      "traveler": "Voyageur ShareTrip",
       "edit": "Modifier",
       "readOnly": "Le nom d’utilisateur et l’e-mail sont en lecture seule pour protéger vos informations de connexion."
     },
@@ -745,11 +745,11 @@
   },
   "privacy": {
     "metaTitle": "Confidentialité",
-    "back": "Retour à TripTogether",
+    "back": "Retour à ShareTrip",
     "title": "Confidentialité",
-    "intro": "Comment TripTogether traite vos données personnelles.",
+    "intro": "Comment ShareTrip traite vos données personnelles.",
     "controllerHeading": "Qui est responsable",
-    "controllerBody": "Le responsable du traitement est l’équipe TripTogether, un projet de cours. Contact : <mail>contact@sharetrip.win</mail>.",
+    "controllerBody": "Le responsable du traitement est l’équipe ShareTrip, un projet de cours. Contact : <mail>contact@sharetrip.win</mail>.",
     "processHeading": "Ce que nous traitons",
     "accountHeading": "Votre compte",
     "accountBody": "Nom, prénom, e-mail, nom d’utilisateur, numéro de téléphone, adresse, date de naissance, genre (facultatif), photo de profil, un hash du mot de passe, ainsi que le rôle du compte et son statut de bannissement. La photo est stockée dans Supabase Storage.",
@@ -776,7 +776,7 @@
     "processorSupabase": "Supabase : base de données et stockage des photos (région : Francfort, UE).",
     "processorVercel": "Vercel : hébergement (région fra1, Francfort).",
     "processorGoogle": "Google (Gmail) : envoie les e-mails de réinitialisation du mot de passe, et reçoit donc votre adresse e-mail et le lien de réinitialisation. Une copie de chaque e-mail reste dans le dossier Envoyés de l’expéditeur (votre adresse et un lien valable 1 heure au maximum).",
-    "translation": "Bouton Traduire sur les descriptions de voyage (Chrome sur ordinateur uniquement) : la traduction se fait sur votre appareil avec le traducteur intégré du navigateur. TripTogether n’envoie rien, et Chrome peut télécharger un modèle de langue auprès de Google la première fois.",
+    "translation": "Bouton Traduire sur les descriptions de voyage (Chrome sur ordinateur uniquement) : la traduction se fait sur votre appareil avec le traducteur intégré du navigateur. ShareTrip n’envoie rien, et Chrome peut télécharger un modèle de langue auprès de Google la première fois.",
     "rightsHeading": "Vos droits",
     "rightsBody": "Vous pouvez demander l’accès, la rectification, la suppression, la limitation ou une copie de vos données, et vous opposer au traitement fondé sur l’intérêt légitime, en écrivant au contact ci-dessus. Vous pouvez retirer votre consentement à tout moment avec le bouton Paramètres des cookies en bas de page. Vous pouvez aussi déposer une plainte auprès de l’autorité roumaine de protection des données, l’ANSPDCP (dataprotection.ro).",
     "signals": "Si votre navigateur envoie un signal Global Privacy Control ou Do Not Track, nous le considérons comme un refus de l’analyse.",
@@ -823,9 +823,9 @@
   },
   "openSource": {
     "metaTitle": "Open source",
-    "back": "Retour à TripTogether",
+    "back": "Retour à ShareTrip",
     "title": "Open source",
-    "intro": "TripTogether repose sur le travail des communautés open source. Merci à toutes celles et ceux qui maintiennent ces projets.",
+    "intro": "ShareTrip repose sur le travail des communautés open source. Merci à toutes celles et ceux qui maintiennent ces projets.",
     "colLibrary": "Bibliothèque",
     "colUse": "Utilisée pour",
     "colLicense": "Licence",

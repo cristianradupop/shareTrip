@@ -26,5 +26,5 @@ export async function sendMail(mail: Mail): Promise<void> {
     greetingTimeout: 10_000,
     socketTimeout: 15_000,
   });
-  await transport.sendMail({ from: `"TripTogether" <${auth.user}>`, ...mail });
+  await transport.sendMail({ from: `"ShareTrip" <${auth.user}>`, ...mail });
 }

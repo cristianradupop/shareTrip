@@ -1,4 +1,4 @@
-// k6 load test for TripTogether (specs/load-test-72k/test-plan.md, section 5).
+// k6 load test for ShareTrip (specs/load-test-72k/test-plan.md, section 5).
 // Runs the five user types against the local production build: server-admin (pages + /api rewrite) on BASE.
 //
 //   k6 run load/scenarios.js                         # PROFILE=smoke: 1 user per scenario, 1 iteration
