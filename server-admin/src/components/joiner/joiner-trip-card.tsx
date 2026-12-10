@@ -11,6 +11,7 @@ import { joinerCardView, joinerTripStatus } from "@/lib/joiner";
 import { formatAverage } from "@/lib/rating";
 import { EditOrganizedTripButton } from "@/components/joiner/edit-organized-trip-button";
 import { ReviewTripDialog } from "@/components/joiner/review-trip-dialog";
+import { CancelTripButton } from "@/components/trips/cancel-trip-button";
 import { TripCover } from "@/components/trips/trip-cover";
 
 export function JoinerTripCard({ trip }: { trip: JoinerTrip }) {
@@ -73,6 +74,7 @@ export function JoinerTripCard({ trip }: { trip: JoinerTrip }) {
             </span>
           )}
           {showEdit && <EditOrganizedTripButton tripId={trip.id} city={trip.destinationCity} />}
+          {showEdit && <CancelTripButton tripId={trip.id} destination={`${trip.destinationCity}, ${countryName(trip.destinationCountry, intlLocale)}`} />}
           {showView && (
             <Link
               href={`/joiner/trips/${trip.id}`}
