@@ -798,6 +798,15 @@
         "view": "Se tur"
       }
     },
+    "cancelTrip": {
+      "button": "Aflys",
+      "aria": "Aflys turen {destination}",
+      "title": "Aflys denne tur?",
+      "description": "{destination} markeres som aflyst og fjernes fra feedet. Ventende anmodninger afvises. Medlemmer og chat bevares. Kan ikke fortrydes.",
+      "keep": "Behold turen",
+      "confirm": "Aflys turen",
+      "done": "Turen er aflyst"
+    },
     "tripCard": {
       "active": "Aktiv",
       "full": "Fuld",

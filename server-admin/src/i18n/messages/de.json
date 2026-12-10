@@ -798,6 +798,15 @@
         "view": "Reise ansehen"
       }
     },
+    "cancelTrip": {
+      "button": "Absagen",
+      "aria": "Reise {destination} absagen",
+      "title": "Diese Reise absagen?",
+      "description": "{destination} wird als abgesagt markiert und aus dem Feed entfernt. Offene Anfragen werden abgelehnt. Mitglieder und Chat bleiben. Das kann nicht rückgängig gemacht werden.",
+      "keep": "Reise behalten",
+      "confirm": "Reise absagen",
+      "done": "Reise abgesagt"
+    },
     "tripCard": {
       "active": "Aktiv",
       "full": "Voll",

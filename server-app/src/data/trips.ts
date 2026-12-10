@@ -115,6 +115,36 @@ export async function updateOrganizerTrip(
   });
 }
 
+/**
+ * Cancels one of the organizer's upcoming trips in one transaction: status becomes 'cancelled', every pending request
+ * is declined, and trip.cancelled is logged. Members, chat and history stay. The row is locked first.
+ */
+export async function cancelOrganizerTrip(
+  id: string,
+  organizerId: string,
+  actor: Actor,
+  today = todayIso(),
+): Promise<"ok" | "not_found" | "not_cancellable"> {
+  return db.transaction(async (tx) => {
+    const [before] = await tx
+      .select({ id: trips.id, destinationCity: trips.destinationCity, destinationCountry: trips.destinationCountry, status: trips.status, departureDate: trips.departureDate })
+      .from(trips)
+      .where(and(eq(trips.id, id), eq(trips.organizerId, organizerId)))
+      .for("update");
+    if (!before) return "not_found";
+    if (before.status === "cancelled" || before.departureDate < today) return "not_cancellable";
+
+    await tx.update(trips).set({ status: "cancelled" }).where(eq(trips.id, id));
+    const declined = await tx
+      .update(tripRequests)
+      .set({ status: "declined", decidedAt: new Date() })
+      .where(and(eq(tripRequests.tripId, id), eq(tripRequests.status, "pending")))
+      .returning({ userId: tripRequests.userId });
+    await recordEvent(tx, buildEvent("trip.cancelled", actor, tripSubject(before), { autoDeclined: declined.length }));
+    return "ok";
+  });
+}
+
 export async function getOrganizerStats(organizerId: string): Promise<OrganizerStats> {
   const today = todayIso();
   const activeTrip = sql`(${trips.status} in ('active', 'full') and ${trips.departureDate} >= ${today})`;

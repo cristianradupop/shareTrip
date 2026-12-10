@@ -20,6 +20,7 @@ const LABELS: Record<AuditAction, string> = {
   "trip.left": "Left trip",
   "trip.approved": "Request approved",
   "trip.declined": "Request declined",
+  "trip.cancelled": "Trip cancelled",
   "trip.chat_started": "Chat started",
   "trip.rated": "Organizer rated",
   "trip.rating_deleted": "Rating deleted",

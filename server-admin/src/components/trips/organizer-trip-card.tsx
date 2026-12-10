@@ -1,6 +1,7 @@
 import { Bus, Car, Clock, Compass, MessageCircle, Plane, Ship, TrainFront, Users, Wallet, type LucideIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
+import { CancelTripButton } from "@/components/trips/cancel-trip-button";
 import { EditTripButton } from "@/components/trips/edit-trip-button";
 import { TripCover } from "@/components/trips/trip-cover";
 import { TripRequestsDialog } from "@/components/trips/trip-requests-dialog";
@@ -92,6 +93,7 @@ export function OrganizerTripCard({ trip }: { trip: OrganizerTrip }) {
           >
             <MessageCircle aria-hidden /> {t("chat")}
           </Link>
+          {canEditTrip(trip) && <CancelTripButton tripId={trip.id} destination={`${trip.destinationCity}, ${trip.destinationCountry}`} />}
         </div>
       </div>
     </article>

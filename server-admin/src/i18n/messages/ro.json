@@ -798,6 +798,15 @@
         "view": "Vezi excursia"
       }
     },
+    "cancelTrip": {
+      "button": "Anulează",
+      "aria": "Anulează trip-ul {destination}",
+      "title": "Anulezi acest trip?",
+      "description": "{destination} va fi marcat ca anulat și scos din feed. Cererile în așteptare sunt refuzate. Membrii și chatul rămân. Acțiunea nu poate fi anulată.",
+      "keep": "Păstrează trip-ul",
+      "confirm": "Anulează trip-ul",
+      "done": "Trip anulat"
+    },
     "tripCard": {
       "active": "Activă",
       "full": "Completă",
