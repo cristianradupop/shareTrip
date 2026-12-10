@@ -798,6 +798,15 @@
         "view": "Voir le voyage"
       }
     },
+    "cancelTrip": {
+      "button": "Annuler",
+      "aria": "Annuler le voyage {destination}",
+      "title": "Annuler ce voyage ?",
+      "description": "{destination} sera marqué comme annulé et retiré du fil. Les demandes en attente sont refusées. Les membres et le chat restent. Action irréversible.",
+      "keep": "Garder le voyage",
+      "confirm": "Annuler le voyage",
+      "done": "Voyage annulé"
+    },
     "tripCard": {
       "active": "Actif",
       "full": "Complet",

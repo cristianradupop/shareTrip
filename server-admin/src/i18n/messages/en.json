@@ -798,6 +798,15 @@
         "view": "View trip"
       }
     },
+    "cancelTrip": {
+      "button": "Cancel trip",
+      "aria": "Cancel trip {destination}",
+      "title": "Cancel this trip?",
+      "description": "{destination} will be marked as cancelled and removed from the feed. Pending requests are declined. Members and the chat stay. This cannot be undone.",
+      "keep": "Keep trip",
+      "confirm": "Cancel trip",
+      "done": "Trip cancelled"
+    },
     "tripCard": {
       "active": "Active",
       "full": "Full",

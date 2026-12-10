@@ -15,6 +15,7 @@ export const AUDIT_ACTIONS = [
   "account.id_cleared",
   "trip.created",
   "trip.edited",
+  "trip.cancelled",
   "trip.requested",
   "trip.withdrawn",
   "trip.left",

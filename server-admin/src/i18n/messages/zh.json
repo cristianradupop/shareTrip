@@ -798,6 +798,15 @@
         "view": "查看旅行"
       }
     },
+    "cancelTrip": {
+      "button": "取消行程",
+      "aria": "取消行程 {destination}",
+      "title": "确定取消此行程？",
+      "description": "{destination} 将被标记为已取消并从动态中移除。待处理的申请将被拒绝。成员和聊天会保留。此操作无法撤销。",
+      "keep": "保留行程",
+      "confirm": "取消行程",
+      "done": "行程已取消"
+    },
     "tripCard": {
       "active": "进行中",
       "full": "已满",
