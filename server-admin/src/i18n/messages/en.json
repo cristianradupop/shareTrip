@@ -569,6 +569,9 @@
       "pending": "{count, plural, one {# request is awaiting a reply.} other {# requests are awaiting a reply.}}",
       "pendingHint": "We'll show the latest status here.",
       "caughtUp": "You are all caught up. Here are your request updates.",
+      "incomingTitle": "Requests for your trips",
+      "incomingLead": "People who want to join the trips you organize.",
+      "incomingAll": "See all your trips",
       "emptyTitle": "No trip requests yet",
       "emptyBody": "Found a trip that feels right? Send a join request and come back here to follow its status.",
       "discover": "Discover trips"
