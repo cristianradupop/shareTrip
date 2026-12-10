@@ -5,6 +5,7 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { cache } from "react";
 import { MainNav } from "@/components/main-nav";
+import { CancelTripButton } from "@/components/trips/cancel-trip-button";
 import { TripCover } from "@/components/trips/trip-cover";
 import { TripParticipants } from "@/components/trips/trip-participants";
 import { TripDetailJoin } from "@/components/trips/trip-detail-join";
@@ -156,9 +157,14 @@ export default async function TripDetailPage({ params }: PageProps<"/trips/[id]"
             {isOwner ? (
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-[1.5rem] ring-1 ring-border p-4">
                 <p className="text-sm font-medium">{t("yourTrip")}</p>
-                <Link href="/organizer/trips" className={buttonVariants({ variant: "outline", size: "lg" })}>
-                  {t("manage")}
-                </Link>
+                <div className="flex flex-wrap items-center gap-2">
+                  {trip.departureDate >= new Date().toISOString().slice(0, 10) && (
+                    <CancelTripButton tripId={trip.id} destination={`${trip.city}, ${countryName(trip.country, intl)}`} />
+                  )}
+                  <Link href="/organizer/trips" className={buttonVariants({ variant: "outline", size: "lg" })}>
+                    {t("manage")}
+                  </Link>
+                </div>
               </div>
             ) : (
               <TripDetailJoin trip={trip} />
