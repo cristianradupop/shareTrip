@@ -569,6 +569,9 @@
       "pending": "{count, plural, one {# anmodning venter på svar.} other {# anmodninger venter på svar.}}",
       "pendingHint": "Her viser vi den seneste status.",
       "caughtUp": "Du er helt opdateret. Her er dine anmodninger.",
+      "incomingTitle": "Anmodninger til dine ture",
+      "incomingLead": "Personer, der vil med på de ture, du arrangerer.",
+      "incomingAll": "Se alle dine ture",
       "emptyTitle": "Ingen rejseanmodninger endnu",
       "emptyBody": "Har du fundet en rejse, der føles rigtig? Send en anmodning, og kom tilbage hertil for at følge status.",
       "discover": "Find rejser"

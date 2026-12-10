@@ -569,6 +569,9 @@
       "pending": "{count, plural, one {# demande attend une réponse.} many {# de demandes attendent une réponse.} other {# demandes attendent une réponse.}}",
       "pendingHint": "Nous afficherons ici le dernier statut.",
       "caughtUp": "Vous êtes à jour. Voici les nouveautés de vos demandes.",
+      "incomingTitle": "Demandes pour vos voyages",
+      "incomingLead": "Les personnes qui veulent rejoindre les voyages que vous organisez.",
+      "incomingAll": "Voir tous vos voyages",
       "emptyTitle": "Aucune demande de voyage pour le moment",
       "emptyBody": "Vous avez trouvé un voyage qui vous plaît ? Envoyez une demande pour le rejoindre et revenez ici suivre son statut.",
       "discover": "Découvrir des voyages"

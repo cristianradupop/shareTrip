@@ -569,6 +569,9 @@
       "pending": "{count, plural, one {# cerere așteaptă un răspuns.} few {# cereri așteaptă un răspuns.} other {# de cereri așteaptă un răspuns.}}",
       "pendingHint": "Aici vei vedea cea mai recentă stare.",
       "caughtUp": "Ești la zi. Iată noutățile despre cererile tale.",
+      "incomingTitle": "Cereri la trip-urile tale",
+      "incomingLead": "Persoane care vor să se alăture trip-urilor pe care le organizezi.",
+      "incomingAll": "Vezi toate trip-urile tale",
       "emptyTitle": "Nicio cerere de excursie încă",
       "emptyBody": "Ai găsit o excursie care ți se potrivește? Trimite o cerere de alăturare și revino aici să-i urmărești starea.",
       "discover": "Descoperă excursii"

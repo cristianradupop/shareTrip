@@ -569,6 +569,9 @@
       "pending": "{count, plural, other {有 # 份申请正在等待回复。}}",
       "pendingHint": "最新状态会显示在这里。",
       "caughtUp": "你已看完所有内容，以下是你的申请动态。",
+      "incomingTitle": "你的行程收到的申请",
+      "incomingLead": "想加入你所组织行程的人。",
+      "incomingAll": "查看你的所有行程",
       "emptyTitle": "还没有旅行申请",
       "emptyBody": "找到心仪的旅行了吗？发送加入申请，再回到这里查看进度。",
       "discover": "发现旅行"
